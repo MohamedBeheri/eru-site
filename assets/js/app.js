@@ -28,7 +28,6 @@ const header=a=>`
 </div>
 <div class="mega" id="mega"><div class="container">
  ${REP.filter(m=>m[0]!=='annual').map(m=>`<a class="mi" href="#${m[0]}"><span class="tile">${I(m[3])}</span><span><b>${m[1]}</b><small>${m[2]}</small></span></a>`).join('')}
- <div class="aside"><b>تبحث عن ملف معيّن؟</b><p>كل صفحة فيها زر "ملفات الصفحة" لعرض المستندات الأصلية وتحميلها.</p></div>
 </div></div>
 <nav class="mnav" id="mnav" aria-label="قائمة الموبايل">
  ${NAV.map(n=>n[3]?`<div class="mgrp"><button class="mrow ${n[0]===a?'on':''}" data-act="msub" aria-expanded="false">${I(n[2])}<span>${n[1]}</span>${I('chevd','cv')}</button><div class="msub">${REP.filter(r=>r[0]!=='annual').map(r=>`<a href="#${r[0]}">${r[1]}</a>`).join('')}</div></div>`:`<a class="mrow ${n[0]===a?'on':''}" href="#${n[0]}">${I(n[2])}<span>${n[1]}</span>${I('chev','go')}</a>`).join('')}
