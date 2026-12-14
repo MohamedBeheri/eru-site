@@ -1,0 +1,207 @@
+/* ==========================================================================
+   motion.css — طبقة الحركة للموقع
+   حركة هادئة تناسب موقع أكاديمي: ظهور تدريجي، عدّادات، رسوم بيانية تنمو،
+   خلفية "شبكة بحثية" في الواجهة، وانتقالات ناعمة بين الصفحات.
+   كل الحركة تتوقف عند تفعيل "تقليل الحركة" في نظام التشغيل.
+   ========================================================================== */
+
+:root{
+  --ease-out:cubic-bezier(.16,1,.3,1);      /* expo-out: يبدأ سريع وينتهي بهدوء */
+  --ease-io:cubic-bezier(.65,0,.35,1);
+  --dur:.7s;
+}
+
+/* ---------- شريط تقدّم القراءة أعلى الصفحة ---------- */
+.mx-progress{position:fixed;inset:0 0 auto 0;height:3px;z-index:70;pointer-events:none;
+  background:linear-gradient(90deg,var(--gold),#F2D49A 50%,var(--gold));
+  transform-origin:right center;transform:scaleX(var(--p,0));transition:transform .1s linear}
+
+/* ---------- الهيدر عند النزول ---------- */
+.hdr{transition:box-shadow .3s var(--ease-out),background-color .3s}
+body.mx-scrolled .hdr{box-shadow:0 8px 24px -12px #18315340;background:#ffffffeb;
+  -webkit-backdrop-filter:saturate(1.6) blur(10px);backdrop-filter:saturate(1.6) blur(10px)}
+.hdr .brand img{transition:transform .5s var(--ease-out)}
+.hdr .brand:hover img{transform:rotate(-8deg) scale(1.06)}
+
+/* خط ذهبي ينزلق تحت رابط القائمة */
+.mainnav a{position:relative}
+.mainnav a::after{content:"";position:absolute;inset-inline:12px;bottom:4px;height:2px;border-radius:2px;
+  background:var(--gold);transform:scaleX(0);transform-origin:right;transition:transform .35s var(--ease-out)}
+.mainnav a:hover::after,.mainnav a.on::after{transform:scaleX(1)}
+
+/* ---------- الواجهة (Hero) ---------- */
+.hero canvas.mx-net,.ph canvas.mx-net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.9}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,#ffffff0a 45%,transparent 60%);
+  background-size:250% 100%;animation:mx-sheen 9s var(--ease-io) infinite}
+@keyframes mx-sheen{0%{background-position:120% 0}60%,100%{background-position:-120% 0}}
+
+/* الكلمات تظهر واحدة وراء الأخرى (بالكلمة، مش بالحرف، علشان الحروف العربية تفضل متصلة) */
+.mx-w{display:inline-block;opacity:0;transform:translateY(.45em);filter:blur(6px);
+  animation:mx-word .9s var(--ease-out) forwards;animation-delay:calc(var(--i)*55ms + 120ms)}
+@keyframes mx-word{to{opacity:1;transform:none;filter:none}}
+
+.hero .eyebrow{animation:mx-fade-up .8s var(--ease-out) both}
+.hero .eyebrow::before{transform-origin:right;animation:mx-line 1s .2s var(--ease-out) both}
+.hero p,.hero .bigsearch,.hero .popular{animation:mx-fade-up .9s var(--ease-out) both}
+.hero p{animation-delay:.45s}.hero .bigsearch{animation-delay:.6s}.hero .popular{animation-delay:.75s}
+@keyframes mx-line{from{transform:scaleX(0)}}
+@keyframes mx-fade-up{from{opacity:0;transform:translateY(18px)}}
+
+.hero .bigsearch{transition:box-shadow .35s var(--ease-out),transform .35s var(--ease-out)}
+.hero .bigsearch:focus-within{transform:translateY(-2px);box-shadow:0 0 0 4px #E4B96B55,0 18px 40px -16px #0008}
+.hero .popular .t{transition:background-color .25s,transform .25s var(--ease-out)}
+.hero .popular .t:hover{transform:translateY(-2px)}
+
+/* الختم الأكاديمي المتحرك على يسار الواجهة */
+.mx-seal{position:relative;width:min(360px,100%);aspect-ratio:1;justify-self:center;
+  animation:mx-fade-in 1.2s .3s var(--ease-out) both}
+.mx-seal svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mx-seal .r1{animation:mx-spin 60s linear infinite;transform-origin:50% 50%}
+.mx-seal .r2{animation:mx-spin 90s linear infinite reverse;transform-origin:50% 50%}
+.mx-seal .r3{animation:mx-spin 24s linear infinite;transform-origin:50% 50%}
+.mx-seal .draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:mx-draw 2.4s .4s var(--ease-io) forwards}
+.mx-seal .core{position:absolute;inset:27%;border-radius:50%;background:#fff;display:grid;place-items:center;
+  box-shadow:0 0 0 8px #ffffff14,0 24px 60px -12px #000a;animation:mx-float 7s var(--ease-io) infinite}
+.mx-seal .core img{width:70%;height:auto}
+.mx-seal .glow{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,#E4B96B40,transparent 65%);
+  animation:mx-pulse 5s var(--ease-io) infinite}
+.mx-seal .chip{position:absolute;display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:12px;
+  background:#ffffff14;border:1px solid #ffffff26;color:#fff;font-size:13px;white-space:nowrap;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 10px 30px -12px #0008;
+  animation:mx-float 6s var(--ease-io) infinite}
+.mx-seal .chip b{font:700 16px Inter;color:var(--gold)}
+.mx-seal .chip.c1{top:6%;left:-4%;animation-delay:-1s}
+.mx-seal .chip.c2{bottom:12%;left:-10%;animation-delay:-3s}
+.mx-seal .chip.c3{top:42%;right:-8%;animation-delay:-4.5s}
+@keyframes mx-spin{to{transform:rotate(360deg)}}
+@keyframes mx-draw{to{stroke-dashoffset:0}}
+@keyframes mx-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes mx-pulse{0%,100%{opacity:.6;transform:scale(.95)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes mx-fade-in{from{opacity:0;transform:scale(.92)}}
+
+@media (min-width:1101px){
+  .hero .container{grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr)}
+}
+@media (max-width:1100px){.mx-seal{display:none}}
+
+/* ---------- رأس الصفحات الداخلية ---------- */
+.ph h1{animation:mx-fade-up .8s var(--ease-out) both}
+.ph p{animation:mx-fade-up .8s .12s var(--ease-out) both}
+.ph .meta span{animation:mx-fade-up .7s var(--ease-out) both}
+.ph .meta span:nth-child(1){animation-delay:.22s}.ph .meta span:nth-child(2){animation-delay:.3s}
+.ph .meta span:nth-child(3){animation-delay:.38s}.ph .meta span:nth-child(4){animation-delay:.46s}
+.ph .crumbs,.ph .acts{animation:mx-fade-in .8s var(--ease-out) both}
+.ph::after{transform-origin:right;animation:mx-line 1.2s .15s var(--ease-io) both}
+
+/* ---------- الظهور عند النزول (Scroll reveal) ---------- */
+.mx-rv{opacity:0;transform:translateY(26px);
+  transition:opacity var(--dur) var(--ease-out),transform var(--dur) var(--ease-out);
+  transition-delay:calc(var(--d,0)*70ms)}
+.mx-rv.mx-in{opacity:1;transform:none}
+.mx-rv.mx-left{transform:translateX(26px)}
+.mx-rv.mx-left.mx-in{transform:none}
+.mx-rv.mx-zoom{transform:scale(.96)}
+.mx-rv.mx-zoom.mx-in{transform:none}
+
+/* ---------- الكروت ---------- */
+.card.area,.card.stat,.card.pnb,.row,.fileitem{transition:transform .45s var(--ease-out),box-shadow .45s var(--ease-out),border-color .3s,opacity var(--dur) var(--ease-out)}
+.card.area,.card.stat{position:relative;overflow:hidden;isolation:isolate}
+.card.area:hover,.card.stat:hover,.card.pnb:hover{transform:translateY(-6px);box-shadow:0 22px 44px -18px #18315359}
+/* ضوء خفيف بيتبع الماوس جوه الكارت */
+.card.area::before,.card.stat::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .4s;
+  background:radial-gradient(360px circle at var(--mx,50%) var(--my,50%),#E4B96B26,transparent 60%)}
+.card.area:hover::before,.card.stat:hover::before{opacity:1}
+/* خط ذهبي يرسم نفسه أعلى الكارت */
+.card.area::after{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--gold),var(--burg));
+  transform:scaleX(0);transform-origin:right;transition:transform .6s var(--ease-out)}
+.card.area:hover::after{transform:scaleX(1)}
+.card.area .tile,.card.stat .tile{transition:transform .6s var(--ease-out)}
+.card.area:hover .tile,.card.stat:hover .tile{transform:rotate(-8deg) scale(1.08)}
+.card.area .more .ic{transition:transform .4s var(--ease-out)}
+.card.area:hover .more .ic{transform:translateX(-6px)}
+.row:hover{transform:translateX(-4px)}
+
+/* ---------- الأزرار ---------- */
+.btn{position:relative;overflow:hidden;transition:transform .25s var(--ease-out),box-shadow .25s,background-color .2s,color .2s,border-color .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.mx-ripple{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.25;
+  transform:scale(0);animation:mx-ripple .6s var(--ease-out) forwards}
+@keyframes mx-ripple{to{transform:scale(1);opacity:0}}
+.fab{transition:transform .35s var(--ease-out),box-shadow .35s}
+.fab:hover{transform:translateY(-3px) scale(1.03)}
+.fab .n{animation:mx-pop .6s 1s var(--ease-out) both}
+@keyframes mx-pop{from{transform:scale(0)}60%{transform:scale(1.25)}}
+
+/* ---------- الرسوم البيانية تنمو ---------- */
+.colbars i{transform-origin:bottom;transform:scaleY(0);transition:transform 1.1s var(--ease-out)}
+.colbars div:nth-child(2) i{transition-delay:.15s}
+.mx-in .colbars i,.colbars.mx-in i{transform:none}
+.hbar .t i{transform-origin:right;transform:scaleX(0);transition:transform 1.1s var(--ease-out)}
+.hbar .t i.b{transition-delay:.12s}
+.mx-in .hbar .t i,.hbar.mx-in .t i{transform:none}
+.bl .t i{transform-origin:right;transform:scaleX(0);transition:transform 1s var(--ease-out)}
+.bl .r:nth-child(2) .t i{transition-delay:.05s}.bl .r:nth-child(3) .t i{transition-delay:.1s}.bl .r:nth-child(4) .t i{transition-delay:.15s}
+.bl .r:nth-child(5) .t i{transition-delay:.2s}.bl .r:nth-child(n+6) .t i{transition-delay:.25s}
+.bl.mx-in .t i{transform:none}
+.snav .prog i{transition:width .3s var(--ease-out)}
+
+/* ---------- قائمة الأبحاث: كل صفحة جديدة تدخل بالتتابع ---------- */
+#pubs .pub{animation:mx-fade-up .55s var(--ease-out) both}
+#pubs .pub:nth-child(2){animation-delay:.06s}#pubs .pub:nth-child(3){animation-delay:.12s}#pubs .pub:nth-child(4){animation-delay:.18s}
+.pub .cite.top b{animation:mx-pulse 3s var(--ease-io) infinite;display:inline-block}
+
+/* ---------- الطبقات المنبثقة ---------- */
+body.files-open .ov{animation:mx-fade-in-plain .3s var(--ease-out) both}
+body.files-open .drw{animation:mx-drawer .5s var(--ease-out) both}
+body.files-open .drw .fileitem{animation:mx-fade-up .5s var(--ease-out) both}
+body.files-open .drw .fileitem:nth-child(2){animation-delay:.08s}body.files-open .drw .fileitem:nth-child(3){animation-delay:.14s}
+body.files-open .drw .fileitem:nth-child(4){animation-delay:.2s}body.files-open .drw .fileitem:nth-child(5){animation-delay:.26s}
+@keyframes mx-drawer{from{transform:translateX(-100%)}}
+@keyframes mx-fade-in-plain{from{opacity:0}}
+.mdl{animation:mx-fade-in-plain .25s var(--ease-out) both}
+.mdl-b{animation:mx-modal .45s var(--ease-out) both}
+@keyframes mx-modal{from{opacity:0;transform:translateY(14px) scale(.97)}}
+.toast{animation:mx-toast .5s var(--ease-out) both}
+@keyframes mx-toast{from{opacity:0;transform:translateX(-30px)}}
+.mega .mi{transition:transform .35s var(--ease-out),background-color .2s}
+body.mega-open .mega .mi{animation:mx-fade-up .45s var(--ease-out) both}
+body.mega-open .mega .mi:nth-child(2){animation-delay:.04s}body.mega-open .mega .mi:nth-child(3){animation-delay:.08s}
+body.mega-open .mega .mi:nth-child(4){animation-delay:.12s}body.mega-open .mega .mi:nth-child(5){animation-delay:.16s}
+body.mega-open .mega .mi:nth-child(6){animation-delay:.2s}
+body.menu-open .mnav>*{animation:mx-fade-up .4s var(--ease-out) both}
+@media (max-width:640px){
+  @keyframes mx-drawer{from{transform:translateY(100%)}}
+}
+
+/* ---------- زر الرجوع لأعلى مع حلقة تقدّم ---------- */
+.mx-top{position:fixed;left:24px;bottom:96px;z-index:30;width:48px;height:48px;border-radius:50%;
+  background:#fff;color:var(--navy);display:grid;place-items:center;box-shadow:var(--sh-lg);
+  opacity:0;transform:translateY(16px) scale(.8);pointer-events:none;
+  transition:opacity .4s var(--ease-out),transform .4s var(--ease-out)}
+.mx-top.on{opacity:1;transform:none;pointer-events:auto}
+.mx-top:hover{transform:translateY(-3px)}
+.mx-top svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.mx-top circle{fill:none;stroke-width:3}
+.mx-top .bg{stroke:var(--line)}
+.mx-top .fg{stroke:var(--gold);stroke-linecap:round;stroke-dasharray:138.2;stroke-dashoffset:calc(138.2 * (1 - var(--p,0)))}
+.mx-top .ic{position:relative;width:20px;height:20px;transform:rotate(90deg)}
+@media (max-width:640px){.mx-top{left:16px;bottom:140px;width:44px;height:44px}}
+
+/* ---------- انتقال الصفحات (View Transitions API) ---------- */
+::view-transition-old(root){animation:mx-vt-out .22s var(--ease-io) both}
+::view-transition-new(root){animation:mx-vt-in .45s var(--ease-out) both}
+::view-transition-group(mx-hdr){animation:none}
+.hdr{view-transition-name:mx-hdr}
+@keyframes mx-vt-out{to{opacity:0;transform:translateY(-8px)}}
+@keyframes mx-vt-in{from{opacity:0;transform:translateY(12px)}}
+
+/* ---------- احترام تفضيل "تقليل الحركة" ---------- */
+@media (prefers-reduced-motion:reduce){
+  .mx-rv,.mx-w{opacity:1!important;transform:none!important;filter:none!important}
+  .colbars i,.hbar .t i,.bl .t i{transform:none!important}
+  .mx-progress{display:none}
+  ::view-transition-old(root),::view-transition-new(root){animation:none!important}
+}
+@media print{.mx-progress,.mx-top,.mx-seal,canvas.mx-net{display:none!important}.mx-rv{opacity:1!important;transform:none!important}}

@@ -1,0 +1,339 @@
+/* الدليل الرقمي والتقرير السنوي — الجامعة المصرية الروسية
+ * الواجهة والتنقل. البيانات في data/site-data.js و data/publications.js */
+(()=>{
+/* ---------- icons ---------- */
+const P={home:'M3 10.5 12 3l9 7.5V21H3z M9 21v-6h6v6',building:'M3 21h18 M5 21V8l7-4 7 4v13 M9 21v-4h6v4 M9 10h.01 M15 10h.01 M9 14h.01 M15 14h.01',flask:'M9 3h6 M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3 M7 15h10',file:'M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z M14 3v5h5 M9 13h6 M9 17h6',cup:'M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z M17 10h2a2 2 0 0 1 0 4h-2 M8 2v3 M12 2v3',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M20 20l-3.5-3.5',download:'M12 4v11 M7 10l5 5 5-5 M5 20h14',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',x:'M6 6l12 12 M18 6 6 18',chev:'M15 6l-6 6 6 6',chevr:'M9 6l6 6-6 6',chevd:'M6 9l6 6 6-6',check:'M5 12l5 5 9-10',alert:'M12 8v5 M12 16h.01 M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M22 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8',cpu:'M6 6h12v12H6z M9 9h6v6H9z M9 2v4 M15 2v4 M9 18v4 M15 18v4 M2 9h4 M2 15h4 M18 9h4 M18 15h4',cal:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4',award:'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M8.5 14 7 22l5-3 5 3-1.5-8',grad:'M22 10 12 5 2 10l10 5 10-5z M6 12v5c3 2 9 2 12 0v-5',menu:'M4 6h16 M4 12h16 M4 18h16',heart:'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z',folder:'M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z',info:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 11v5 M12 8h.01',shield:'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z M9 12l2 2 4-4',monitor:'M3 4h18v12H3z M8 20h8 M12 16v4',rocket:'M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2 M14 4c3-1 6-1 6-1s0 3-1 6l-7 7-4-4z M9 11H6l-2 2 3 1 M13 15v3l-2 2-1-3',chart:'M4 20V10 M10 20V4 M16 20v-7 M22 20H2',globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c2.5 3 2.5 15 0 18 M12 3c-2.5 3-2.5 15 0 18',layers:'M12 3 2 8l10 5 10-5z M2 13l10 5 10-5 M2 18l10 5 10-5',ext:'M14 4h6v6 M20 4l-9 9 M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'};
+const I=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
+const N=x=>`<span class="num">${x}</span>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- state ---------- */
+let favs=[];try{favs=JSON.parse(localStorage.getItem('eru-favs')||'[]')}catch(e){}
+const S={sort:'cite',page:1,rq:'',tab:0,favs:new Set(favs)};
+const PER=4;
+
+/* ---------- shell ---------- */
+const NAV=[['home','الرئيسية','home'],['faculties','الكليات','building'],['research','البحث العلمي','flask'],['reports','تقارير الجامعة','file',1],['cafes','الكافيهات','cup']];
+const REP=[['annual','التقرير السنوي لكلية طب الفم والأسنان','معتمد وفق معايير الاعتماد المؤسسي','award'],['research','تقرير الأبحاث العلمية 2026','326 بحثاً منشوراً','flask'],['digital','التحول الرقمي وميكنة الجامعة','البوابات وقواعد البيانات','monitor'],['infra','الوضع الحالي للبنية التحتية','المنشآت وإضافات 2026','building'],['future','المشروعات المستقبلية','8 مشروعات للتوسع','rocket'],['reports','كل التقارير والملفات','عرض موحد لكل التقارير','folder']];
+const SEQ=[['annual','التقرير السنوي للكلية'],['research','البحث العلمي'],['digital','التحول الرقمي'],['infra','البنية التحتية'],['future','المشروعات المستقبلية']];
+const navOf=p=>p.startsWith('faculty-')?'faculties':({annual:'reports',digital:'reports',infra:'reports',future:'reports',search:'home'}[p]||p);
+const header=a=>`
+<div class="topbar"><div class="container"><a href="#home">${I('globe')}الجامعة المصرية الروسية · مدينة بدر</a><span class="sp"></span><button class="tlink hide-t" data-act="help">${I('info')}دليل الاستخدام</button><button class="tlink hide-t" data-act="english">${I('globe')}English</button></div></div>
+<header class="hdr"><div class="container">
+ <a class="brand" href="#home" aria-label="الرئيسية"><img src="assets/img/logo.png" alt="شعار الجامعة المصرية الروسية"><span><b>الجامعة المصرية الروسية</b><small>الدليل الرقمي والتقرير السنوي 2025/2026</small></span></a>
+ <nav class="mainnav" aria-label="القائمة الرئيسية">${NAV.map(n=>n[3]?`<a href="#reports" class="${n[0]===a?'on':''}" data-act="mega" aria-haspopup="true" aria-expanded="false" aria-controls="mega">${n[1]}<svg class="ic cv" viewBox="0 0 24 24" aria-hidden="true"><path d="${P.chevd}"/></svg></a>`:`<a href="#${n[0]}" class="${n[0]===a?'on':''}">${n[1]}</a>`).join('')}</nav>
+ <span class="sp"></span>
+ <button class="searchbtn" data-act="search-open">${I('search')}ابحث في الموقع…<kbd>Ctrl K</kbd></button>
+ <button class="iconbtn menubtn" data-act="menu" aria-label="القائمة" aria-expanded="false" aria-controls="mnav">${I('menu')}</button>
+</div>
+<div class="mega" id="mega"><div class="container">
+ ${REP.filter(m=>m[0]!=='annual').map(m=>`<a class="mi" href="#${m[0]}"><span class="tile">${I(m[3])}</span><span><b>${m[1]}</b><small>${m[2]}</small></span></a>`).join('')}
+ <div class="aside"><b>تبحث عن ملف معيّن؟</b><p>كل صفحة فيها زر "ملفات الصفحة" لعرض المستندات الأصلية وتحميلها.</p></div>
+</div></div>
+<nav class="mnav" id="mnav" aria-label="قائمة الموبايل">
+ ${NAV.map(n=>n[3]?`<div class="mgrp"><button class="mrow ${n[0]===a?'on':''}" data-act="msub" aria-expanded="false">${I(n[2])}<span>${n[1]}</span>${I('chevd','cv')}</button><div class="msub">${REP.filter(r=>r[0]!=='annual').map(r=>`<a href="#${r[0]}">${r[1]}</a>`).join('')}</div></div>`:`<a class="mrow ${n[0]===a?'on':''}" href="#${n[0]}">${I(n[2])}<span>${n[1]}</span>${I('chev','go')}</a>`).join('')}
+ <button class="mrow" data-act="search-open">${I('search')}<span>البحث في الموقع</span></button>
+ <button class="mrow" data-act="help">${I('info')}<span>دليل الاستخدام</span></button>
+</nav>
+</header>`;
+const footer=()=>`<footer class="footer"><div class="container">
+ <div><a class="lt" href="#home"><img src="assets/img/logo.png" alt="شعار الجامعة المصرية الروسية"></a><p class="small" style="margin-top:14px">الدليل الرقمي والتقرير السنوي للجامعة المصرية الروسية للعام الجامعي 2025/2026، من ملفات مجلد ERU LINK files.</p></div>
+ <div><h4>الأقسام</h4><a href="#faculties">الكليات</a><a href="#research">البحث العلمي</a><a href="#reports">تقارير الجامعة</a><a href="#cafes">الكافيهات</a></div>
+ <div><h4>التقارير</h4><a href="#annual">التقرير السنوي للكلية</a><a href="#digital">التحول الرقمي</a><a href="#infra">البنية التحتية</a><a href="#future">المشروعات المستقبلية</a></div>
+ <div><h4>روابط</h4><a class="en" href="https://lms.eru.edu.eg" target="_blank" rel="noopener">lms.eru.edu.eg</a><a class="en" href="https://sis.eru.edu.eg" target="_blank" rel="noopener">sis.eru.edu.eg</a><a href="#" data-act="help">دليل الاستخدام</a></div>
+</div><div class="bot"><div class="container"><span>© الجامعة المصرية الروسية</span><span>آخر تحديث للبيانات: ${N('14/12/2026')}</span></div></div></footer>`;
+const bnav=a=>`<nav class="bnav" aria-label="تنقل سريع">${NAV.map(n=>`<a href="#${n[0]}" class="${n[0]===a?'on':''}">${I(n[2])}${n[0]==='reports'?'التقارير':n[0]==='research'?'الأبحاث':n[1]}</a>`).join('')}</nav>`;
+const crumbHref={'تقارير الجامعة':'#reports','الكليات':'#faculties','البحث العلمي':'#research','الكافيهات':'#cafes'};
+const pageHead=(crumbs,title,desc,meta=[],files=true)=>`<section class="ph"><div class="container"><div>
+ <nav class="crumbs" aria-label="مسار الصفحة"><a href="#home" aria-label="الرئيسية">${I('home')}</a>${crumbs.map((c,i)=>i===crumbs.length-1?`<b aria-current="page">${c}</b>`:`<a href="${crumbHref[c]||'#home'}">${c}${I('chev')}</a>`).join('')}</nav>
+ <h1>${title}</h1><p>${desc}</p>${meta.length?`<div class="meta">${meta.map(m=>`<span>${I(m[0])}${m[1]}</span>`).join('')}</div>`:''}</div>
+ ${files?`<div class="acts"><button class="btn btn-secondary" data-act="files">${I('folder')}ملفات الصفحة</button></div>`:''}
+</div></section>`;
+const fnm=s=>`<bdi>${D[s.file][0]}.${s.ext}</bdi>`;
+const fm=v=>v==null?'—':v.toLocaleString('en-US');
+const facSel=k=>{const s=STU[k];return Math.min((S.facY||{})[k]||0,s.years.length-1)};
+const sumY=(rs,y)=>rs.reduce((s,r)=>s+(r[2+y]||0),0);
+const dlt=(a,b)=>{const d=(b||0)-(a||0),p=a?(d/a*100):null;return `<span class="ac-d ${d>0?'up':d<0?'down':''}">${N((d>0?'+':d<0?'−':'')+Math.abs(d).toLocaleString('en-US'))}${p!=null?` <small>${N((p>0?'+':p<0?'−':'')+Math.abs(p).toFixed(1)+'%')}</small>`:''}</span>`};
+const facCompare=k=>{const s=STU[k],f=facBy(k),sel=facSel(k),two=s.years.length>1,unit=s.unit||'طالب';
+const T=s.years.map((_,y)=>sumY(s.rows,y));
+const groups=[...new Set(s.rows.map(r=>r[0]))];
+const cell=(a,b)=>`<td>${N(fm(a))}</td>${two?`<td>${N(fm(b))}</td><td>${dlt(a,b)}</td>`:''}`;
+const rows=groups.map(g=>{const rs=s.rows.filter(r=>r[0]===g);
+ if(rs.length===1){const r=rs[0];return `<tr class="lv"><th>${g}${r[1]?` <small>(${r[1]})</small>`:''}</th>${cell(r[2],r[3])}</tr>`}
+ return `<tr class="lv"><th>${g}</th>${cell(sumY(rs,0),two?sumY(rs,1):null)}</tr>`+rs.map(r=>`<tr class="sub"><th>${r[1]}</th>${cell(r[2],r[3])}</tr>`).join('')}).join('');
+const cards=two?s.years.map((y,j)=>`<button type="button" class="ac-y${j===sel?' on':''}" data-act="facyear" data-k="${k}" data-v="${j}" aria-pressed="${j===sel}" aria-controls="facchart"><small>${y}</small><b>${N(fm(T[j]))}</b><span>${unit}</span><em>${j===sel?'معروض في الجراف':'اضغط لعرض الجراف'}</em></button>`).join('')
+ :`<button type="button" class="ac-y on" data-act="facyear" data-k="${k}" data-v="0" aria-pressed="true" aria-controls="facchart"><small>${s.years[0]}</small><b>${N(fm(T[0]))}</b><span>${unit}</span><em>معروض في الجراف</em></button><div class="ac-y off" aria-disabled="true"><small>السنة التالية</small><b>—</b><span>مش موجودة في الملف</span></div>`;
+return `<section class="card card-b ac" aria-label="أعداد طلاب كلية ${f[1]}">
+<div class="ac-h"><b>أعداد طلاب كلية ${f[1]}</b><small>${two?'اضغط على أي سنة لعرض الجراف الخاص بيها · ':''}من ملف ${fnm(s)}</small></div>
+<div class="ac-k" role="group" aria-label="اختر السنة لعرض الجراف">${cards}</div>
+${two?`<div class="ac-t"><span>التغيير في إجمالي الطلاب</span>${dlt(T[0],T[1])}</div>`:''}
+<table class="ac-tb"><thead><tr><th>${s.g}</th>${s.years.map(y=>`<th>${N(y)}</th>`).join('')}${two?'<th>التغيير</th>':''}</tr></thead><tbody>${rows}</tbody>
+<tfoot><tr><th>الإجمالي</th>${cell(T[0],T[1])}</tr></tfoot></table>
+${s.note?`<p class="ac-n">${I('info')}<span>${s.note}</span></p>`:''}</section>`};
+const facChart=k=>{const s=STU[k],y=facSel(k),sh=g=>(s.short&&s.short[g])||g.replace(/^الفرقة |^قسم /,'');
+const items=s.chart==='groups'?[...new Set(s.rows.map(r=>r[0]))].map(g=>{const rs=s.rows.filter(r=>r[0]===g);return [sh(g),rs.every(r=>r[2+y]==null)?null:sumY(rs,y),s.years.map((_,j)=>sumY(rs,j))]})
+ :s.rows.map(r=>{const multi=s.rows.filter(x=>x[0]===r[0]).length>1;return [multi?sh(r[0])+' · '+r[1]:r[0],r[2+y],s.years.map((_,j)=>r[2+j]||0)]});
+const mx=Math.max(1,...items.flatMap(i=>i[2]));
+return `<section class="card card-b aich" id="facchart" aria-live="polite"><div class="card-h"><div><h3>${s.chart==='groups'?'الطلاب حسب القسم':'الطلاب حسب '+s.g.replace(' / ',' و')}</h3><p>${N(s.years[y])} · ${fnm(s)}</p></div><span class="badge">${N(s.years[y])}</span></div>
+<div class="bl">${items.map(([l,v])=>`<div class="r"><span>${l}</span><span class="t"><i style="width:${(v||0)/mx*100}%"></i></span><span class="v">${v==null?'—':v.toLocaleString('en-US')}</span></div>`).join('')}</div>
+<div class="ac-t"><span>إجمالي ${N(s.years[y])}</span><b class="num" style="color:var(--navy)">${sumY(s.rows,y).toLocaleString('en-US')} ${s.unit||'طالب'}</b></div></section>`};
+const shHead=k=>{const s=STU[k],x=D[s.file];return `<div class="sh-h"><span class="ft ${x[1]}">${FT[x[1]]}</span><div><b>${fnm(s)}</b><small>نفس جدول الملف كما هو في Google Drive</small></div>
+<div class="a"><a class="btn btn-primary btn-sm" href="${view(x[3])}" target="_blank" rel="noopener">${I('eye')}فتح</a><a class="btn btn-secondary btn-sm" href="${dl(x[3])}" target="_blank" rel="noopener" data-act="dl" data-name="${esc(x[0])}" data-size="${x[2]}">${I('download')}تحميل</a></div></div>`};
+const yb=y=>`<bdi dir="ltr" class="num">${y.replace('/',' / ')}</bdi>`;
+const SHEETS={
+ ai:()=>{const pg=['ذكاء اصطناعي','علوم بيانات','أمن سيبراني','هندسة برمجيات'],c=v=>v==null?'':v.toLocaleString('en-US');
+  const yr=j=>{const g=l=>AISTRUCT.filter(r=>r[0]===l);return [g('الفرقة الأولى')[0][2+j],g('الفرقة الثانية')[0][2+j],...g('الفرقة الثالثة').map(r=>r[2+j]),...g('الفرقة الرابعة').map(r=>r[2+j])]};
+  return `<p class="sh-hint">اسحب الجدول يمين وشمال لعرض كل الأعمدة</p><div class="sh-w" tabindex="0"><table class="sh-t"><thead><tr><th rowspan="2" class="y">العام الدراسي</th><th rowspan="2">أولى<br>عام</th><th rowspan="2">ثانية<br>عام</th><th colspan="4">الثالثة</th><th colspan="4">الرابعة</th></tr>
+<tr class="shp">${[...pg,...pg].map(p=>`<th>${p}</th>`).join('')}</tr></thead><tbody>${AI_YEARS.map((y,j)=>`<tr><th class="y">${yb(y)}</th>${yr(j).map(v=>`<td>${N(c(v))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`},
+ eng:()=>{const s=STU.eng,t=v=>v==null?'لا يوجد':`${N(v)} ${v>=3&&v<=10?'طلاب':'طالب'}`,gs=[...new Set(s.rows.map(r=>r[0]))];
+  const side=(a,b)=>`<td class="l">${a}</td><td>${b}</td>`;
+  return `<div class="sh-w doc" tabindex="0"><div class="sh-cap">أعداد الطلاب بكلية الهندسة</div><table class="sh-t doc"><thead><tr><th colspan="2">العام الجامعي ${yb(s.years[0])}</th><th colspan="2">العام الجامعي ${yb(s.years[1])}</th></tr></thead><tbody>
+${gs.map((g,i)=>{const rs=s.rows.filter(r=>r[0]===g);
+  if(rs.length===1&&!rs[0][1])return `<tr class="grp">${side(`${N(i+1)} · ${g}`,t(rs[0][2]))}${side(`${N(i+1)} · ${g}`,t(rs[0][3]))}</tr>`;
+  return `<tr class="grp"><th colspan="2">${N(i+1)} · ${g}</th><th colspan="2">${N(i+1)} · ${g}</th></tr>`+rs.map(r=>`<tr>${side(r[1],t(r[2]))}${side(r[1],t(r[3]))}</tr>`).join('')}).join('')}</tbody></table></div>`},
+ pharmacy:()=>{const s=STU.pharmacy,gs=[...new Set(s.rows.map(r=>r[0]))];
+  return `<div class="sh-cap sh-top">تقرير عن نسب نجاح الطلاب في برنامجي البكالوريوس بكلية الصيدلة خلال العام الجامعي ${yb('2025/2026')}</div>`+gs.map(g=>`<div class="sh-sec"><b>برنامج بكالوريوس الصيدلة – ${g}</b>${s.years.map((y,j)=>`<div class="sh-w doc"><div class="sh-cap">الفصل الدراسي ${N(y)}</div><table class="sh-t doc"><thead><tr><th>المستوى الدراسي</th><th>عدد الطلاب المقيدين</th><th>نسب النجاح</th></tr></thead><tbody>${s.rows.filter(r=>r[0]===g).map(r=>`<tr><td class="l">${r[1]}</td><td>${N(r[2+j])}</td><td><bdi dir="ltr" class="num">${r[4+j]}</bdi></td></tr>`).join('')}</tbody></table></div>`).join('')}</div>`).join('')},
+ arts:()=>{const s=STU.arts;
+  return `<div class="sh-w doc" tabindex="0"><div class="sh-cap">توزيع طلاب كلية الفنون التطبيقية للعام الجامعي ${yb(s.years[0])}</div><table class="sh-t doc"><thead><tr><th>البرنامج (المرحلة الجامعية الأولى)</th><th>عدد الطلاب</th></tr></thead><tbody>
+${s.rows.map((r,i)=>`<tr><td class="l">${i?`${N(i)}- `:''}${r[0]}</td><td>${N(r[2])}</td></tr>`).join('')}<tr class="tot"><td class="l">الإجمالي</td><td>${N(sumY(s.rows,0))}</td></tr></tbody></table></div>`}
+};
+const facSheet=k=>`<div class="sh">${shHead(k)}${SHEETS[k]()}</div>`;
+const fkey=k=>k.startsWith('faculty-')?k.slice(8):null;
+const hasSheet=k=>{const f=fkey(k);return !!(f&&typeof STU!=='undefined'&&STU[f]&&SHEETS[f])};
+const filesOf=k=>FILES[k]||(k.startsWith('faculty-')?FILES.faculties:null);
+const drawer=k=>{const f=filesOf(k)||[];return `<div class="ov" data-act="files-close"></div><aside class="drw${hasSheet(k)&&fkey(k)!=='arts'?' drw-wide':''}" id="drw" role="dialog" aria-modal="true" aria-label="ملفات الصفحة"><div class="dh"><img src="assets/img/logo.png" alt=""><span><b>ملفات الصفحة</b><small>المستندات الأصلية الخاصة بهذا القسم فقط</small></span><button class="iconbtn" data-act="files-close" aria-label="إغلاق">${I('x')}</button></div>
+<div class="bd"><div class="cnt"><span>المصدر: مجلد ERU LINK files</span><b style="color:var(--navy)">${N(f.length)} ملفات</b></div>
+${hasSheet(k)?facSheet(fkey(k)):!f.length?`<div class="empty"><span class="tile">${I('folder')}</span><b style="color:var(--head)">مفيش ملفات خاصة بالكلية دي</b>لم تُرسل ملفات لهذه الكلية في مجلد ERU LINK files بعد.</div>`:f.map(([id,ch])=>{const x=D[id];return `<div class="fileitem"><span class="ft ${x[1]}">${FT[x[1]]}</span><div><b>${x[0]}</b><small>${FT[x[1]]} · ${N(x[2])} · ${ch}</small></div><div class="a"><a class="btn btn-primary btn-sm" href="${view(x[3])}" target="_blank" rel="noopener">${I('eye')}فتح</a><a class="btn btn-secondary btn-sm" href="${dl(x[3])}" target="_blank" rel="noopener" data-act="dl" data-name="${esc(x[0])}" data-size="${x[2]}">${I('download')}تحميل</a></div></div>`}).join('')}
+</div><div class="df">${I('info')}"فتح" يعرض الملف في Google Drive، و"تحميل" ينزّل نسخة منه.</div></aside>`};
+const fab=k=>filesOf(k)?`<button class="fab" data-act="files" aria-controls="drw">${I('folder')}<span class="lbl">ملفات الصفحة</span><span class="n">${filesOf(k).length}</span></button>`:'';
+const card=(h,sub,body,extra='',id='')=>`<div class="card card-b"${id?` id="${id}"`:''}>${h?`<div class="card-h"><div><h3>${h}</h3>${sub?`<p>${sub}</p>`:''}</div>${extra}</div>`:''}${body}</div>`;
+const snav=(items,prog=true)=>`<nav class="card snav" aria-label="أقسام التقرير"><button class="snav-t" data-act="snav" aria-expanded="true">في هذا التقرير${I('chevd','cv')}</button><div class="snav-l">${items.map((s,i)=>`<a href="#" class="${i===0?'on':''}" data-act="to" data-t="${s[0]}">${s[1]}</a>`).join('')}${prog?`<div class="prog"><i></i></div><div class="pt">قرأت <span class="num pv">0%</span> من التقرير</div>`:''}</div></nav>`;
+const pn=cur=>{const i=SEQ.findIndex(s=>s[0]===cur);const pr=SEQ[i-1],nx=SEQ[i+1];return `<nav class="pn" aria-label="التنقل بين التقارير">${pr?`<a class="card pnb" href="#${pr[0]}">${I('chevr','lg')}<span><small>التقرير السابق</small><b>${pr[1]}</b></span></a>`:'<span></span>'}${nx?`<a class="card pnb nx" href="#${nx[0]}"><span><small>التقرير التالي</small><b>${nx[1]}</b></span>${I('chev','lg')}</a>`:'<span></span>'}</nav>`};
+const chips=list=>`<div class="chips" role="group">${list.map((c,i)=>`<button class="chip ${i===0?'on':''}" data-act="chip" data-v="${c[0]}" aria-pressed="${i===0}">${c[1]}${c[2]!=null?` <span class="n">${c[2]}</span>`:''}</button>`).join('')}</div>`;
+const fempty=t=>`<div class="empty fempty" hidden><span class="tile">${I('search')}</span><b style="color:var(--head)">لا توجد نتائج</b>${t}<button class="btn btn-secondary btn-sm" data-act="fclear">مسح البحث</button></div>`;
+const stat=s=>`<div class="card stat"><span class="tile">${I(s[0])}</span><span><span class="v">${s[1]}</span><span class="l">${s[2]}</span>${s[3]?`<span class="d ${s[4]}">${N(s[3])}</span>`:''}</span></div>`;
+
+/* ---------- pages ---------- */
+const PG={};
+PG.home=()=>`
+<section class="hero"><div class="container">
+ <div><span class="eyebrow">العام الجامعي 2025/2026</span><h1>الدليل الرقمي والتقرير السنوي للجامعة المصرية الروسية</h1><p>الكليات وأبحاثها، وتقارير الجامعة المعتمدة، والخدمات داخل الحرم، في مكان واحد وبمصادرها الأصلية.</p>
+ <form class="bigsearch" data-form="search" role="search"><label class="in">${I('search')}<input name="q" type="search" placeholder="ابحث عن كلية، تقرير، بحث، أو كافيه…" aria-label="بحث"></label><button class="btn btn-accent" type="submit">بحث</button></form>
+ <div class="popular">الأكثر بحثاً: <a class="t" href="#research">أبحاث Scopus</a><a class="t" href="#annual">التقرير السنوي</a><a class="t" href="#faculty-ai">كلية الذكاء الاصطناعي</a></div></div>
+</div></section>
+<div class="container lift"><div class="stats">
+ ${[['building','8','كليات بالجامعة'],['users','7,506','طالب في 5 كليات لها بيانات'],['flask','293','بحث على Scopus في 2026','337 في 2025','down'],['cup','25','منفذ خدمة داخل الحرم']].map(stat).join('')}
+</div></div>
+<section class="sec"><div class="container">
+ <div class="sec-h"><div><h2>أقسام الموقع</h2><p>كل قسم بمصادره وملفاته الأصلية</p></div></div>
+ <div class="areas">
+ ${[['faculties','building','الكليات','8 كليات: أعداد الطلاب والبرامج والمعامل ونسب النجاح','8 كليات'],['research','flask','البحث العلمي','أبحاث Scopus لكل كلية، وقائمة الأبحاث المنشورة في 2026','326 بحثاً'],['reports','file','تقارير الجامعة','التقرير السنوي، التحول الرقمي، البنية التحتية، المشروعات المستقبلية','6 تقارير'],['cafes','cup','الكافيهات','منافذ المأكولات والمشروبات والمكتبات داخل الحرم','25 منفذ']].map((a,i)=>`<a class="card area" href="#${a[0]}"><span class="tile ${i===2?'burg':''}">${I(a[1],'lg')}</span><h3>${a[2]}</h3><p>${a[3]}</p><span class="more"><span>${a[4]}</span>${I('chev')}</span></a>`).join('')}
+ </div>
+</div></section>
+<section class="sec" style="padding-top:0"><div class="container">
+ <div class="sec-h"><div><h2>أحدث التقارير المعتمدة</h2><p>اعرض التقرير داخل الموقع أو افتح الملف الأصلي</p></div><a class="link" href="#reports">كل التقارير ${I('chev')}</a></div>
+ <div class="card rows">
+ ${[['annual','pdf','التقرير السنوي لكلية طب الفم والأسنان 2025-2026','معتمد وفق معايير الاعتماد المؤسسي · 2.7 MB','تقرير كلية'],['research','pdf','تقرير الأبحاث العلمية 2026','ERU Scientific Researches 2026 · 1.4 MB','بحث علمي'],['digital','doc','تقرير التحول الرقمي وميكنة الجامعة','الفصل السادس · 18 KB','تحول رقمي'],['infra','pdf','تقرير الوضع الحالي للجامعة','الفصل السابع · 1.6 MB','بنية تحتية']].map(r=>`<div class="row"><span class="ft ${r[1]}">${FT[r[1]]}</span><span><b>${r[2]}</b><small>${r[3]}</small></span><span class="badge">${r[4]}</span><a class="btn btn-secondary btn-sm" href="#${r[0]}">عرض التقرير ${I('chev')}</a></div>`).join('')}
+ </div>
+</div></section>`;
+
+PG.reports=()=>pageHead(['تقارير الجامعة'],'تقارير الجامعة','كل التقارير المعتمدة في مكان واحد: ملخص واضح لكل تقرير، وعرض تفصيلي، والملف الأصلي للتحميل.',[['file','6 تقارير'],['folder','مجلد ERU LINK files'],['cal','2025/2026']])+`
+<div class="container" style="padding-block:28px" data-scope>
+ <div class="toolbar"><label class="field">${I('search')}<input data-search type="search" placeholder="ابحث في التقارير…" aria-label="ابحث في التقارير"></label>${chips([['all','الكل',6],['acad','أكاديمي',2],['build','البنية والمشروعات',2],['dq','تحول رقمي وجودة',2]])}</div>
+ <div style="display:grid;gap:14px;margin-top:14px">
+ ${[['annual','acad','award','','التقرير السنوي لكلية طب الفم والأسنان 2025-2026','تقرير معتمد مبني على معايير الاعتماد المؤسسي: التخطيط الاستراتيجي، القيادة والحوكمة، أعضاء هيئة التدريس، الطلاب والخريجون، وغيرها.',[['1,317','طالب'],['112','عضو هيئة تدريس'],['8','دفعات تخرجت']],'تقرير سنوي للكلية معتمد … (1-1-3).pdf · 2.7 MB','أكاديمي'],
+ ['research','acad','flask','','تقرير الأبحاث العلمية 2026','قائمة الأبحاث المنشورة في 2026 بالمؤلفين والمجلات وعدد الاستشهادات.',[['326','بحثاً'],['26','أعلى استشهاد']],"ERU'Scientific Reseaches2026 Report.pdf · 1.4 MB",'أكاديمي'],
+ ['digital','dq','monitor','','التحول الرقمي وميكنة الجامعة','بوابة الطالب الإلكترونية (LMS وSIS) ومنظومة قواعد البيانات ونظم المعلومات.',[['2','بوابة'],['9','قواعد بيانات']],'تقرير التحول الرقمي وميكنة الجامعة.docx · 18 KB','تحول رقمي'],
+ ['infra','build','building','burg','الوضع الحالي للبنية التحتية','المنشآت القائمة وموقف الأعمال الفنية وما تمت إضافته خلال 2026 بتكلفته.',[['6','معامل جديدة'],['151','جهاز تكييف'],['25','منفذ خدمة']],'تقرير الوضع الحالي ERU.pdf · 1.6 MB','بنية ومشروعات'],
+ ['future','build','rocket','','المشروعات المستقبلية','ثمانية مشروعات للتوسع والتطوير، منها مبنى رقم 21 وامتداد مبنى المعامل.',[['8','مشروعات'],['17,515','م² مبنى 21']],'تقرير مشروعات ERU الجامعة المستقبلية.pdf · 4.4 MB','بنية ومشروعات'],
+ ['qa','dq','shield','gold','أعمال مركز ضمان الجودة','أعمال المركز من يناير حتى أكتوبر 2026: الخطة الاستراتيجية والتدريب وزيارات الاعتماد.',[['9','فعاليات تدريبية'],['4/3/2026','اعتماد الخطة']],'تقرير عن أعمال مركز ضمان الجودة.docx','جودة']].map(r=>{const id=D[r[0]][3];const v_=r[0]==='qa'?`<a class="btn btn-primary" href="${view(id)}" target="_blank" rel="noopener">عرض التقرير ${I('ext')}</a>`:`<a class="btn btn-primary" href="#${r[0]}">عرض التقرير ${I('chev')}</a>`;return `<div class="card rep" data-item data-cat="${r[1]}"><span class="tile ${r[3]}">${I(r[2],'lg')}</span><div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3>${r[4]}</h3><span class="badge gray">${r[8]}</span></div><p>${r[5]}</p><div class="kv">${r[6].map(k=>`<div><b>${k[0]}</b>${k[1]}</div>`).join('')}</div><div class="src">${I('file')}<span>${r[7]}</span></div></div><div class="acts">${v_}<a class="btn btn-secondary" href="${dl(id)}" target="_blank" rel="noopener" data-act="dl" data-name="${esc(D[r[0]][0])}" data-size="${D[r[0]][2]}">${I('download')}الملف الأصلي</a></div></div>`}).join('')}
+ ${fempty('جرّب كلمة أخرى أو اختر "الكل".')}
+ </div>
+</div>`;
+
+PG.annual=(q,o={})=>pageHead(o.crumbs||['تقارير الجامعة','التقرير السنوي للكلية'],'التقرير السنوي لكلية طب الفم والأسنان 2025-2026','تقرير معتمد مبني على معايير الاعتماد المؤسسي · برنامج بكالوريوس طب الفم والأسنان (5 سنوات + سنة امتياز)',[['file','PDF · 2.7 MB'],['cal','2025-2026'],['award','معايير الاعتماد المؤسسي']])+`
+<div class="container lay">
+ ${snav([['s-num','أرقام الكلية'],['s-ov','نظرة عامة'],['s-acc','محطات الاعتماد'],['s-adm','الجهاز الإداري'],['s-lead','القيادات'],['s-labs','المعامل التعليمية']])}
+ <div class="stack">
+  <div class="stats" id="s-num">${[['users','1,317','طالب'],['award','112','عضو هيئة تدريس (62 معيّن + 50 منتدب)'],['users','116','هيئة معاونة (60 معيّن + 56 متعاقد)'],['grad','8','دفعات تخرجت']].map(stat).join('')}</div>
+  ${card('نظرة عامة','من صفحات التعريف بالكلية',`<div class="facts">${[['سبتمبر 2013','تأسيس الكلية'],['سبتمبر 2014','بدء الدراسة'],['2018/2019','تخرج أول دفعة'],['بكالوريوس طب الفم والأسنان','البرنامج الوحيد بالكلية'],['5 سنوات + سنة امتياز','مدة الدراسة'],['ميدان الروسية · مدينة بدر','العنوان']].map(f=>`<div class="fact"><b>${f[0]}</b><span>${f[1]}</span></div>`).join('')}</div>`,'','s-ov')}
+  <div class="split">
+   ${card('الجهاز الإداري','عدد الإداريين بالكلية',`<div class="colbars"><div><b>131</b><i style="height:99px"></i></div><div><b>197</b><i style="height:150px"></i></div><div><b>191</b><i style="height:145px"></i></div></div><div class="colx"><span>2023/24</span><span>2024/25</span><span>2025/26</span></div><p class="cap" style="margin-top:8px">${I('info')} زيادة ${N('46%')} بين 2023/24 و2025/26</p>`,'','s-adm')}
+   ${card('محطات الاعتماد والجودة','الخطة الاستراتيجية للكلية 2025–2030',`<div class="tl">${[['19/5/2025','عرض صياغة الرؤية والرسالة ونتيجة الاستبيان على مجلس الكلية'],['4/6/2025','اعتماد الرؤية والرسالة · قرار مجلس الكلية رقم 116'],['30/10/2025','المراجعة الخارجية من الهيئة القومية لضمان جودة التعليم والاعتماد'],['2025–2030','الخطة الاستراتيجية للكلية']].map(t=>`<div><b>${t[0]}</b><span>${t[1]}</span></div>`).join('')}</div>`,'','s-acc')}
+  </div>
+  ${card('قيادات الكلية والجودة','كما وردت في التقرير',`<div class="people">${[['أ.د. خالد محمد توفيق','عميد الكلية'],['أ.د. أحمد سمير خيرالله','وكيل الكلية لشئون التعليم والطلاب'],['أ.د. نورهان عبدالوهاب الدقي','وكيل الكلية لشئون خدمة المجتمع وتنمية البيئة'],['أ.م.د. رغدا عبدالحليم حلمي','مدير وحدة ضمان الجودة'],['أ.د. أميرة فريد','رئيس قسم العلاج التحفظي'],['د. أماني عامر','رئيس لجنة مكافحة العدوى']].map(p=>`<div class="person"><span class="av">${p[0].replace(/^\S+\s/,'').charAt(0)}</span><span><b>${p[0]}</b><small>${p[1]}</small></span></div>`).join('')}</div>`,'','s-lead')}
+  ${card('المعامل التعليمية','10 معامل',`<div class="taglist">${DLABS.map(l=>`<span>${l}</span>`).join('')}</div>`,'','s-labs')}
+  ${o.nav||pn('annual')}
+ </div>
+</div>`;
+
+PG.research=()=>pageHead(['البحث العلمي'],'البحث العلمي','أبحاث كليات الجامعة على منصة Scopus لعامي 2025 و2026، وقائمة الأبحاث المنشورة في تقرير 2026.',[['flask','Scopus'],['file','تقريران مصدر']])+`
+<div class="container" style="padding-block:28px;display:grid;gap:20px">
+ <div class="stats">${[['flask','293','بحث على Scopus في 2026','−13% عن 2025','down'],['chart','337','بحث على Scopus في 2025'],['file','326','بحثاً في تقرير الأبحاث 2026'],['award','26','استشهاداً لأكثر بحث مُستشهد به']].map(stat).join('')}</div>
+ <div class="split">
+  ${card('أبحاث Scopus حسب الكلية','من ملف أبحاث الكليات في منصة Scopus',`<div class="hbar h"><span>الكلية</span><span class="legend"><span><i style="background:var(--navy-100)"></i>2025</span><span><i style="background:var(--navy)"></i>2026</span></span><span class="v">2025</span><span class="v">2026</span></div>${SC.map(r=>`<div class="hbar"><span>${r[0]}</span><span class="t">${r[1]==null?'<span class="cap">لا توجد أبحاث مسجلة</span>':`<i class="a" style="width:${r[1]/227*100}%"></i><i class="b" style="width:${r[2]/227*100}%"></i>`}</span><span class="v">${r[1]??'–'}</span><span class="v b">${r[2]??'–'}</span></div>`).join('')}<div class="hbar tot"><span>الإجمالي</span><span></span><span class="v">337</span><span class="v b">293</span></div>`)}
+  ${card('الأبحاث المنشورة في 2026','من تقرير ERU Scientific Researches 2026',`<div class="toolbar"><label class="field">${I('search')}<input id="pq" type="search" placeholder="ابحث بالعنوان أو المؤلف أو المجلة…" aria-label="ابحث في الأبحاث" value="${esc(S.rq)}"></label><div class="dd"><button class="select" data-act="sort-t" aria-haspopup="listbox" aria-expanded="false"><span id="sortl"></span>${I('chevd','cv')}</button><div class="ddm" role="listbox"><button role="option" data-act="sort" data-v="cite">الأكثر استشهاداً</button><button role="option" data-act="sort" data-v="num">حسب الترتيب في التقرير</button></div></div></div><div id="pubs"></div><div class="pager"><span id="pinfo"></span><span class="p" id="pnums"></span></div>`,'','pubcard')}
+ </div>
+ <div class="note">${I('info')}<span>تقرير الأبحاث 2026 لا يحدد الكلية التابع لها كل بحث، لذلك تُعرض القائمة كاملة مع البحث والترتيب، وتُعرض أعداد كل كلية من ملف Scopus.</span></div>
+ ${pn('research')}
+</div>`;
+const pubsFilter=()=>{const q=S.rq.trim().toLowerCase();let a=PUBS.filter(p=>!q||(p[1]&&(p[1]+' '+p[2]+' '+p[3]).toLowerCase().includes(q)));if(S.sort==='cite')a=a.slice().sort((x,y)=>(y[4]??-1)-(x[4]??-1)||x[0]-y[0]);return a};
+const TOP=Math.max(...PUBS.map(p=>p[4]??0));
+const renderPubs=()=>{const box=document.getElementById('pubs');if(!box)return;const a=pubsFilter();const pages=Math.max(1,Math.ceil(a.length/PER));S.page=Math.min(Math.max(1,S.page),pages);const st=(S.page-1)*PER;
+ box.innerHTML=a.length?a.slice(st,st+PER).map(p=>p[1]?`<div class="pub"><div><div class="ti">${esc(p[1])}</div><div class="au">${esc(p[2])}</div><div class="jo"><span class="no">#${p[0]}</span>${esc(p[3])} · 2026</div></div><div class="cite ${p[4]===TOP?'top':''}"><b>${p[4]}</b><span>استشهاد</span></div></div>`:`<div class="pub"><div><div class="ti unread">تعذّر قراءة هذا البحث من الملف</div><div class="jo"><span class="no">#${p[0]}</span></div></div><div class="cite"><b>–</b><span>استشهاد</span></div></div>`).join(''):`<div class="empty" style="margin:12px 0"><span class="tile">${I('search')}</span><b style="color:var(--head)">لا توجد نتائج لـ "${esc(S.rq)}"</b>جرّب كلمة أخرى<button class="btn btn-secondary btn-sm" data-act="pclear">مسح البحث</button></div>`;
+ document.getElementById('pinfo').innerHTML=a.length?`عرض ${N((st+1)+'–'+Math.min(st+PER,a.length))} من ${N(a.length)}`:'';
+ const win=[];const add=n=>{if(n>=1&&n<=pages&&!win.includes(n))win.push(n)};add(1);for(let i=S.page-1;i<=S.page+1;i++)add(i);add(pages);win.sort((x,y)=>x-y);
+ let h=`<button class="pa" data-act="pg" data-v="${S.page-1}" ${S.page<=1?'disabled':''} aria-label="الصفحة السابقة">${I('chevr')}</button>`;let prev=0;for(const n of win){if(n-prev>1)h+='<span class="gap">…</span>';h+=`<button data-act="pg" data-v="${n}" class="${n===S.page?'on':''}" ${n===S.page?'aria-current="page"':''}>${n}</button>`;prev=n}
+ h+=`<button class="pa" data-act="pg" data-v="${S.page+1}" ${S.page>=pages?'disabled':''} aria-label="الصفحة التالية">${I('chev')}</button>`;document.getElementById('pnums').innerHTML=h;
+ document.getElementById('sortl').textContent=S.sort==='cite'?'الأكثر استشهاداً':'حسب الترتيب في التقرير';
+ document.querySelectorAll('[data-act=sort]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.sort))};
+
+PG.faculties=()=>pageHead(['الكليات'],'الكليات','ثماني كليات. اختر كلية لعرض أعداد طلابها وبرامجها وأبحاثها ومعاملها.',[['building','8 كليات'],['users','7,506 طالب في 5 كليات']])+`
+<div class="container" style="padding-block:28px" data-scope>
+ <div class="toolbar"><label class="field">${I('search')}<input data-search type="search" placeholder="ابحث عن كلية أو برنامج…" aria-label="ابحث عن كلية"></label>${chips([['all','الكل',8],['data','لها بيانات طلاب',5]])}</div>
+ <div class="fgrid" style="margin-top:14px">${FAC.map(f=>`<a class="card fac" href="#faculty-${f[0]}" data-item data-cat="${f[3]?'data':''}"><div class="top"><span class="tile">${I(f[2])}</span><h3>كلية ${f[1]}</h3></div><div class="kv"><div>${f[3]?`<b>${f[3]}</b>`:'<span class="na">لا توجد بيانات</span><br>'}طالب</div><div>${f[4]?`<b>${f[4]}</b>`:'<span class="na">–</span><br>'}بحث Scopus 2026</div></div>${f[6].length?`<div class="tags">${f[6].map(t=>`<span>${t}</span>`).join('')}</div>`:'<span class="cap">بانتظار بيانات الكلية</span>'}<span class="link" style="font-size:14px">عرض الكلية ${I('chev')}</span></a>`).join('')}</div>
+ ${fempty('جرّب اسم كلية أو برنامج آخر.')}
+</div>`;
+
+const facNav=(pr,nx)=>`<nav class="pn" aria-label="التنقل بين الكليات">${pr?`<a class="card pnb" href="#faculty-${pr[0]}">${I('chevr','lg')}<span><small>الكلية السابقة</small><b>كلية ${pr[1]}</b></span></a>`:'<span></span>'}${nx?`<a class="card pnb nx" href="#faculty-${nx[0]}"><span><small>الكلية التالية</small><b>كلية ${nx[1]}</b></span>${I('chev','lg')}</a>`:'<span></span>'}</nav>`;
+const facPage=k=>{const f=facBy(k);const i=FAC.indexOf(f),pr=FAC[i-1],nx=FAC[i+1];
+ if(k==='dent')return PG.annual('',{crumbs:['الكليات','كلية طب الفم والأسنان'],nav:facNav(pr,nx)});
+ const meta=[];if(f[3])meta.push(['users',f[3]+' طالب']);if(f[4]!=null)meta.push(['flask',f[4]+' بحث Scopus 2026']);if(k==='ai')meta.push(['cpu','6 معامل جديدة']);if(k==='dent')meta.push(['award','10 معامل تعليمية']);
+ const desc=f[6].length?(f[6].length===1?f[6][0]:`${['','','برنامجان','ثلاثة برامج','أربعة برامج','خمسة برامج'][f[6].length]}: ${f[6].join(' · ')}`):'لم تتضمن الملفات بيانات تفصيلية عن هذه الكلية بعد.';
+ const emp=(ic,t)=>`<div class="empty"><span class="tile">${I(ic)}</span><b style="color:var(--head)">${t}</b>لم تُرسل بعد. ستظهر هنا عند توفر ملفها.</div>`;
+ const tabs=[['الطلاب',()=>typeof STU!=='undefined'&&STU[k]?`<div class="split ai-split">${facCompare(k)}${facChart(k)}</div>`
+   :f[3]?card('أعداد الطلاب','2025/2026',`<div class="facts" style="grid-template-columns:1fr 1fr"><div class="fact"><b class="num" style="font-size:24px">${f[3]}</b><span>طالب في 2025/2026</span></div>${k==='dent'?`<div class="fact"><b class="num" style="font-size:24px">8</b><span>دفعات تخرجت</span></div>`:''}</div>${k==='dent'?`<a class="link" href="#annual" style="margin-top:14px">التقرير السنوي للكلية ${I('chev')}</a>`:''}`):emp('users','بيانات طلاب الكلية')],
+  ['الأبحاث',()=>f[4]!=null?card('أبحاث Scopus','من ملف أبحاث الكليات',`<div class="colbars" style="height:140px"><div><b>${f[5]}</b><i style="height:${Math.max(6,Math.round(f[5]/Math.max(f[4],f[5])*100))}px"></i></div><div><b>${f[4]}</b><i style="height:${Math.max(6,Math.round(f[4]/Math.max(f[4],f[5])*100))}px"></i></div></div><div class="colx"><span>2025</span><span>2026</span></div><a class="link" href="#research" style="margin-top:14px">كل أبحاث الجامعة ${I('chev')}</a>`):`<div class="empty"><span class="tile">${I('flask')}</span><b style="color:var(--head)">لا توجد أبحاث مسجلة على Scopus</b>حسب ملف أبحاث الكليات لعامي 2025 و2026.</div>`],
+  ['المعامل والتجهيزات',()=>k==='ai'?card('معامل الذكاء الاصطناعي الجديدة','من تقرير الوضع الحالي · 193 جهازاً بتكلفة 20,940,500 جنيه',`<div class="labs">${AILABS.map(l=>`<div><b>${l[1]}</b>معمل ${N(l[0])}</div>`).join('')}</div><a class="link" href="#infra" style="margin-top:14px">تقرير البنية التحتية ${I('chev')}</a>`):k==='dent'?card('المعامل التعليمية','10 معامل · من التقرير السنوي للكلية',`<div class="taglist">${DLABS.map(l=>`<span>${l}</span>`).join('')}</div>`):emp('cpu','بيانات معامل الكلية')],
+  ['أعضاء هيئة التدريس',()=>k==='dent'?card('أعضاء هيئة التدريس','من التقرير السنوي للكلية',`<div class="facts" style="grid-template-columns:1fr 1fr"><div class="fact"><b class="num" style="font-size:24px">112</b><span>عضو هيئة تدريس (62 معيّن + 50 منتدب)</span></div><div class="fact"><b class="num" style="font-size:24px">116</b><span>هيئة معاونة (60 معيّن + 56 متعاقد)</span></div></div><a class="link" href="#annual" style="margin-top:14px">القيادات في التقرير السنوي ${I('chev')}</a>`):emp('users','قائمة أعضاء هيئة التدريس والمواد')]];
+ S.tabs=tabs;
+ return pageHead(['الكليات','كلية '+f[1]],'كلية '+f[1],desc,meta)+`
+<div class="container" style="padding-block:24px">
+ <div class="tabs" role="tablist">${tabs.map((t,j)=>`<button role="tab" data-act="tab" data-v="${j}" class="${j===S.tab?'on':''}" aria-selected="${j===S.tab}">${t[0]}</button>`).join('')}</div>
+ <div id="tabp" role="tabpanel">${tabs[S.tab][1]()}</div>
+ ${facNav(pr,nx)}
+</div>`};
+
+PG.digital=()=>pageHead(['تقارير الجامعة','التحول الرقمي'],'التحول الرقمي وميكنة الجامعة','مساران متكاملان: بوابة الطالب الإلكترونية، ومنظومة قواعد البيانات ونظم المعلومات، بالتعاون مع شركة انفورماتيك لبرمجيات التعليم.',[['globe','lms.eru.edu.eg'],['globe','sis.eru.edu.eg'],['file','Word · 18 KB']])+`
+<div class="container lay">
+ ${snav([['d-1','المسار الأول: بوابة الطالب'],['d-2','المسار الثاني: قواعد البيانات']],false)}
+ <div class="stack">
+  ${card('المسار الأول: بوابة الطالب الإلكترونية','ما تقدمه لوحة الإدارة، وما يحصل عليه الطالب',`<div class="cmp"><div class="hd">${I('shield')}لوحة إدارة النظام · Admin Portal</div><div class="hd">${I('grad')}بوابة خدمات الطالب · Student Portal</div>${[['لوحة مؤشرات Dashboard','إحصاءات لحظية للطلاب حسب الكليات والبرامج والفرق','البيانات الشخصية','استعراض بيانات التواصل وتحديثها بأمان'],['المحتوى الأكاديمي','رفع المقررات والجداول وجداول الامتحانات','المقررات','الوصول للمقررات المسجلة وتوصيفاتها'],['أمن البيانات والصلاحيات','إنشاء الحسابات وتحديد الأدوار','الجداول','الاطلاع الفوري على الجداول والامتحانات'],['رصد النتائج','إدخال النتائج الفصلية والسنوية وإعلانها','النتائج','التقديرات والمعدلات التراكمية فور اعتمادها'],['الشكاوى والمقترحات','فرز آلي وتوجيه وتوثيق الردود','الشكاوى','تقديم الشكاوى ومتابعتها']].map(r=>`<div class="c"><b>${r[0]}</b>${r[1]}</div><div class="c"><b>${r[2]}</b>${r[3]}</div>`).join('')}</div>`,'','d-1')}
+  ${card('المسار الثاني: منظومة قواعد البيانات','9 قواعد بيانات في 6 مجالات',`<div class="dbg">${[['الموارد البشرية والمالية','المرتبات، الحضور والانصراف، التقييم'],['الإدارة العليا والمراسلات','منظومة الاتصالات والمراسلات الإدارية'],['الموارد المالية','الحسابات العامة'],['المخازن والمشتريات','مراقبة المخزون'],['شئون الطلاب','أرشيف وثائق الطلاب'],['شئون الطلاب','أرشيف نتائج الطلاب'],['شئون الطلاب','تنسيق الطلاب Admission'],['البرامج الأكاديمية','تسجيل الطلاب بنظام الساعات المعتمدة'],['الخريجون','خريجو كليات الجامعة']].map((d,i)=>`<div class="dbi"><span class="n">${i+1}</span><span><b>${d[1]}</b><small>${d[0]}</small></span></div>`).join('')}</div>`,'','d-2')}
+  ${pn('digital')}
+ </div>
+</div>`;
+
+PG.infra=()=>pageHead(['تقارير الجامعة','البنية التحتية'],'الوضع الحالي للجامعة','المنشآت القائمة، وموقف الأعمال الفنية، وما تم تحديثه وإضافته خلال 2026.',[['file','PDF · 1.6 MB'],['shield','مستوفية لمتطلبات الدفاع المدني']])+`
+<div class="container" style="padding-block:28px;display:grid;gap:20px">
+ <div class="stats">${[['building','8','كليات متخصصة'],['cpu','193','جهازاً في 6 معامل للذكاء الاصطناعي'],['cal','151','جهاز تكييف جديد'],['cup','25','منفذ خدمة (حسب التقرير)']].map(stat).join('')}</div>
+ <div class="split" style="grid-template-columns:minmax(0,7fr) minmax(0,5fr)">
+  ${card('أهم إضافات 2026 وتكلفتها','بالجنيه المصري كما وردت في التقرير',`<div class="money">${[['استلام مبنى كلية الصيدلة (ب) بعد التطوير الشامل','80 مليون',100,'تحديث المبنى والمعامل ونظام الحريق · الرقم ورد "80,000,0000" ويحتاج تأكيداً'],['تطوير مبنى كلية طب الفم والأسنان','22 مليون',27.5,'المكاتب الإدارية، القبة الزجاجية، تغطية السطح'],['6 معامل متخصصة لكلية الذكاء الاصطناعي','20,940,500',26.2,'193 جهازاً'],['151 جهاز تكييف','5,360,000',6.7,'14 × 1.5 حصان · 91 × 2.25 · 41 × 3 · 5 × 5 حصان'],['ملاعب البادل تنس والبيكل بول','2.5 مليون',3.1,'تكلفة تقريبية']].map(m=>`<div class="mo"><b>${m[0]}</b><span class="v">${m[1]}</span><span class="t"><i style="width:${m[2]}%"></i></span><small>${m[3]}</small></div>`).join('')}</div><h3 style="margin:22px 0 10px;font-size:15.5px">معامل الذكاء الاصطناعي · عدد الأجهزة</h3><div class="labs">${AILABS.map(l=>`<div><b>${l[1]}</b>معمل ${N(l[0])}</div>`).join('')}</div>`)}
+  <div class="stack">
+   ${card('موقف الأعمال الفنية','جميع البنود مكتملة',`<div class="checks">${['التشطيبات بجميع المباني','الأعمال الكهربائية','أنظمة التكييف','المصاعد','الإنذار والحريق','شبكات الإنترنت','مركز البيانات','كاميرات المراقبة','الصوتيات والمرئيات'].map(c=>`<div>${I('check')}${c}</div>`).join('')}</div>`)}
+   ${card('إضافات أخرى في 2026','بدون تكلفة معلنة',`<div class="list2">${['تشغيل الطريق الخلفي للكليات لأول مرة','منطقة باركينج لسيارات الجولف','تطوير معامل كليتي الأسنان والفنون الجميلة','مظلات جديدة بالموقع العام','أبواب طوارئ جديدة وصيانة القائم','معمل التميز بالصيدلة و12 وحدة تخزين','تطوير السكن الجامعي'].map(c=>`<div>${I('check')}${c}</div>`).join('')}</div>`)}
+  </div>
+ </div>
+ ${pn('infra')}
+</div>`;
+
+PG.future=()=>pageHead(['تقارير الجامعة','المشروعات المستقبلية'],'المشروعات المستقبلية والتوسعات','ثمانية مشروعات تطويرية. التقرير لا يتضمن تكاليف أو نسب إنجاز.',[['rocket','8 مشروعات'],['file','PDF · 4.4 MB']])+`
+<div class="container" style="padding-block:28px" data-scope>
+ <div class="toolbar">${chips([['all','الكل',8],['run','جارٍ التنفيذ',3],['plan','تصميم وتخطيط',3],['none','بدون تفاصيل',2]])}</div>
+ <div class="pj" style="margin-top:14px">${[['استكمال السور والبوابات للأرض المضافة','badge gold','قارب الانتهاء','جارٍ استكمال التشطيب والمراجعة الفنية. الهدف تأمين حدود الأرض وتنظيم المداخل والمخارج.',0,'run'],['إنشاء مبنى رقم 21','badge','تصميم وتصاريح','الرسومات الهندسية وتصاريح الحفر وإدخال المرافق جارية. مدة المرحلة الثانية المعلنة 7 سنوات. كفاءة الأدوار 75%.',1,'plan'],['امتداد مبنى المعامل والورش','badge gold','الإنشاءات انتهت','جارٍ إعداد المواصفات الفنية تمهيداً لطرح مناقصة التشطيبات والتركيبات.',0,'run'],['امتداد مبنى كلية طب الأسنان','badge gray','بدون تفاصيل','ورد في التقرير بعنوان وصور فقط.',0,'none'],['استكمال امتداد المبنى الإداري','badge gray','بدون تفاصيل','ورد في التقرير بعنوان وصور فقط.',0,'none'],['تطوير الموقع العام والطريق الخلفي','badge gold','الطريق يعمل','تشغيل الطريق الخلفي للكليات لتخفيف الكثافات على الموقع العام.',0,'run'],['المخطط المرحلي للتوسعات','badge','تخطيط','توزيع المراحل على المخطط العام وتصور معماري للبوابة الرئيسية Gate No.1.',0,'plan'],['تطوير ميادين الجامعة · ERU Monument','badge','تصميم','نصب تذكاري للدوّار بثلاثة محاور: COLLABORATE · CONTAIN · ELEVATE.',0,'plan']].map((p,i)=>`<div class="card pjc" data-item data-cat="${p[5]}"><div class="top"><span class="n">${i+1}</span><h3>${p[0]}</h3><span class="${p[1]}">${p[2]}</span></div><p>${p[3]}</p>${p[4]?`<div class="areas4"><div><b>4,215</b>الأرضي م²</div><div><b>4,300</b>الأول</div><div><b>4,500</b>الثاني</div><div><b>4,500</b>الثالث</div></div>`:''}</div>`).join('')}</div>
+ ${fempty('')}
+ ${pn('future')}
+</div>`;
+
+PG.cafes=()=>pageHead(['الكافيهات'],'الكافيهات والخدمات داخل الحرم','منافذ المأكولات والمشروبات ومكتبات الخدمات الطلابية ومستلزمات طب الأسنان.',[['cup','21 مأكولات ومشروبات'],['file','4 مكتبات ومستلزمات']])+`
+<div class="container" style="padding-block:28px" data-scope>
+ <div class="toolbar"><label class="field">${I('search')}<input data-search type="search" placeholder="ابحث باسم الكافيه…" aria-label="ابحث باسم الكافيه"></label>${chips([['all','الكل',25],['food','مأكولات ومشروبات',21],['lib','مكتبات ومستلزمات',4],['fav',I('heart')+'المفضلة',null]])}</div>
+ <div class="cgrid" style="margin-top:14px">${CAFES.map(c=>`<div class="card cafe" data-item data-cat="food${S.favs.has(c)?' fav':''}"><span class="lg"><bdi>${c.split(' ')[0]}</bdi></span><span><b><bdi>${c}</bdi></b><small>مأكولات ومشروبات</small></span><button class="fav ${S.favs.has(c)?'on':''}" data-act="fav" data-v="${esc(c)}" aria-pressed="${S.favs.has(c)}" aria-label="أضف ${esc(c)} للمفضلة">${I('heart')}</button></div>`).join('')}</div>
+ ${fempty('لا توجد عناصر في هذا التصنيف حالياً.')}
+</div>`;
+
+PG.search=q=>{const t=q.trim().toLowerCase();const idx=[...NAV.map(n=>[n[1],'قسم',`#${n[0]}`]),...REP.slice(0,5).map(r=>[r[1],'تقرير',`#${r[0]}`]),['أعمال مركز ضمان الجودة','تقرير',view(D.qa[3])],['أبحاث Scopus لكليات الجامعة 2025 و2026','قسم','#research'],...FAC.map(f=>['كلية '+f[1],'كلية',`#faculty-${f[0]}`]),...FAC.flatMap(f=>f[6].map(p=>[p+' · كلية '+f[1],'برنامج',`#faculty-${f[0]}`])),...CAFES.map(c=>[c,'كافيه','#cafes'])];
+ const hits=t?idx.filter(x=>x[0].toLowerCase().includes(t)):[];const pubs=t?PUBS.filter(p=>p[1]&&(p[1]+' '+p[2]+' '+p[3]).toLowerCase().includes(t)).length:0;
+ return pageHead(['نتائج البحث'],'نتائج البحث',t?`عن "${esc(q)}"`:'اكتب كلمة للبحث في الكليات والتقارير والأبحاث والكافيهات.',[],false)+`<div class="container" style="padding-block:28px;display:grid;gap:14px">
+ <form class="bigsearch" data-form="search" role="search" style="max-width:none;box-shadow:var(--sh)"><label class="in">${I('search')}<input name="q" type="search" value="${esc(q)}" placeholder="ابحث عن كلية، تقرير، بحث، أو كافيه…" aria-label="بحث"></label><button class="btn btn-accent" type="submit">بحث</button></form>
+ ${hits.length||pubs?`<div class="card rows">${hits.map(h=>`<a class="row srow" href="${h[2]}" ${h[2].startsWith('http')?'target="_blank" rel="noopener"':''}><span class="tile">${I(h[1]==='كافيه'?'cup':h[1]==='كلية'||h[1]==='برنامج'?'building':'file')}</span><span><b>${esc(h[0])}</b><small>${h[1]}</small></span>${I('chev')}</a>`).join('')}${pubs?`<a class="row srow" href="#research" data-act="pubq" data-v="${esc(q)}"><span class="tile">${I('flask')}</span><span><b>${pubs} بحثاً تطابق "${esc(q)}"</b><small>في تقرير الأبحاث العلمية 2026</small></span>${I('chev')}</a>`:''}</div>`:t?`<div class="empty"><span class="tile">${I('search')}</span><b style="color:var(--head)">لا توجد نتائج لـ "${esc(q)}"</b>جرّب كلمة أخرى أو تصفّح الأقسام<a class="btn btn-secondary btn-sm" href="#home">الرئيسية</a></div>`:''}
+</div>`};
+
+/* ---------- modal / toast ---------- */
+const toast=(kind,title,sub)=>{const t=document.createElement('div');t.className='toast '+(kind==='ok'?'ok':'er');t.innerHTML=`<span class="s">${I(kind==='ok'?'check':'alert')}</span><span><b>${title}</b><small>${sub}</small></span><button class="tx" aria-label="إغلاق">${I('x')}</button>`;t.querySelector('.tx').onclick=()=>t.remove();document.getElementById('toasts').append(t);setTimeout(()=>t.remove(),5000)};
+const closeModal=()=>document.querySelectorAll('.mdl').forEach(m=>m.remove());
+const modal=(title,body)=>{closeModal();const m=document.createElement('div');m.className='mdl';m.innerHTML=`<div class="mdl-b card" role="dialog" aria-modal="true" aria-label="${title}"><div class="card-h"><h3>${title}</h3><button class="iconbtn" data-act="mclose" aria-label="إغلاق">${I('x')}</button></div>${body}</div>`;m.addEventListener('click',e=>{if(e.target===m)closeModal()});document.body.append(m);(m.querySelector('input')||m.querySelector('button')).focus()};
+const HELP=`<div class="list2">${['القائمة العلوية تنقلك بين الأقسام، وسهم "تقارير الجامعة" يفتح ويقفل قائمة التقارير.','زر "ملفات الصفحة" يعرض الملفات الأصلية الخاصة بالصفحة الحالية فقط، مع "فتح" و"تحميل".','في التقارير الطويلة، استخدم قائمة "في هذا التقرير" للانتقال لأي جزء، وسهمها يفتحها ويقفلها.','أسفل كل تقرير وكل كلية سهمان للانتقال للسابق والتالي.','اضغط Ctrl + K في أي وقت للبحث في الموقع.'].map(t=>`<div>${I('check')}<span>${t}</span></div>`).join('')}</div>`;
+const SEARCH_M=`<form data-form="search" role="search" style="display:flex;gap:8px"><label class="field" style="min-width:0">${I('search')}<input name="q" type="search" placeholder="ابحث عن كلية، تقرير، بحث، أو كافيه…" aria-label="بحث"></label><button class="btn btn-accent" type="submit">بحث</button></form>`;
+
+/* ---------- filters ---------- */
+const applyFilter=scope=>{const ch=scope.querySelector('.chip.on')?.dataset.v||'all';const q=(scope.querySelector('[data-search]')?.value||'').trim().toLowerCase();let n=0;
+ scope.querySelectorAll('[data-item]').forEach(el=>{const okc=ch==='all'||el.dataset.cat.split(' ').includes(ch);const okq=!q||el.textContent.toLowerCase().includes(q);el.hidden=!(okc&&okq);if(!el.hidden)n++});
+ const e=scope.querySelector('.fempty');if(e)e.hidden=n>0};
+
+/* ---------- router ---------- */
+let cur='';let spyOff=null;
+const setMega=o=>{document.body.classList.toggle('mega-open',o);document.querySelectorAll('[data-act=mega]').forEach(b=>b.setAttribute('aria-expanded',o))};
+const setMenu=o=>{document.body.classList.toggle('menu-open',o);document.querySelectorAll('[data-act=menu]').forEach(b=>b.setAttribute('aria-expanded',o))};
+const setFiles=o=>{document.body.classList.toggle('files-open',o);if(o)document.querySelector('#drw .iconbtn')?.focus()};
+const setupSpy=()=>{if(spyOff)spyOff();spyOff=null;const links=[...document.querySelectorAll('.snav [data-t]')];if(!links.length)return;const secs=links.map(l=>document.getElementById(l.dataset.t));
+ const on=()=>{const y=window.scrollY+140;let k=0;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top+window.scrollY<=y)k=i});if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)k=secs.length-1;links.forEach((l,i)=>{l.classList.toggle('on',i===k);if(i===k)l.setAttribute('aria-current','true');else l.removeAttribute('aria-current')});
+  const st=document.querySelector('.lay .stack');const pv=document.querySelector('.snav .pv');if(st&&pv){const r=st.getBoundingClientRect();const p=Math.max(0,Math.min(1,(window.innerHeight-r.top)/r.height));pv.textContent=Math.round(p*100)+'%';document.querySelector('.snav .prog i').style.width=Math.round(p*100)+'%'}};
+ window.addEventListener('scroll',on,{passive:true});on();spyOff=()=>window.removeEventListener('scroll',on)};
+const render=()=>{const raw=decodeURIComponent((location.hash||'#home').slice(1)).split('+');let pg=raw[0]||'home';const flags=raw.slice(1);let q='';
+ if(pg.startsWith('search')){q=new URLSearchParams(pg.split('?')[1]||'').get('q')||'';pg='search'}
+ if(!PG[pg]&&!(pg.startsWith('faculty-')&&facBy(pg.slice(8))))pg='home';
+ const changed=pg!==cur||pg==='search';if(pg!==cur){S.tab=0;if(pg!=='research')S.page=1}
+ const active=navOf(pg);
+ const main=pg.startsWith('faculty-')?facPage(pg.slice(8)):PG[pg](q);
+ document.getElementById('app').innerHTML=header(active)+`<main id="main">${main}</main>`+footer()+bnav(active)+fab(pg)+drawer(pg);
+ document.body.classList.remove('files-open','mega-open','menu-open');closeModal();
+ if(flags.includes('files'))document.body.classList.add('files-open');
+ if(flags.includes('mega'))setMega(true);
+ if(flags.includes('menu'))setMenu(true);
+
+ if(pg==='research'){renderPubs();const inp=document.getElementById('pq');let tm;inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{S.rq=inp.value;S.page=1;renderPubs()},150)})}
+ document.querySelectorAll('[data-scope]').forEach(sc=>sc.querySelectorAll('[data-search]').forEach(i=>i.addEventListener('input',()=>applyFilter(sc))));
+ setupSpy();
+ if(changed){window.scrollTo(0,0);cur=pg}
+ document.title=(document.querySelector('.ph h1,.hero h1')?.textContent||'')+' · الجامعة المصرية الروسية';
+ document.dispatchEvent(new CustomEvent('eru:render',{detail:{page:pg,changed}}))};
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');
+ if(!e.target.closest('.mega')&&!(a&&a.dataset.act==='mega'))setMega(false);
+ if(!e.target.closest('.dd'))document.querySelectorAll('.dd.open').forEach(d=>{d.classList.remove('open');d.querySelector('.select').setAttribute('aria-expanded',false)});
+ if(e.target.closest('.mnav a'))setMenu(false);
+ if(!a)return;
+ const act=a.dataset.act,v=a.dataset.v;
+ switch(act){
+  case 'mega':e.preventDefault();setMega(!document.body.classList.contains('mega-open'));break;
+  case 'menu':setMenu(!document.body.classList.contains('menu-open'));break;
+  case 'msub':{const g=a.closest('.mgrp');const o=!g.classList.contains('open');g.classList.toggle('open',o);a.setAttribute('aria-expanded',o);break}
+  case 'files':setFiles(true);break;
+  case 'files-close':setFiles(false);break;
+  case 'dl':toast('ok','بدأ تحميل الملف',`${a.dataset.name} · ${a.dataset.size}`);break;
+  case 'snav':{const n=a.closest('.snav');const c=n.classList.toggle('closed');a.setAttribute('aria-expanded',!c);break}
+  case 'to':{e.preventDefault();const t=document.getElementById(a.dataset.t);if(t)window.scrollTo({top:t.getBoundingClientRect().top+window.scrollY-100,behavior:'smooth'});break}
+  case 'sort-t':{const d=a.closest('.dd');const o=!d.classList.contains('open');d.classList.toggle('open',o);a.setAttribute('aria-expanded',o);break}
+  case 'sort':{S.sort=v;S.page=1;const d=a.closest('.dd');d.classList.remove('open');d.querySelector('.select').setAttribute('aria-expanded',false);renderPubs();break}
+  case 'pg':S.page=+v;renderPubs();document.getElementById('pubcard').scrollIntoView({block:'start',behavior:'smooth'});break;
+  case 'pclear':S.rq='';document.getElementById('pq').value='';S.page=1;renderPubs();break;
+  case 'pubq':S.rq=v;S.page=1;break;
+  case 'chip':{const sc=a.closest('[data-scope]');sc.querySelectorAll('.chip').forEach(c=>{c.classList.toggle('on',c===a);c.setAttribute('aria-pressed',c===a)});applyFilter(sc);break}
+  case 'fclear':{const sc=a.closest('[data-scope]');const i=sc.querySelector('[data-search]');if(i)i.value='';sc.querySelector('.chip').click();break}
+  case 'fav':{const was=S.favs.has(v);was?S.favs.delete(v):S.favs.add(v);try{localStorage.setItem('eru-favs',JSON.stringify([...S.favs]))}catch(_){}a.classList.toggle('on',!was);a.setAttribute('aria-pressed',!was);a.closest('[data-item]').dataset.cat='food'+(!was?' fav':'');toast('ok',was?'أُزيل من المفضلة':'أُضيف للمفضلة',v);applyFilter(a.closest('[data-scope]'));break}
+  case 'facyear':{const fk=a.dataset.k;S.facY=S.facY||{};S.facY[fk]=+v;const bars=[...document.querySelectorAll('#facchart .bl i')].map(i=>i.style.width);document.getElementById('tabp').innerHTML=S.tabs[S.tab][1]();
+   document.querySelectorAll('#facchart .bl i').forEach((i,j)=>{const w=i.style.width;i.style.width=bars[j]||'0';requestAnimationFrame(()=>requestAnimationFrame(()=>{i.style.width=w}))});
+   if(innerWidth<900)document.getElementById('facchart').scrollIntoView({behavior:'smooth',block:'start'});break}
+  case 'tab':S.tab=+v;document.querySelectorAll('[data-act=tab]').forEach(t=>{t.classList.toggle('on',t===a);t.setAttribute('aria-selected',t===a)});document.getElementById('tabp').innerHTML=S.tabs[S.tab][1]();break;
+  case 'help':e.preventDefault();setMenu(false);modal('دليل الاستخدام',HELP);break;
+  case 'english':toast('er','النسخة الإنجليزية غير متاحة حالياً','الموقع متاح باللغة العربية فقط في هذه المرحلة.');break;
+  case 'search-open':setMenu(false);modal('البحث في الموقع',SEARCH_M);break;
+  case 'mclose':closeModal();break;
+ }});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-form=search]');if(!f)return;e.preventDefault();const q=f.q.value.trim();if(!q){toast('er','اكتب كلمة للبحث','مثال: الصيدلة، Scopus، كافيه');return}closeModal();location.hash='#search?q='+encodeURIComponent(q)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();setMega(false);setFiles(false);setMenu(false);document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'))}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();modal('البحث في الموقع',SEARCH_M)}});
+window.addEventListener('hashchange',()=>window.ERU_MOTION?ERU_MOTION.transition(render):render());
+render();
+})();

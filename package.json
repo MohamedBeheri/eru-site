@@ -1,0 +1,16 @@
+{
+  "name": "eru-site",
+  "version": "2.0.0",
+  "description": "الدليل الرقمي والتقرير السنوي — الجامعة المصرية الروسية 2025/2026",
+  "private": true,
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch-path=server server/index.js",
+    "check": "node --check server/index.js && node --check server/api.js && node --check server/data.js && node --check assets/js/app.js && node --check assets/js/motion.js && node --check assets/js/api-client.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}
