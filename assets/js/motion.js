@@ -176,7 +176,7 @@
       if (!en.isIntersecting) continue;
       const el = en.target;
       el.classList.add('mx-in');
-      el.querySelectorAll('.stat .v, .colbars b, .hbar .v').forEach(countUp);
+      el.querySelectorAll('.stat .v, .colbars b, .hbar .v, .kv').forEach(countUp);
       if (el.matches('.stat')) el.querySelectorAll('.v').forEach(countUp);
       revealIO.unobserve(el);
     }
@@ -191,7 +191,7 @@
   };
 
   // الرسوم البيانية (حتى اللي بتيجي بعدين جوه التابات)
-  const watchCharts = root => root.querySelectorAll('.colbars, .hbar, .bl').forEach(ch => {
+  const watchCharts = root => root.querySelectorAll('.colbars, .hbar, .bl, .dviz').forEach(ch => {
     if (ch.dataset.mxChart) return; ch.dataset.mxChart = '1';
     if (reduced() || !revealIO) { ch.classList.add('mx-in'); return; }
     revealIO.observe(ch);
@@ -293,11 +293,96 @@
   window.ERU_MOTION = {
     transition(fn) {
       if (!document.startViewTransition || reduced()) return fn();
-      document.startViewTransition(fn);
+      const vt = document.startViewTransition(fn);
+      // لو المستخدم غيّر الصفحة بسرعة، الانتقال القديم بيتلغي — ده طبيعي ومش خطأ
+      [vt.ready, vt.finished, vt.updateCallbackDone].forEach(p => p && p.catch(() => {}));
     }
   };
 
+  /* ---------------------------------------------------------------------
+   * 8) افتتاح الموقع: بيظهر أول مرة في الجلسة، ويعرض محاور الدليل وأرقامها
+   * ------------------------------------------------------------------- */
+  let introOn = false, pending = false;
+  const IX_ICON = {
+    building: 'M3 21h18 M5 21V8l7-4 7 4v13 M9 21v-4h6v4 M9 10h.01 M15 10h.01 M9 14h.01 M15 14h.01',
+    users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M22 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8',
+    flask: 'M9 3h6 M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3 M7 15h10',
+    chart: 'M4 20V10 M10 20V4 M16 20v-7 M22 20H2',
+    file: 'M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z M14 3v5h5 M9 13h6 M9 17h6',
+    rocket: 'M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2 M14 4c3-1 6-1 6-1s0 3-1 6l-7 7-4-4z M9 11H6l-2 2 3 1 M13 15v3l-2 2-1-3'
+  };
+  const introAxes = () => {
+    // بيانات data/*.js (متاحة كمتغيرات عامة)
+    const fac = typeof FAC !== 'undefined' ? FAC : [], pubs = typeof PUBS !== 'undefined' ? PUBS : [], sc = typeof SC !== 'undefined' ? SC : [];
+    const stu = fac.reduce((s, f) => s + (f[3] == null ? 0 : Number(String(f[3]).replace(/,/g, ''))), 0);
+    const sc26 = sc.reduce((s, r) => s + (r[2] || 0), 0);
+    return [
+      ['building', fac.length, 'كليات'], ['users', stu.toLocaleString('en-US'), 'طالب'],
+      ['flask', pubs.length, 'بحث منشور 2026'], ['chart', sc26, 'بحث على Scopus'],
+      ['file', 6, 'تقارير معتمدة'], ['rocket', 8, 'مشروعات مستقبلية']
+    ];
+  };
+  const intro = (force = false) => {
+    if (introOn) return;
+    let seen = false; try { seen = sessionStorage.getItem('eru-intro') === '1'; } catch (_) {}
+    if (!force && (seen || reduced())) return;
+    try { sessionStorage.setItem('eru-intro', '1'); } catch (_) {}
+    introOn = true;
+    document.documentElement.classList.add('ix-on');
+    const ring = (r, cls, extra = '') => `<circle class="${cls}" cx="120" cy="120" r="${r}" pathLength="100" ${extra}/>`;
+    const el = document.createElement('div');
+    el.className = 'ix';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', 'افتتاح الموقع');
+    el.innerHTML = `<div class="ix-in">
+        <div class="ix-logo"><svg viewBox="0 0 240 240" aria-hidden="true">${ring(114, 'o1')}${ring(100, 'o2', 'stroke-dasharray="1 3"')}${ring(86, 'o3')}
+          <g class="orb"><circle cx="234" cy="120" r="4"/><circle cx="6" cy="120" r="2.5"/></g></svg>
+          <span class="ix-core"><img src="assets/img/logo.png" alt=""></span></div>
+        <p class="ix-ey">العام الجامعي 2025/2026</p>
+        <h2 class="ix-t">${'الجامعة المصرية الروسية'.split(' ').map((w, i) => `<span style="--i:${i}">${w}</span>`).join(' ')}</h2>
+        <p class="ix-s">الدليل الرقمي والتقرير السنوي</p>
+        <ul class="ix-ax">${introAxes().map((a, i) => `<li style="--i:${i}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IX_ICON[a[0]]}"/></svg><b class="ix-n">${a[1]}</b><span>${a[2]}</span></li>`).join('')}</ul>
+        <div class="ix-bar" aria-hidden="true"><i></i></div>
+      </div>
+      <button type="button" class="ix-skip">تخطّي الافتتاح</button>`;
+    document.body.append(el);
+    const net = new ResearchNet(el, { density: 11000, link: 140 });
+    const skip = el.querySelector('.ix-skip');
+    skip.focus({ preventScroll: true });
+    // العدّادات بتبدأ لما المحور يظهر
+    el.querySelectorAll('.ix-n').forEach((n, i) => setTimeout(() => countUp(n), 1900 + i * 140));
+    let done = false;
+    const close = () => {
+      if (done) return; done = true;
+      clearTimeout(auto);
+      el.classList.add('out');
+      document.documentElement.classList.remove('ix-on');
+      document.removeEventListener('keydown', onKey);
+      introOn = false;
+      if (pending) { pending = false; enhance(); onScroll(); }
+      setTimeout(() => { net.destroy(); el.remove(); }, 1000);
+    };
+    const onKey = e => { if (e.key === 'Escape' || e.key === 'Enter') close(); };
+    skip.addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
+    const auto = setTimeout(close, 4800);
+  };
+  window.ERU_MOTION.intro = () => intro(true);
+  intro();
+
+  // رابط "مشاهدة الافتتاح" في آخر الصفحة
+  const replayLink = () => {
+    const bot = document.querySelector('.footer .bot .container');
+    if (!bot || bot.querySelector('.ix-replay')) return;
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ix-replay'; b.textContent = '▶ مشاهدة الافتتاح';
+    b.addEventListener('click', () => { window.scrollTo(0, 0); intro(true); });
+    bot.append(b);
+  };
+
   document.addEventListener('eru:render', () => {
+    replayLink();
+    if (introOn) { pending = true; return; }   // الحركة تبدأ بعد ما الافتتاح يخلص
     enhance();
     const app = document.getElementById('main');
     if (app) { mo.disconnect(); mo.observe(app, { childList: true, subtree: true }); }

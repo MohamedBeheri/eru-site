@@ -124,6 +124,7 @@ PG.home=()=>`
 <div class="container lift"><div class="stats">
  ${[['building','8','كليات بالجامعة'],['users','7,506','طالب في 5 كليات لها بيانات'],['flask','293','بحث على Scopus في 2026','337 في 2025','down'],['cup','25','منفذ خدمة داخل الحرم']].map(stat).join('')}
 </div></div>
+${window.ERU_DASH?ERU_DASH():''}
 <section class="sec"><div class="container">
  <div class="sec-h"><div><h2>أقسام الموقع</h2><p>كل قسم بمصادره وملفاته الأصلية</p></div></div>
  <div class="areas">
