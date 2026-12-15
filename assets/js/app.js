@@ -19,7 +19,7 @@ const REP=[['annual','التقرير السنوي لكلية طب الفم وا�
 const SEQ=[['annual','التقرير السنوي للكلية'],['admission','التنسيق والقبول'],['grants','المنح والدعم الطلابي'],['research','البحث العلمي'],['partners','الشراكات والتعاون'],['digital','التحول الرقمي'],['infra','البنية التحتية'],['cafes','الكافيهات والخدمات'],['hr','الموارد البشرية'],['activities','الأنشطة الطلابية'],['qa','ضمان الجودة'],['future','المشروعات المستقبلية']];
 const navOf=p=>p.startsWith('faculty-')?'faculties':({annual:'reports',digital:'reports',infra:'reports',future:'reports',partners:'reports',admission:'reports',grants:'reports',hr:'reports',activities:'reports',qa:'reports',cafes:'reports',search:'home'}[p]||p);
 const header=a=>`
-<div class="topbar"><div class="container"><a href="#home">${I('globe')}الجامعة المصرية الروسية · مدينة بدر</a><span class="sp"></span><button class="tlink hide-t" data-act="help">${I('info')}دليل الاستخدام</button><button class="tlink hide-t" data-act="english">${I('globe')}English</button></div></div>
+<div class="topbar"><div class="container"><a href="#home">${I('globe')}الجامعة المصرية الروسية · مدينة بدر</a><span class="sp"></span><button class="tlink hide-t" data-act="help">${I('info')}دليل الاستخدام</button><button class="tlink" data-act="pdf">${I('download')}تحميل الصفحة PDF</button></div></div>
 <header class="hdr"><div class="container">
  <a class="brand" href="#home" aria-label="الرئيسية"><img src="assets/img/logo.png" alt="شعار الجامعة المصرية الروسية"><span><b>الجامعة المصرية الروسية</b><small>الدليل الرقمي والتقرير السنوي 2025/2026</small></span></a>
  <nav class="mainnav" aria-label="القائمة الرئيسية">${NAV.map(n=>n[3]?`<a href="#reports" class="${n[0]===a?'on':''}" data-act="mega" aria-haspopup="true" aria-expanded="false" aria-controls="mega">${n[1]}<svg class="ic cv" viewBox="0 0 24 24" aria-hidden="true"><path d="${P.chevd}"/></svg></a>`:`<a href="#${n[0]}" class="${n[0]===a?'on':''}">${n[1]}</a>`).join('')}</nav>
@@ -47,7 +47,7 @@ const crumbHref={'تقارير الجامعة':'#reports','الكليات':'#fac
 const pageHead=(crumbs,title,desc,meta=[],files=true)=>`<section class="ph"><div class="container"><div>
  <nav class="crumbs" aria-label="مسار الصفحة"><a href="#home" aria-label="الرئيسية">${I('home')}</a>${crumbs.map((c,i)=>i===crumbs.length-1?`<b aria-current="page">${c}</b>`:`<a href="${crumbHref[c]||'#home'}">${c}${I('chev')}</a>`).join('')}</nav>
  <h1>${title}</h1><p>${desc}</p>${meta.length?`<div class="meta">${meta.map(m=>`<span>${I(m[0])}${m[1]}</span>`).join('')}</div>`:''}</div>
- ${files?`<div class="acts"><button class="btn btn-secondary" data-act="files">${I('folder')}ملفات الصفحة</button></div>`:''}
+ <div class="acts"><button class="btn btn-secondary" data-act="pdf">${I('download')}تحميل PDF</button>${files?`<button class="btn btn-secondary" data-act="files">${I('folder')}ملفات الصفحة</button>`:''}</div>
 </div></section>`;
 const fnm=s=>s.src?s.src:`<bdi>${D[s.file][0]}.${s.ext}</bdi>`;
 const fm=v=>v==null?'—':v.toLocaleString('en-US');
@@ -383,7 +383,6 @@ ${HR_FAC.map(r=>`<tr><th>${r[0]}${warn(r,1)}${warn(r,0)}</th><td>${nf(r[2][3])}<
 PG.activities=()=>pageHead(['تقارير الجامعة','الأنشطة الطلابية'],'الأنشطة الطلابية','ملفات الأنشطة الطلابية زي ما اترفعت في مجلد الفصل التاسع.',[['file','3 ملفات PDF'],['folder','حوالي 1.4 GB']])+`
 <div class="container" style="padding-block:28px;display:grid;gap:20px">
  <div class="card rows">${['act1','act2','act3'].map(k=>{const x=D[k];return `<div class="row"><span class="ft pdf">PDF</span><span><b>${x[0]}</b><small>PDF · ${N(x[2])} · الملف كبير، ويُفضّل فتحه على Wi-Fi</small></span><a class="btn btn-primary btn-sm" href="${view(x[3])}" target="_blank" rel="noopener">${I('eye')}فتح</a></div>`}).join('')}</div>
- ${card('علشان الصفحة تكمل','أي واحد من دول يكفي',`<div class="list2">${['ملف Word أو Excel من إدارة رعاية الشباب فيه الفعاليات والأعداد','نسخة PDF أصغر فيها نص (مش صور)','أو ملخص صفحة واحدة: عدد الفعاليات، الأسر والأندية الطلابية، المسابقات والجوائز، والرحلات'].map(c=>`<div>${I('check')}${c}</div>`).join('')}</div>`)}
  ${pn('activities')}
 </div>`;
 
@@ -434,6 +433,31 @@ const setupSpy=()=>{if(spyOff)spyOff();spyOff=null;const links=[...document.quer
  const on=()=>{const y=window.scrollY+140;let k=0;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top+window.scrollY<=y)k=i});if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)k=secs.length-1;links.forEach((l,i)=>{l.classList.toggle('on',i===k);if(i===k)l.setAttribute('aria-current','true');else l.removeAttribute('aria-current')});
   const st=document.querySelector('.lay .stack');const pv=document.querySelector('.snav .pv');if(st&&pv){const r=st.getBoundingClientRect();const p=Math.max(0,Math.min(1,(window.innerHeight-r.top)/r.height));pv.textContent=Math.round(p*100)+'%';document.querySelector('.snav .prog i').style.width=Math.round(p*100)+'%'}};
  window.addEventListener('scroll',on,{passive:true});on();spyOff=()=>window.removeEventListener('scroll',on)};
+/* ---------- تحميل الصفحة PDF: نسخة مطبوعة من الصفحة بنفس تنسيق الموقع ----------
+ * بتتبني من نفس بيانات الصفحة (مش صورة من الشاشة)، فالأرقام نهائية والنص قابل للبحث والنسخ.
+ * صفحة الكلية: كل التبويبات في ملف واحد. صفحة البحث العلمي: قائمة الأبحاث كاملة. */
+const pdfDate=()=>new Date().toLocaleDateString('ar-EG-u-nu-latn',{year:'numeric',month:'long',day:'numeric'});
+const buildPrint=()=>{const raw=decodeURIComponent((location.hash||'#home').slice(1)).split('+')[0]||'home';let pg=raw,q='';
+ if(pg.startsWith('search')){q=new URLSearchParams(pg.split('?')[1]||'').get('q')||'';pg='search'}
+ const isFac=pg.startsWith('faculty-')&&facBy(pg.slice(8));if(!PG[pg]&&!isFac)pg='home';
+ const keepTab=S.tab,keepTabs=S.tabs;
+ const t=document.createElement('div');t.innerHTML=isFac?facPage(pg.slice(8)):PG[pg](q);
+ if(isFac){const tabs=S.tabs;const p=t.querySelector('#tabp');if(p){p.removeAttribute('id');p.innerHTML=tabs.map(x=>`<section class="p-sec"><h2 class="p-h">${x[0]}</h2>${x[1]()}</section>`).join('')}}
+ S.tab=keepTab;S.tabs=keepTabs;
+ if(pg==='research'){const box=t.querySelector('#pubs');if(box){box.removeAttribute('id');box.innerHTML=`<table class="ac-tb p-pubs"><thead><tr><th>#</th><th>البحث</th><th>المجلة</th><th>الاستشهادات</th></tr></thead><tbody>${PUBS.map(p=>`<tr><td>${N(p[0])}</td><td class="l">${p[1]?`<b>${esc(p[1])}</b><small>${esc(p[2]||'')}</small>`:'<span class="na">النص غير مقروء في الملف المصدر</span>'}</td><td class="l">${esc(p[3]||'')}</td><td>${N(p[4]??'')}</td></tr>`).join('')}</tbody></table>`}}
+ t.querySelectorAll('.acts,.tabs,.toolbar,.pn,.snav,.fempty,.pager,.crumbs,[data-act=fav],.popular,form,.search,input,.ix-replay').forEach(e=>e.remove());
+ t.querySelectorAll('details').forEach(d=>d.open=true);
+ t.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+ const title=(t.querySelector('h1')?.textContent||'الدليل الرقمي').trim();
+ return {title,html:`<div class="p-top"><img src="assets/img/logo.png" alt=""><div><b>الجامعة المصرية الروسية</b><small>الدليل الرقمي والتقرير السنوي 2025/2026</small></div><span>${pdfDate()}</span></div>${t.innerHTML}<div class="p-foot">${esc(location.href)}</div>`}};
+const savePDF=()=>{const {title,html}=buildPrint();let d=document.getElementById('print-doc');if(d)d.remove();
+ d=document.createElement('div');d.id='print-doc';d.setAttribute('aria-hidden','true');d.innerHTML=html;document.body.append(d);
+ const old=document.title;document.title=`${title} · الجامعة المصرية الروسية`;document.body.classList.add('pdf');
+ const done=()=>{document.body.classList.remove('pdf');document.title=old;d.remove();removeEventListener('afterprint',done)};addEventListener('afterprint',done);
+ toast('ok','جاري تجهيز ملف PDF','اختار «حفظ كـ PDF» من نافذة الطباعة.');
+ const imgs=[...d.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r}));
+ Promise.all([document.fonts?document.fonts.ready:0,...imgs]).then(()=>{if(/HeadlessChrome/.test(navigator.userAgent))return;setTimeout(()=>print(),150)})};
+
 const render=()=>{const raw=decodeURIComponent((location.hash||'#home').slice(1)).split('+');let pg=raw[0]||'home';const flags=raw.slice(1);let q='';
  if(pg.startsWith('search')){q=new URLSearchParams(pg.split('?')[1]||'').get('q')||'';pg='search'}
  if(!PG[pg]&&!(pg.startsWith('faculty-')&&facBy(pg.slice(8))))pg='home';
@@ -445,6 +469,7 @@ const render=()=>{const raw=decodeURIComponent((location.hash||'#home').slice(1)
  if(flags.includes('files'))document.body.classList.add('files-open');
  if(flags.includes('mega'))setMega(true);
  if(flags.includes('menu'))setMenu(true);
+ if(flags.includes('pdf'))setTimeout(savePDF,700);
 
  if(pg==='research'){renderPubs();const inp=document.getElementById('pq');let tm;inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{S.rq=inp.value;S.page=1;renderPubs()},150)})}
  document.querySelectorAll('[data-scope]').forEach(sc=>sc.querySelectorAll('[data-search]').forEach(i=>i.addEventListener('input',()=>applyFilter(sc))));
@@ -481,8 +506,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');
    document.querySelectorAll('#facchart .bl i').forEach((i,j)=>{const w=i.style.width;i.style.width=bars[j]||'0';requestAnimationFrame(()=>requestAnimationFrame(()=>{i.style.width=w}))});
    if(innerWidth<900)document.getElementById('facchart').scrollIntoView({behavior:'smooth',block:'start'});break}
   case 'tab':S.tab=+v;document.querySelectorAll('[data-act=tab]').forEach(t=>{t.classList.toggle('on',t===a);t.setAttribute('aria-selected',t===a)});document.getElementById('tabp').innerHTML=S.tabs[S.tab][1]();break;
+  case 'pdf':e.preventDefault();savePDF();break;
   case 'help':e.preventDefault();setMenu(false);modal('دليل الاستخدام',HELP);break;
-  case 'english':toast('er','النسخة الإنجليزية غير متاحة حالياً','الموقع متاح باللغة العربية فقط في هذه المرحلة.');break;
   case 'search-open':setMenu(false);modal('البحث في الموقع',SEARCH_M);break;
   case 'mclose':closeModal();break;
  }});

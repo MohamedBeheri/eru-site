@@ -110,10 +110,10 @@ body.mx-scrolled .hdr{box-shadow:0 8px 24px -12px #18315340;background:#ffffffeb
 .card.area:hover,.card.stat:hover,.card.pnb:hover{transform:translateY(-6px);box-shadow:0 22px 44px -18px #18315359}
 /* ضوء خفيف بيتبع الماوس جوه الكارت */
 .card.area::before,.card.stat::before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;transition:opacity .4s;
-  background:radial-gradient(360px circle at var(--mx,50%) var(--my,50%),#E4B96B26,transparent 60%)}
+  background:radial-gradient(360px circle at var(--mx,50%) var(--my,50%),#C0392B1F,transparent 60%)}
 .card.area:hover::before,.card.stat:hover::before{opacity:1}
-/* خط ذهبي يرسم نفسه أعلى الكارت */
-.card.area::after{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--gold),var(--burg));
+/* خط أحمر يرسم نفسه أعلى الكارت */
+.card.area::after{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,#C0392B,var(--burg));
   transform:scaleX(0);transform-origin:right;transition:transform .6s var(--ease-out)}
 .card.area:hover::after{transform:scaleX(1)}
 .card.area .tile,.card.stat .tile{transition:transform .6s var(--ease-out)}

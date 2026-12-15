@@ -98,7 +98,7 @@
         }
         const dm = Math.hypot(a.x - this.mouse.x, a.y - this.mouse.y);
         if (dm < 180) {
-          ctx.strokeStyle = `rgba(228,185,107,${(1 - dm / 180) * .45})`;
+          ctx.strokeStyle = `rgba(229,72,77,${(1 - dm / 180) * .55})`;
           ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(this.mouse.x, this.mouse.y); ctx.stroke();
         }
       }
