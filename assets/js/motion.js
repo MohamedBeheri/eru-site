@@ -319,7 +319,7 @@
     return [
       ['building', fac.length, 'كليات'], ['users', stu.toLocaleString('en-US'), 'طالب'],
       ['flask', pubs.length, 'بحث منشور 2026'], ['chart', sc26, 'بحث على Scopus'],
-      ['file', 6, 'تقارير معتمدة'], ['rocket', 8, 'مشروعات مستقبلية']
+      ['file', 9, 'تقارير معتمدة'], ['globe', typeof PARTNERS !== 'undefined' ? PARTNERS.length : 0, 'اتفاقية تعاون']
     ];
   };
   const intro = (force = false) => {

@@ -26,7 +26,8 @@ const FAC=[['ai','الذكاء الاصطناعي','cpu','1,727',34,28,['ذكا�
 const facBy=k=>FAC.find(f=>f[0]===k);
 const DLABS=['General Anatomy','Dental Anatomy','Oral Pathology & Biology','General Histology & Pathology','Orthodontic','Operative','Fixed Prosthodontics','Removable Prosthodontics','Endodontic','Dental Simulator'];
 const AILABS=[['104',27],['105',27],['006',41],['10',29],['113',40],['222',29]];
-const CAFES=['4 CUPS','Cravio','DODO','fouka','MIX 1','MIX 2','TAO CAFÉ','TAO restaurant','PRIXO','Seven Two 1','Ruby Beans 1',"Roast N' Toast"];
+/* كل منافذ المأكولات والمشروبات (21) بنفس ترتيب «إحصائية بعدد الكافتريات بالجامعة» */
+const CAFES=['DODO','LAVA','4 CUPS','Ruby Beans 1','Ruby Beans 2','جرعة عصير','Cravio','LAVINDA','PHI','fouka','Seven Two 1','Seven Two 2','PRIXO','MIX 1','MIX 2','TAO CAFÉ','TAO restaurant','SPOT','Cherries',"Roast N' Toast",'MOOLA Crepe'];
 
 
 /* ---------- Scopus per faculty (2025, 2026) ---------- */

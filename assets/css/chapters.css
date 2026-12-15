@@ -1,0 +1,94 @@
+/* صفحات الفصول: الشراكات، الموارد البشرية، ضمان الجودة، الأنشطة، الكافيهات، وخريطة الفصول */
+
+/* سطر المصدر والملاحظات */
+.src-l{display:flex;gap:6px;align-items:flex-start;font-size:12.5px;color:var(--mute);margin:14px 0 0}
+.src-l .ic{width:14px;height:14px;flex:none;margin-top:2px}
+.src-l .link{display:inline;font-size:12.5px}
+.nbox b{display:flex;gap:8px;align-items:center;color:var(--head);font-size:15px}
+.nbox b .ic{width:18px;height:18px;color:var(--navy)}
+.nbox ul{margin:10px 0 0;padding-inline-start:20px;display:grid;gap:6px;font-size:13.5px;color:var(--text);line-height:1.7}
+.nbox p{margin:8px 0 0;font-size:14px;color:var(--text);line-height:1.8}
+.warnbox{background:var(--warn-50);border-color:#FEDF89}
+.warnbox b .ic{color:var(--warn)}
+
+/* خط زمني */
+.tl{display:grid;gap:0;position:relative}
+.tl>div{display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:14px;padding:10px 0;border-bottom:1px solid var(--line);position:relative}
+.tl>div:last-child{border-bottom:0}
+.tl .d{grid-row:span 2;font:700 13px Inter;color:var(--navy);background:var(--navy-50);border-radius:8px;padding:4px 8px;align-self:start;text-align:center;direction:ltr}
+.tl b{font-size:14.5px;color:var(--head);font-weight:600;line-height:1.5}
+.tl small{font-size:12.5px;color:var(--mute)}
+
+/* الشراكات */
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.pc{padding:16px 18px;display:grid;gap:6px;align-content:start}
+.pc-s{font-size:12px;color:var(--mute);font-weight:600}
+.pc>b{font-size:15px;color:var(--head);line-height:1.6}
+.pc p{font-size:13.5px;color:var(--text);margin:0;line-height:1.7}
+.pc-m{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:4px;font-size:12.5px;color:var(--mute)}
+.pc-m>span:not(.badge){display:inline-flex;gap:4px;align-items:center}
+.pc-m .ic{width:14px;height:14px}
+.pc-m .badge{height:24px;font-size:12px}
+.pc-m .badge .ic{width:13px;height:13px}
+
+/* الموارد البشرية */
+.tbl-w{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.hr-tb{min-width:620px}
+.hr-tb thead tr:first-child th{border-bottom:0}
+.wrn{display:inline-flex;vertical-align:middle;color:var(--warn);cursor:help;margin-inline-start:4px}
+.wrn .ic{width:15px;height:15px}
+.hsts{display:grid;gap:12px}
+.hst{display:grid;grid-template-columns:170px minmax(0,1fr) 44px;gap:12px;align-items:center;font-size:14px}
+.hst b{font:700 14.5px Inter;color:var(--navy);text-align:left}
+.hst .sg{height:16px;border-radius:8px}
+.sgl-h{display:flex;flex-wrap:wrap;gap:8px 18px}
+.sgl-h li{display:inline-grid;grid-template-columns:10px auto auto}
+details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+details.more summary{cursor:pointer;font-weight:600;color:var(--navy);font-size:14px;list-style:none;display:flex;gap:6px;align-items:center}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"";width:8px;height:8px;border-inline-end:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s;margin-inline-end:4px}
+details.more[open] summary::before{transform:rotate(-135deg)}
+details.more>*:not(summary){margin-top:12px}
+
+/* ضمان الجودة */
+.steps{margin:0;padding-inline-start:22px;display:grid;gap:8px;font-size:14px;line-height:1.7;color:var(--text)}
+.steps li.ok{list-style:none;margin-inline-start:-22px;display:flex;gap:8px;align-items:center;font-weight:700;color:var(--ok)}
+.steps li.ok .ic{width:18px;height:18px}
+.qa-g{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+
+/* خريطة الفصول */
+.chm-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.chm-i{display:grid;gap:4px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;transition:border-color .2s,box-shadow .2s,transform .2s;text-decoration:none}
+a.chm-i:hover{border-color:var(--navy-100);box-shadow:var(--sh);transform:translateY(-2px)}
+.chm-i small{font-size:12px;color:var(--mute);font-weight:600}
+.chm-i b{font-size:14.5px;color:var(--head);line-height:1.5}
+.chm-i span{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--navy);font-weight:600;margin-top:2px}
+.chm-i span .ic{width:14px;height:14px}
+.chm-i.off{background:#F9FAFB;border-style:dashed}
+.chm-i.off b{color:var(--mute)}
+.chm-i.off span{color:var(--mute);font-weight:500}
+
+/* ملخص الكافيهات في تقرير الوضع الحالي */
+.cafe-sum{display:grid;gap:14px}
+.cafe-sum p{margin:0;font-size:14px;line-height:1.8;color:var(--text)}
+.cafe-sum .btn{justify-self:start}
+.kvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kvs>div{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px}
+.kvs .tile{grid-row:span 2;width:40px;height:40px}
+.kvs b{font:700 20px Inter;color:var(--navy)}
+.kvs small{font-size:12.5px;color:var(--mute)}
+.cafe .lg.lib{background:var(--gold-50);color:#7A5418}
+.cafe .lg.dent{background:var(--navy-50);color:var(--navy)}
+.cafe .lg .ic{width:24px;height:24px}
+
+@media (max-width:900px){
+ .qa-g{grid-template-columns:1fr}
+ .kvs{grid-template-columns:1fr}
+ .hst{grid-template-columns:110px minmax(0,1fr) 36px;font-size:13px}
+ .plist{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+ .tl>div{grid-template-columns:78px minmax(0,1fr)}
+ .tl .d{font-size:11.5px;padding:3px 5px}
+}
+@media print{details.more>*{display:block}}

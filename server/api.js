@@ -95,7 +95,7 @@ const routes = [
   }],
 
   ['/api/search', url => {
-    const { FAC, CAFES, PUBS } = data.get();
+    const { FAC, CAFES, CAFE_SHOPS, PUBS, PARTNERS } = data.get();
     const q = url.searchParams.get('q') || '';
     const t = norm(q);
     if (!t) return { q, total: 0, results: [] };
@@ -104,10 +104,13 @@ const routes = [
       ['أبحاث Scopus لكليات الجامعة 2025 و2026', 'قسم', '/#research'], ['تقارير الجامعة', 'قسم', '/#reports'],
       ['الكافيهات', 'قسم', '/#cafes'], ['التقرير السنوي لكلية طب الفم والأسنان', 'تقرير', '/#annual'],
       ['التحول الرقمي وميكنة الجامعة', 'تقرير', '/#digital'], ['الوضع الحالي للبنية التحتية', 'تقرير', '/#infra'],
-      ['المشروعات المستقبلية', 'تقرير', '/#future'],
+      ['المشروعات المستقبلية', 'تقرير', '/#future'], ['الشراكات والتعاون الدولي', 'تقرير', '/#partners'],
+      ['الموارد البشرية', 'تقرير', '/#hr'], ['الأنشطة الطلابية', 'تقرير', '/#activities'], ['مركز ضمان الجودة', 'تقرير', '/#qa'],
       ...FAC.map(f => [`كلية ${f[1]}`, 'كلية', `/#faculty-${f[0]}`]),
       ...FAC.flatMap(f => f[6].map(p => [`${p} · كلية ${f[1]}`, 'برنامج', `/#faculty-${f[0]}`])),
-      ...CAFES.map(c => [c, 'كافيه', '/#cafes'])
+      ...CAFES.map(c => [c, 'كافيه', '/#cafes']),
+      ...(CAFE_SHOPS || []).map(c => [c[0], 'كافيه', '/#cafes']),
+      ...(PARTNERS || []).map(p => [p[1], 'اتفاقية', '/#partners'])
     ];
     const results = idx.filter(x => norm(x[0]).includes(t)).map(([title, type, url]) => ({ title, type, url }));
     const pubs = PUBS.filter(p => p[1] && norm(`${p[1]} ${p[2]} ${p[3]}`).includes(t));

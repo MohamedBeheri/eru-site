@@ -209,14 +209,14 @@
     dn.querySelectorAll('[data-i]').forEach(x => x.classList.toggle('on', on && x.dataset.i === i));
   };
   document.addEventListener('pointermove', e => {
-    const el = e.target.closest && e.target.closest('.dash [data-tip]');
+    const el = e.target.closest && e.target.closest(':is(.dash,.chv,.hr-tb) [data-tip]');
     if (!el) return hideTip();
     showTip(el, e.clientX, e.clientY);
   }, { passive: true });
   document.addEventListener('pointerover', e => { const el = e.target.closest && e.target.closest('.dash [data-i]'); if (el) focusSeg(el, true); });
   document.addEventListener('pointerout', e => { const el = e.target.closest && e.target.closest('.dash [data-i]'); if (el) focusSeg(el, false); });
   document.addEventListener('focusin', e => {
-    const el = e.target.closest && e.target.closest('.dash [data-tip]');
+    const el = e.target.closest && e.target.closest(':is(.dash,.chv,.hr-tb) [data-tip]');
     if (!el) return;
     const r = el.getBoundingClientRect(); showTip(el, r.left + r.width / 2, r.top); focusSeg(el, true);
   });
