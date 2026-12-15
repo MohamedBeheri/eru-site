@@ -131,3 +131,17 @@ a.chm-i:hover{border-color:var(--navy-100);box-shadow:var(--sh);transform:transl
 .pdf-ov>div{display:grid;justify-items:center;gap:6px;color:#183153}.pdf-ov small{color:#667085}
 .pdf-ov .spin{width:34px;height:34px;border-radius:50%;border:3px solid #EAF0F7;border-top-color:#C0392B;animation:pdfspin .8s linear infinite}
 @keyframes pdfspin{to{transform:rotate(1turn)}}
+
+/* الأنشطة الطلابية */
+.awins{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.aw{display:flex;gap:12px;align-items:flex-start;padding:16px}
+.aw b{display:block;color:var(--head);font-size:15.5px;line-height:1.5}
+.aw div>span{display:block;font-size:14px;line-height:1.6;color:var(--text)}
+.aw small{display:block;font-size:12.5px;line-height:1.6;color:var(--mute);margin-top:2px}
+.act-tl>div{grid-template-columns:136px minmax(0,1fr)}
+.act-tl b{font-family:inherit;font-size:14.5px;line-height:1.7;unicode-bidi:plaintext;text-align:right}
+.act-m{font-size:15px;color:var(--navy);padding:18px 0 6px}
+.act-n{font-size:13.5px;color:var(--mute)}
+.act-more{display:flex;justify-content:center;padding-top:16px}
+select.select{font-family:inherit;cursor:pointer;max-width:100%}
+@media (max-width:640px){.act-tl>div{grid-template-columns:minmax(0,1fr);row-gap:4px}.act-tl .d{justify-self:start}.awins{grid-template-columns:1fr}}

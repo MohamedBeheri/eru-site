@@ -131,3 +131,7 @@
 .pdfdoc .p-pubs{table-layout:fixed}
 .pdfdoc .p-pubs th:nth-child(1){width:38px}.pdfdoc .p-pubs th:nth-child(2){width:60%}.pdfdoc .p-pubs th:nth-child(4){width:70px}
 .pdfdoc .p-pubs td{padding:5px 8px!important;line-height:1.45}.pdfdoc .p-pubs td.l b{font-weight:700;color:var(--deep)}
+
+.pdfdoc .p-acts{table-layout:fixed;font-size:11.5px}.pdfdoc .p-acts th:nth-child(1){width:120px}.pdfdoc .p-acts th:nth-child(3){width:96px}
+.pdfdoc .p-acts td{padding:5px 8px!important;line-height:1.5}.pdfdoc .p-acts td.l{text-align:right}
+.pdfdoc .awins{grid-template-columns:1fr 1fr!important}
