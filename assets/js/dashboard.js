@@ -173,7 +173,7 @@
 
   function coverage(d) {
     return `<div class="card card-b cov">
-      <div class="card-h"><div><h3>${I('check')}اكتمال بيانات الدليل</h3><p>قد إيه من محتوى الدليل متغطّي بملفات المجلد لحد دلوقتي</p></div></div>
+      <div class="card-h"><div><h3>${I('check')}اكتمال بيانات الدليل</h3><p>نسبة ما غطته ملفات المجلد من محتوى الدليل حتى الآن</p></div></div>
       <div class="cov-l dviz">${d.coverage.map(c => meter(c.name, c.v, c.of, `${N(c.v)} <small>من ${N(c.of)}</small>`, `${c.name}: ${c.v} من ${c.of} (${pct(c.v / c.of, 0)})`)).join('')}</div>
     </div>`;
   }
