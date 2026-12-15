@@ -196,13 +196,22 @@ PG.faculties=()=>pageHead(['الكليات'],'الكليات','ثماني كلي
  ${fempty('جرّب اسم كلية أو برنامج آخر.')}
 </div>`;
 
+const alsunLevel=()=>{if(typeof ALSUN_LEVEL==='undefined')return '';const R=ALSUN_LEVEL,x=D.alsunLevel,f=v=>N(v.toLocaleString('en-US'));
+ const m=r=>r[2]+r[3],w=r=>r[4]+r[5],ex=r=>r[3]+r[5],t=r=>m(r)+w(r),S=(rs,fn)=>rs.reduce((a,r)=>a+fn(r),0);
+ const row=(cls,lbl,rs)=>`<tr class="${cls}"><th>${lbl}</th><td>${f(S(rs,m))}</td><td>${f(S(rs,w))}</td><td>${f(S(rs,ex))}</td><td>${f(S(rs,t))}</td></tr>`;
+ const lv=[...new Set(R.map(r=>r[0]))];
+ return `<section class="card card-b ac" aria-label="طلاب كلية الألسن حسب المستوى"><div class="ac-h"><b>الطلاب حسب المستوى الدراسي · ربيع ${N('2025/2026')}</b><small>من ملف <a class="link" href="${view(x[3])}" target="_blank" rel="noopener">${x[0]}</a></small></div>
+<table class="ac-tb"><thead><tr><th>المستوى / القسم</th><th>ذكور</th><th>إناث</th><th>منهم وافدون</th><th>الإجمالي</th></tr></thead><tbody>
+${lv.map(l=>{const rs=R.filter(r=>r[0]===l);return row('lv',l,rs)+rs.map(r=>row('sub',r[1],[r])).join('')}).join('')}</tbody>
+<tfoot>${row('',`الإجمالي`,R)}</tfoot></table>
+<p class="ac-n">${I('info')}<span>الجدول ده بيقسّم نفس طلاب الربيع (${f(S(R,t))} طالب) حسب المستوى الدراسي بدل الفرقة والدفعة، فأرقام كل صف مختلفة عن الجدول اللي فوق لكن الإجمالي واحد. الذكور والإناث شاملين الوافدين.</span></p></section>`};
 const facNav=(pr,nx)=>`<nav class="pn" aria-label="التنقل بين الكليات">${pr?`<a class="card pnb" href="#faculty-${pr[0]}">${I('chevr','lg')}<span><small>الكلية السابقة</small><b>كلية ${pr[1]}</b></span></a>`:'<span></span>'}${nx?`<a class="card pnb nx" href="#faculty-${nx[0]}"><span><small>الكلية التالية</small><b>كلية ${nx[1]}</b></span>${I('chev','lg')}</a>`:'<span></span>'}</nav>`;
 const facPage=k=>{const f=facBy(k);const i=FAC.indexOf(f),pr=FAC[i-1],nx=FAC[i+1];
  if(k==='dent')return PG.annual('',{crumbs:['الكليات','كلية طب الفم والأسنان'],nav:facNav(pr,nx)});
  const meta=[];if(f[3])meta.push(['users',f[3]+' طالب']);if(f[4]!=null)meta.push(['flask',f[4]+' بحث Scopus 2026']);if(k==='ai')meta.push(['cpu','6 معامل جديدة']);if(k==='dent')meta.push(['award','10 معامل تعليمية']);
  const desc=f[6].length?(f[6].length===1?f[6][0]:`${['','','برنامجان','ثلاثة برامج','أربعة برامج','خمسة برامج'][f[6].length]}: ${f[6].join(' · ')}`):'لم تتضمن الملفات بيانات تفصيلية عن هذه الكلية بعد.';
  const emp=(ic,t)=>`<div class="empty"><span class="tile">${I(ic)}</span><b style="color:var(--head)">${t}</b>لم تُرسل بعد. ستظهر هنا عند توفر ملفها.</div>`;
- const tabs=[['الطلاب',()=>typeof STU!=='undefined'&&STU[k]?`<div class="split ai-split">${facCompare(k)}${facChart(k)}</div>`
+ const tabs=[['الطلاب',()=>typeof STU!=='undefined'&&STU[k]?`<div class="split ai-split">${facCompare(k)}${facChart(k)}</div>${k==='alsun'?`<div style="margin-top:20px">${alsunLevel()}</div>`:''}`
    :f[3]?card('أعداد الطلاب','2025/2026',`<div class="facts" style="grid-template-columns:1fr 1fr"><div class="fact"><b class="num" style="font-size:24px">${f[3]}</b><span>طالب في 2025/2026</span></div>${k==='dent'?`<div class="fact"><b class="num" style="font-size:24px">8</b><span>دفعات تخرجت</span></div>`:''}</div>${k==='dent'?`<a class="link" href="#annual" style="margin-top:14px">التقرير السنوي للكلية ${I('chev')}</a>`:''}`):emp('users','بيانات طلاب الكلية')],
   ['الأبحاث',()=>f[4]!=null?card('أبحاث Scopus','من ملف أبحاث الكليات',`<div class="colbars" style="height:140px"><div><b>${f[5]}</b><i style="height:${Math.max(6,Math.round(f[5]/Math.max(f[4],f[5])*100))}px"></i></div><div><b>${f[4]}</b><i style="height:${Math.max(6,Math.round(f[4]/Math.max(f[4],f[5])*100))}px"></i></div></div><div class="colx"><span>2025</span><span>2026</span></div><a class="link" href="#research" style="margin-top:14px">كل أبحاث الجامعة ${I('chev')}</a>`):`<div class="empty"><span class="tile">${I('flask')}</span><b style="color:var(--head)">لا توجد أبحاث مسجلة على Scopus</b>حسب ملف أبحاث الكليات لعامي 2025 و2026.</div>`],
   ['المعامل والتجهيزات',()=>k==='ai'?card('معامل الذكاء الاصطناعي الجديدة','من تقرير الوضع الحالي · 193 جهازاً بتكلفة 20,940,500 جنيه',`<div class="labs">${AILABS.map(l=>`<div><b>${l[1]}</b>معمل ${N(l[0])}</div>`).join('')}</div><a class="link" href="#infra" style="margin-top:14px">تقرير البنية التحتية ${I('chev')}</a>`):k==='dent'?card('المعامل التعليمية','10 معامل · من التقرير السنوي للكلية',`<div class="taglist">${DLABS.map(l=>`<span>${l}</span>`).join('')}</div>`):emp('cpu','بيانات معامل الكلية')],

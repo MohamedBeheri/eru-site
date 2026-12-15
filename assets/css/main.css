@@ -153,7 +153,7 @@ a{color:inherit;text-decoration:none}
 .row:first-child{border-top:0}
 .ft{width:44px;height:52px;border-radius:8px;display:grid;place-items:center;font:700 11px Inter;color:#fff;position:relative}
 .ft::after{content:"";position:absolute;top:0;left:0;width:12px;height:12px;background:linear-gradient(225deg,transparent 50%,#ffffff66 50%);border-bottom-right-radius:4px}
-.ft.pdf{background:var(--burg)}.ft.doc{background:#2D5B94}.ft.xls{background:#1F6B4A}
+.ft.pdf{background:var(--burg)}.ft.doc{background:#2D5B94}.ft.xls{background:#1F6B4A}.ft.img{background:#6B4E9B}
 .row b{color:var(--head);font-weight:600;display:block;font-size:15.5px}
 .row small{color:var(--mute);font-size:13.5px}
 .footer{background:var(--navy-700);color:#B9C6D8;margin-top:48px}
