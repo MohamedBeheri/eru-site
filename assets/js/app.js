@@ -123,7 +123,7 @@ PG.home=()=>`
 </div></section>
 <div class="container lift"><div class="stats">
  ${[['building','8','كليات بالجامعة'],['users',facData().sum,`طالب في ${facData().n} كليات لها بيانات`],['flask','293','بحث على Scopus في 2026','337 في 2025','down'],['cup','25','منفذ خدمة داخل الحرم']].map(stat).join('')}
-</div></div>
+</div>${homeDuo()}</div>
 ${window.ERU_DASH?ERU_DASH():''}
 <section class="sec"><div class="container">
  <div class="sec-h"><div><h2>أقسام الموقع</h2><p>كل قسم بمصادره وملفاته الأصلية</p></div></div>
@@ -274,6 +274,11 @@ const nf=v=>N(Number(v).toLocaleString('en-US'));
 const hbars=(rows,unit)=>{const mx=Math.max(1,...rows.map(r=>r[1]));return `<div class="bl chv">${rows.map(r=>`<div class="r" data-tip="${esc(`${r[0]}: ${r[1].toLocaleString('en-US')} ${unit}`)}"><span>${r[0]}</span><span class="t"><i style="width:${(r[1]/mx*100).toFixed(1)}%"></i></span><span class="v">${nf(r[1])}</span></div>`).join('')}</div>`};
 const srcLine=(key,extra='')=>{const x=D[key];return `<p class="src-l">${I('file')}<span>المصدر: <a class="link" href="${view(x[3])}" target="_blank" rel="noopener">${x[0]}</a>${extra}</span></p>`};
 const noteBox=items=>`<div class="card card-b nbox"><b>${I('info')}ملاحظات على البيانات</b><ul>${items.map(t=>`<li>${t}</li>`).join('')}</ul></div>`;
+
+/* ---------- كارتا الشراكات والموارد البشرية في الرئيسية ---------- */
+const homeDuo=()=>{const A=PARTNERS,sum=j=>HR_FAC.reduce((a,r)=>a+r[1][j],0);
+ const box=(href,icon,title,sub,kv)=>`<a class="card duo" href="${href}"><div class="duo-h"><span class="tile">${I(icon)}</span><span><b>${title}</b><small>${sub}</small></span>${I('chev')}</div><div class="duo-k">${kv.map(k=>`<div><b>${nf(k[0])}</b><small>${k[1]}</small></div>`).join('')}</div></a>`;
+ return `<div class="duo-g">${box('#partners','globe','الاتفاقيات والبروتوكولات','الشراكات والتعاون الدولي',[[A.length,'اتفاقية وبروتوكول'],[A.filter(p=>p[0]==='intl').length,'دولية مع جامعات روسية'],[A.filter(p=>p[7]>=2025).length,'وُقّعت 2025–2026']])}${box('#hr','users','الموارد البشرية',`أعداد ${HR_YEARS[0]}`,[[sum(3),'عضو هيئة تدريس'],[sum(6),'عضو هيئة معاونة'],[HR_DEPT.reduce((a,r)=>a+r[1],0),'موظف إداري وفني']])}</div>`};
 
 /* ---------- الفصل الخامس: الشراكات والتعاون الدولي ---------- */
 PG.partners=()=>{const A=PARTNERS,cnt=k=>A.filter(p=>p[0]===k).length,yr=A.filter(p=>p[7]>=2025).sort((a,b)=>b[7]-a[7]),dig=A.filter(p=>p[9]);

@@ -92,3 +92,18 @@ a.chm-i:hover{border-color:var(--navy-100);box-shadow:var(--sh);transform:transl
  .tl .d{font-size:11.5px;padding:3px 5px}
 }
 @media print{details.more>*{display:block}}
+
+/* كارتا الرئيسية: الاتفاقيات والموارد البشرية */
+.duo-g{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.duo{display:grid;gap:16px;padding:20px;text-decoration:none;transition:box-shadow .2s,transform .2s,border-color .2s}
+.duo:hover{box-shadow:var(--sh-lg);transform:translateY(-2px);border-color:var(--navy-100)}
+.duo-h{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center}
+.duo-h b{display:block;font-size:17px;color:var(--head)}
+.duo-h small{font-size:13px;color:var(--mute)}
+.duo-h>.ic{width:18px;height:18px;color:var(--navy)}
+.duo-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.duo-k>div{background:var(--navy-50);border-radius:10px;padding:12px;display:grid;gap:2px}
+.duo-k b{font:700 24px Inter;color:var(--navy)}
+.duo-k small{font-size:12.5px;color:var(--text);line-height:1.4}
+@media (max-width:900px){.duo-g{grid-template-columns:1fr}}
+@media (max-width:420px){.duo-k b{font-size:20px}.duo-k>div{padding:10px 8px}}
