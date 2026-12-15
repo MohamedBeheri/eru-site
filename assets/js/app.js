@@ -106,7 +106,7 @@ PG.reports=()=>pageHead(['تقارير الجامعة'],'تقارير الجام
  ['digital','dq','monitor','','التحول الرقمي وميكنة الجامعة','بوابة الطالب الإلكترونية (LMS وSIS) ومنظومة قواعد البيانات ونظم المعلومات.',[['2','بوابة'],['9','قواعد بيانات']],'تقرير التحول الرقمي وميكنة الجامعة.docx · 18 KB','تحول رقمي'],
  ['infra','build','building','burg','الوضع الحالي للبنية التحتية','المنشآت القائمة وموقف الأعمال الفنية وما تمت إضافته خلال 2026 بتكلفته.',[['6','معامل جديدة'],['151','جهاز تكييف'],['25','منفذ خدمة']],'تقرير الوضع الحالي ERU.pdf · 1.6 MB','بنية ومشروعات'],
  ['hr','people','users','','الموارد البشرية','أعضاء هيئة التدريس والهيئة المعاونة في الكليات الثماني لسنتين، والجهاز الإداري، والتعيينات وانتهاء الخدمة.',[['460','عضو هيئة تدريس'],['497','هيئة معاونة'],['799','موظف إداري']],'مجمع كل الكليات.pdf · 641 KB','موارد بشرية','hrFaculty'],
- ['activities','acad','award','','الأنشطة الطلابية','سجل أنشطة العام الدراسي 2025/2026 في ستة مجالات، مع الجوائز والمشاركات الدولية وأنشطة كل كلية.',[['340','نشاطًا'],['6','مجالات'],['33','مشاركة دولية']],'بيان الأنشطة الطلابية · 3 ملفات PDF','أنشطة','act1'],
+ ['activities','acad','award','','الأنشطة الطلابية','ملف إنجازات الأنشطة المعتمد لعام 2026: الإحصاء والجوائز وقصص النجاح وسجل الأنشطة وأنشطة كل كلية.',[['241','نشاطًا'],['50','زيارة ميدانية'],['33','مشاركة دولية']],'ملف الإنجازات للأنشطة 2026 · 3 ملفات PDF','أنشطة','act1'],
  ['future','build','rocket','','المشروعات المستقبلية','ثمانية مشروعات للتوسع والتطوير، منها مبنى رقم 21 وامتداد مبنى المعامل.',[['8','مشروعات'],['17,515','م² مبنى 21']],'تقرير مشروعات ERU الجامعة المستقبلية.pdf · 4.4 MB','بنية ومشروعات'],
  ['qa','dq','shield','gold','أعمال مركز ضمان الجودة','أعمال المركز من يناير حتى أكتوبر 2026: الخطة الاستراتيجية والتدريب وزيارات الاعتماد.',[['9','فعاليات تدريبية'],['4/3/2026','اعتماد الخطة']],'تقرير عن أعمال مركز ضمان الجودة.docx','جودة']].map(r=>{const fk=r[9]||r[0],id=D[fk][3];const v_=`<a class="btn btn-primary" href="#${r[0]}">عرض التقرير ${I('chev')}</a>`;return `<div class="card rep" data-item data-cat="${r[1]}"><span class="tile ${r[3]}">${I(r[2],'lg')}</span><div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3>${r[4]}</h3><span class="badge gray">${r[8]}</span></div><p>${r[5]}</p><div class="kv">${r[6].map(k=>`<div><b>${k[0]}</b>${k[1]}</div>`).join('')}</div><div class="src">${I('file')}<span>${r[7]}</span></div></div><div class="acts">${v_}<a class="btn btn-secondary" href="${dl(id)}" target="_blank" rel="noopener" data-act="dl" data-name="${esc(D[fk][0])}" data-size="${D[fk][2]}">${I('download')}الملف الأصلي</a></div></div>`}).join('')}
  ${fempty('جرّب كلمة أخرى أو اختر "الكل".')}
@@ -167,7 +167,7 @@ const facPage=k=>{const f=facBy(k);const i=FAC.indexOf(f),pr=FAC[i-1],nx=FAC[i+1
   ['هيئة التدريس',()=>facStaff(k)||emp('users','أعداد أعضاء هيئة التدريس')],
   ['الأبحاث',()=>f[4]!=null?card('أبحاث Scopus','من ملف أبحاث الكليات',`<div class="colbars" style="height:140px"><div><b>${f[5]}</b><i style="height:${Math.max(6,Math.round(f[5]/Math.max(f[4],f[5])*100))}px"></i></div><div><b>${f[4]}</b><i style="height:${Math.max(6,Math.round(f[4]/Math.max(f[4],f[5])*100))}px"></i></div></div><div class="colx"><span>2025</span><span>2026</span></div><p class="sc-note">${I('info')}<span>${SC_NOTE}.</span></p><a class="link" href="#research" style="margin-top:14px">كل أبحاث الجامعة ${I('chev')}</a>`):`<div class="empty"><span class="tile">${I('flask')}</span><b style="color:var(--head)">لا توجد أبحاث مسجلة على Scopus</b>حسب ملف أبحاث الكليات لعامي 2025 و2026.</div>`],
   ['المعامل والتجهيزات',()=>k==='ai'?card('معامل الذكاء الاصطناعي الجديدة','من تقرير الوضع الحالي · 193 جهازاً بتكلفة 20,940,500 جنيه',`<div class="labs">${AILABS.map(l=>`<div><b>${l[1]}</b>معمل ${N(l[0])}</div>`).join('')}</div><a class="link" href="#infra" style="margin-top:14px">تقرير البنية التحتية ${I('chev')}</a>`):k==='dent'?card('المعامل التعليمية','10 معامل · من التقرير السنوي للكلية',`<div class="taglist">${DLABS.map(l=>`<span>${l}</span>`).join('')}</div><a class="link" href="#annual" style="margin-top:14px">التقرير السنوي للكلية ${I('chev')}</a>`):emp('cpu','بيانات معامل الكلية')]];
- if(actOf(k).length)tabs.push(['الأنشطة الطلابية',()=>facActs(k)]);
+ if(actOf(k).length||actOf(k,ACTS25).length)tabs.push(['الأنشطة الطلابية',()=>facActs(k)]);
  if(facPartners(k))tabs.push(['الشراكات',()=>facPartners(k)]);
  if(S.tab>=tabs.length)S.tab=0;
  S.tabs=tabs;
@@ -383,44 +383,50 @@ ${HR_FAC.map(r=>`<tr><th>${r[0]}${warn(r,1)}${warn(r,0)}</th><td>${nf(r[2][3])}<
 /* ---------- الفصل التاسع: الأنشطة الطلابية ---------- */
 const AF=Object.fromEntries(ACT_FIELDS.map(f=>[f[0],f]));
 const AMON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-const ACT_SRC='المصدر: بيان بالأنشطة الطلابية للعام الدراسي 2025/2026 · إدارة رعاية الشباب';
+const ACT_SRC='المصدر: ملف الإنجازات للأنشطة بالجامعة المصرية الروسية 2026 · معتمد من رئيس الجامعة',ACT_SRC25='المصدر: بيان بالأنشطة الطلابية للعام الدراسي 2025/2026 · إدارة رعاية الشباب';
+const ACT_PERIOD={26:['يناير – نوفمبر 2026',ACTS,ACT_SRC],25:['أغسطس – ديسمبر 2025',ACTS25,ACT_SRC25]};
 const actSrc=t=>`<p class="src-l">${I('file')}<span>${t}</span></p>`;
-const actOf=k=>ACTS.filter(a=>a[4].split(' ').includes(k));
-const actRow=a=>`<div><span class="d">${N(a[2])}</span><b dir="auto">${esc(a[3])}</b><small>${AF[a[0]][1]}${a[4]?' · '+a[4].split(' ').map(k=>facBy(k)[1]).join('، '):''}</small></div>`;
+const actOf=(k,A=ACTS)=>A.filter(a=>a[4].split(' ').includes(k));
+const actRow=a=>`<div><span class="d">${N(a[2])}</span><b dir="auto">${esc(a[3])}</b><small>${AF[a[0]][1]}${a[4]?' · '+a[4].split(' ').map(k=>facBy(k)[1]).join('، '):''}${a[5]?` · ص ${N(a[5])}`:''}</small></div>`;
 const actTable=A=>`<table class="ac-tb p-acts"><thead><tr><th>التاريخ</th><th>النشاط</th><th>المجال</th></tr></thead><tbody>${A.map(a=>`<tr><td dir="ltr">${N(a[2])}</td><td class="l">${esc(a[3])}</td><td>${AF[a[0]][3]}</td></tr>`).join('')}</tbody></table>`;
 const actWins=W=>`<div class="awins">${W.map(w=>`<div class="card aw aw-${w[0]}"><span class="tile">${I('award')}</span><div><b>${w[1]}</b><span>${w[2]}</span><small>${w[3]}</small></div></div>`).join('')}</div>`;
-const ACT_PER=20,AS={f:'all',k:'',q:'',n:ACT_PER};
-const actFilter=()=>{const q=AS.q.trim().toLowerCase();return ACTS.filter(a=>(AS.f==='all'||a[0]===AS.f)&&(!AS.k||a[4].split(' ').includes(AS.k))&&(!q||a[3].toLowerCase().includes(q)))};
+const ACT_PER=20,AS={p:26,f:'all',k:'',q:'',n:ACT_PER};
+const actFilter=()=>{const q=AS.q.trim().toLowerCase();return ACT_PERIOD[AS.p][1].filter(a=>(AS.f==='all'||a[0]===AS.f)&&(!AS.k||a[4].split(' ').includes(AS.k))&&(!q||a[3].toLowerCase().includes(q)))};
 const renderActs=()=>{const box=document.getElementById('actlist');if(!box)return;const A=actFilter(),V=A.slice(0,AS.n);let m='';
  box.innerHTML=A.length?`<p class="act-n" role="status">عدد النتائج: ${nf(A.length)}${A.length>V.length?` · المعروض ${V.length}`:''}</p><div class="tl act-tl">${V.map(a=>{const k=a[1].slice(0,7),h=k!==m?`<h4 class="act-m">${AMON[+k.slice(5)-1]} ${N(k.slice(0,4))}</h4>`:'';m=k;return h+actRow(a)}).join('')}</div>${A.length>V.length?`<div class="act-more"><button class="btn btn-secondary" data-act="act-more">عرض المزيد (${nf(A.length-V.length)})</button></div>`:''}`:`<div class="empty"><span class="tile">${I('search')}</span><b style="color:var(--head)">لا توجد نتائج</b>جرّب كلمة أخرى أو غيّر المجال أو الكلية.</div>`;
- document.querySelectorAll('[data-act=act-f]').forEach(c=>{const o=c.dataset.v===AS.f;c.classList.toggle('on',o);c.setAttribute('aria-pressed',o)})};
-const facActs=k=>{const A=actOf(k);if(!A.length)return '';const W=ACT_WINS.filter(w=>w[4]===k);
- return `<div style="display:grid;gap:16px">${W.length?card('إنجازات طلاب الكلية','2025/2026',actWins(W)):''}${card('أنشطة الكلية 2025/2026',`${A.length} نشاطًا ذُكرت فيها الكلية في بيان الأنشطة`,`<div class="tl act-tl">${A.map(actRow).join('')}</div>${actSrc(ACT_SRC)}<a class="link" href="#activities" style="margin-top:14px">كل أنشطة الجامعة ${I('chev')}</a>`)}</div>`};
-PG.activities=()=>{Object.assign(AS,{f:'all',k:'',q:'',n:ACT_PER});const cnt=f=>ACTS.filter(a=>a[0]===f).length;
- const mon=[...new Set(ACTS.map(a=>a[1].slice(0,7)))].map(k=>[`${AMON[+k.slice(5)-1]} ${k.slice(0,4)}`,ACTS.filter(a=>a[1].startsWith(k)).length]);
+ document.querySelectorAll('[data-act=act-f]').forEach(c=>{const o=c.dataset.v===AS.f;c.classList.toggle('on',o);c.setAttribute('aria-pressed',o);c.querySelector('.n').textContent=c.dataset.v==='all'?ACT_PERIOD[AS.p][1].length:ACT_PERIOD[AS.p][1].filter(a=>a[0]===c.dataset.v).length});
+ document.querySelectorAll('[data-act=act-p]').forEach(c=>{const o=+c.dataset.v===AS.p;c.classList.toggle('on',o);c.setAttribute('aria-pressed',o)});
+ const sl=document.getElementById('actsrc');if(sl)sl.innerHTML=actSrc(ACT_PERIOD[AS.p][2])};
+const facActs=k=>{const W=ACT_WINS.filter(w=>w[4]===k);
+ return `<div style="display:grid;gap:16px">${W.length?card('إنجازات طلاب الكلية','أبرز الجوائز والمراكز',actWins(W)):''}${[26,25].map(p=>{const[t,R,src]=ACT_PERIOD[p],A=actOf(k,R);return A.length?card('أنشطة الكلية · '+t,`عدد الأنشطة: ${A.length}`,`<div class="tl act-tl">${A.map(actRow).join('')}</div>${actSrc(src)}${p===26?`<a class="link" href="#activities" style="margin-top:14px">كل أنشطة الجامعة ${I('chev')}</a>`:''}`):''}).join('')}</div>`};
+PG.activities=()=>{Object.assign(AS,{p:26,f:'all',k:'',q:'',n:ACT_PER});const cnt=f=>ACTS.filter(a=>a[0]===f).length;
  const fac=FAC.map(f=>['كلية '+f[1],actOf(f[0]).length]).sort((a,b)=>b[1]-a[1]);const intl=ACT_INTL.reduce((a,r)=>a+r[1],0);
  const sec=(h,p)=>`<div class="sec-h" style="margin-bottom:0"><div><h2>${h}</h2><p>${p}</p></div></div>`;
- return pageHead(['تقارير الجامعة','الأنشطة الطلابية'],'الأنشطة الطلابية','سجل الأنشطة الثقافية والفنية والاجتماعية والعلمية والرياضية وأنشطة خدمة المجتمع التي نفذتها الجامعة وكلياتها خلال العام الدراسي 2025/2026.',[['cal','أغسطس 2025 – يونيو 2026'],['layers','6 مجالات']])+`
+ return pageHead(['تقارير الجامعة','الأنشطة الطلابية'],'الأنشطة الطلابية','ملف إنجازات الأنشطة الطلابية المعتمد لعام 2026: إحصاء الأنشطة، والجوائز، وقصص النجاح، والسجل التفصيلي لأنشطة الجامعة وكلياتها.',[['cal','يناير – 3 نوفمبر 2026'],['shield','معتمد من رئيس الجامعة']])+`
 <div class="container" style="padding-block:28px;display:grid;gap:20px">
- <div class="stats">${[['layers',nf(ACTS.length),'نشاطًا في بيان العام الدراسي'],['flask',nf(cnt('science')),'نشاطًا علميًا'],['award',nf(cnt('sport')),'نشاطًا رياضيًا'],['globe',nf(intl),'مشاركة ذات بُعد دولي']].map(stat).join('')}</div>
- ${sec('توزيع الأنشطة','حسب المجال والكلية والشهر')}
+ <div class="stats">${[['layers',nf(ACT_STAT.total),'نشاطًا موثقًا في عام 2026'],['globe',nf(intl),'مشاركة ونشاطًا ذا بُعد دولي 2025/2026'],['building',nf(ACT_STAT.visits),'زيارة ميدانية وفعالية 2025/2026'],['award','<span class="v-ar">الفئة الذهبية</span>','بين الجامعات الخاصة في الأنشطة الطلابية']].map(stat).join('')}</div>
+ ${sec('توزيع الأنشطة','التقرير الإحصائي والتحليلي لمنظومة الأنشطة والإنجازات، يناير – 3 نوفمبر 2026')}
  <div class="g2">
-  ${card('الأنشطة حسب المجال','عدد الأنشطة في كل قسم من البيان',hbars(ACT_FIELDS.map(f=>[f[1],cnt(f[0])]),'نشاط')+actSrc(ACT_SRC))}
-  ${card('الأنشطة حسب الكلية','الأنشطة التي ذُكرت فيها الكلية بالاسم · النشاط المشترك يُحسب لكل كلية',hbars(fac,'نشاط'))}
-  ${card('الأنشطة حسب الشهر','وفق تاريخ بداية النشاط',hbars(mon,'نشاط'))}
-  ${card('المشاركات ذات البُعد الدولي',`${intl} مشاركة ونشاطًا`,hbars(ACT_INTL,'مشاركة')+actSrc('المصدر: الدراسة الذاتية للمعيار الثالث · الممارسة 3-3-1'))}
+  ${card('التوزيع المجالي للأنشطة',`الإجمالي ${ACT_STAT.total} نشاطًا`,hbars(ACT_STAT.field,'نشاط')+actSrc(ACT_SRC+' · ص 260'))}
+  ${card('التوزيع الشهري للأنشطة',`الإجمالي ${ACT_STAT.total} نشاطًا`,hbars(ACT_STAT.month,'نشاط')+actSrc(ACT_SRC+' · ص 258'))}
+  ${card('الأنشطة حسب الكلية','محسوبة من سجل 2026 لكل نشاط ذُكرت فيه الكلية · النشاط المشترك يُحسب لكل كلية',hbars(fac,'نشاط'))}
+  ${card('المشاركات ذات البُعد الدولي',`${intl} مشاركة ونشاطًا`,hbars(ACT_INTL,'مشاركة')+actSrc('المصدر: الدراسة الذاتية للمعيار الثالث · الإجمالي مذكور في ملف الإنجازات ص 6'))}
  </div>
- ${sec('الجوائز والمراكز','أبرز ما حققه طلاب الجامعة في المسابقات العلمية والمجتمعية والرياضية')}
+ ${sec('الجوائز والمراكز','أبرز ما حققه طلاب الجامعة في المسابقات العلمية والفنية والرياضية، من الأحدث إلى الأقدم بين عامي 2026 و2025')}
  ${actWins(ACT_WINS)}
- ${sec('سجل الأنشطة','جميع الأنشطة مرتبة زمنيًا، مع إمكانية البحث والتصفية حسب المجال والكلية')}
+ ${sec('قصص النجاح','نماذج ملهمة من الأنشطة الطلابية كما وردت في ملف الإنجازات')}
+ <div class="g2">${ACT_STORIES.map(x=>`<div class="card card-b a-story"><span class="tile">${I(x[0])}</span><div><h3>${x[1]}</h3><p>${x[2]}</p></div></div>`).join('')}</div>
+ ${sec('سجل الأنشطة','جميع الأنشطة مرتبة زمنيًا مع رقم الصفحة في ملف الإنجازات، وإمكانية البحث والتصفية حسب المجال والكلية')}
  <section class="card card-b" id="actlog">
+  <div class="chips" role="group" aria-label="الفترة" style="margin-bottom:14px">${[26,25].map(p=>`<button class="chip ${p===26?'on':''}" data-act="act-p" data-v="${p}" aria-pressed="${p===26}">${ACT_PERIOD[p][0]} <span class="n">${ACT_PERIOD[p][1].length}</span></button>`).join('')}</div>
   <div class="toolbar"><label class="field">${I('search')}<input id="actq" type="search" placeholder="ابحث في الأنشطة…" aria-label="ابحث في الأنشطة"></label><select class="select" id="actk" aria-label="الكلية"><option value="">كل الكليات</option>${FAC.map(f=>`<option value="${f[0]}">كلية ${f[1]}</option>`).join('')}</select></div>
   <div class="chips" role="group" aria-label="المجال" style="margin-block:12px">${[['all','الكل',ACTS.length],...ACT_FIELDS.map(f=>[f[0],f[3],cnt(f[0])])].map((c,i)=>`<button class="chip ${i?'':'on'}" data-act="act-f" data-v="${c[0]}" aria-pressed="${!i}">${c[1]} <span class="n">${c[2]}</span></button>`).join('')}</div>
   <div id="actlist"></div>
+  <div id="actsrc"></div>
  </section>
- ${sec('ملفات التوثيق','ملفات الأنشطة المصورة كما وردت في مجلد الفصل التاسع')}
+ ${sec('ملفات التوثيق','ملف الإنجازات المصور في ثلاثة أجزاء')}
  <div class="card rows">${['act1','act2','act3'].map(k=>{const x=D[k];return `<div class="row"><span class="ft pdf">PDF</span><span><b>${x[0]}</b><small>PDF · ${N(x[2])} · يُفضَّل فتح الملف عبر شبكة Wi-Fi لكبر حجمه</small></span><a class="btn btn-primary btn-sm" href="${view(x[3])}" target="_blank" rel="noopener">${I('eye')}فتح</a></div>`}).join('')}</div>
- ${noteBox([`إجمالي ${ACTS.length} نشاطًا محسوب من صفوف البيان التفصيلي. تذكر الدراسة الذاتية للمعيار الثالث 314 نشاطًا، ويرجع الفرق إلى مجال البيئة وخدمة المجتمع (21 مقابل 45) والعلمي (171 مقابل 172) والرياضي (45 مقابل 46).`,'يَرِد بعض الفعاليات في أكثر من مجال داخل البيان، مثل معرض القاهرة الدولي للكتاب وافتتاح TEDx ERU، وقد عُرضت كما وردت.','لا يتضمن البيان أعداد المشاركين في كل نشاط.','الجوائز مجمّعة من البيان وملف أنشطة كلية طب الفم والأسنان وجدول تكريمات طلاب كلية الذكاء الاصطناعي، وعُرضت دون أسماء الطلاب حفاظًا على الخصوصية.'])}
+ ${noteBox([`الإحصاء المعتمد في ملف الإنجازات ${ACT_STAT.total} نشاطًا، بينما يضم السجل ${ACTS.length} نشاطًا نُقلت من صفحات الملف (10 – 256)، ولذلك تختلف أعداد بعض الأشهر اختلافًا طفيفًا. لم تُدرج صفحتان تلخصان أنشطة واردة في صفحات أخرى، ولا صفحتا تهنئة أعضاء هيئة التدريس غير المؤرختين.`,'تصنيف الأنشطة داخل السجل إلى ستة مجالات أُعد لأغراض التصفح والبحث، أما التوزيع المجالي المعتمد فهو الموضح أعلى الصفحة.','تغطي فترة أغسطس – ديسمبر 2025 الأنشطة السابقة على ملف الإنجازات، وهي منقولة من بيان إدارة رعاية الشباب للعام الدراسي 2025/2026.','عُرضت الجوائز والأنشطة دون أسماء الطلاب حفاظًا على الخصوصية.'])}
  ${pn('activities')}
 </div>`};
 
@@ -486,7 +492,7 @@ const buildPrint=()=>{const raw=decodeURIComponent((location.hash||'#home').slic
  if(isFac){const tabs=S.tabs;const p=t.querySelector('#tabp');if(p){p.removeAttribute('id');p.innerHTML=tabs.map(x=>`<section class="p-sec"><h2 class="p-h">${x[0]}</h2>${x[1]()}</section>`).join('')}}
  S.tab=keepTab;S.tabs=keepTabs;
  if(pg==='research'){const box=t.querySelector('#pubs');if(box){box.removeAttribute('id');box.innerHTML=`<table class="ac-tb p-pubs"><thead><tr><th>#</th><th>البحث</th><th>المجلة</th><th>الاستشهادات</th></tr></thead><tbody>${PUBS.map(p=>`<tr><td>${N(p[0])}</td><td class="l">${p[1]?`<b>${esc(p[1])}</b><small>${esc(p[2]||'')}</small>`:'<span class="na">النص غير مقروء في الملف المصدر</span>'}</td><td class="l">${esc(p[3]||'')}</td><td>${N(p[4]??'')}</td></tr>`).join('')}</tbody></table>`}}
- if(pg==='activities'){const box=t.querySelector('#actlist');if(box)box.innerHTML=actTable(ACTS)}
+ if(pg==='activities'){const box=t.querySelector('#actlist');if(box)box.innerHTML=[26,25].map(p=>`<h4 class="act-m">${ACT_PERIOD[p][0]}</h4>${actTable(ACT_PERIOD[p][1])}${actSrc(ACT_PERIOD[p][2])}`).join('')}
  t.querySelectorAll('.acts,.tabs,select,.chips,.toolbar,.pn,.snav,.fempty,.pager,.crumbs,[data-act=fav],.popular,form,.search,input,.ix-replay,.areas,.btn,button').forEach(e=>e.remove());
  t.querySelectorAll('details').forEach(d=>d.open=true);
  /* html2canvas بيلزق الكلمات الإنجليزية في السطر العربي، فبنربط العبارة القصيرة بمسافات غير منقسمة */
@@ -523,7 +529,7 @@ const coverHTML=m=>`<section class="ppg cover">
  <div class="cv-meta"><span>${esc(pdfDate())}</span><span dir="ltr">mohamedbeheri.github.io/eru-site</span></div></div></section>`;
 const pageShell=(title)=>{const s=document.createElement('section');s.className='ppg';s.innerHTML=`<div class="p-hd"><img src="assets/img/logo.png" alt=""><span class="hs"></span><span class="hd">${esc(title)}</span></div><div class="cnt"></div><div class="p-ft"><span>الجامعة المصرية الروسية · الدليل الرقمي والتقرير السنوي 2025/2026</span><span class="p-no"></span></div>`;return s};
 /* توزيع المحتوى على الصفحات: اللي يتقسم (جداول/كروت/حاويات) بيكمل في الصفحة اللي بعدها برأسه، والباقي بينزل كامل، والعنوان مايفضلش لوحده آخر الصفحة */
-const ATOM='tr,.stat,.bl .r,p,li,h1,h2,h3,h4,.psec,.card-h,svg,img,canvas,.kp,.pc,.tl>div,.chip,.meta,.sg,.dn,.colbars,.hbar,.sgl,.kvs,.ac-t';
+const ATOM='tr,.stat,.aw,.a-story,.bl .r,p,li,h1,h2,h3,h4,.psec,.card-h,svg,img,canvas,.kp,.pc,.tl>div,.chip,.meta,.sg,.dn,.colbars,.hbar,.sgl,.kvs,.ac-t';
 const HEADS='.card-h,.psec,h2,h3,h4,.h3';
 const paginate=(doc,src,title)=>{const body=doc.getElementById('pages'),pages=[],hasSec=!!src.querySelector('.psec');let cnt,placed=0,secName=hasSec?'نظرة عامة':title;const hdText=hasSec?title:'الدليل الرقمي والتقرير السنوي 2025/2026';const stack=[];
  const newPage=()=>{const p=pageShell(hdText);body.append(p);pages.push(p);cnt=p.querySelector('.cnt');p.querySelector('.hs').textContent=secName;placed=0;let par=cnt;for(const lv of stack){const [s,tg]=lv.mk();par.append(s);lv.shell=s;lv.target=tg;par=tg}};
@@ -630,6 +636,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');
   case 'pclear':S.rq='';document.getElementById('pq').value='';S.page=1;renderPubs();break;
   case 'pubq':S.rq=v;S.page=1;break;
   case 'chip':{const sc=a.closest('[data-scope]');sc.querySelectorAll('.chip').forEach(c=>{c.classList.toggle('on',c===a);c.setAttribute('aria-pressed',c===a)});applyFilter(sc);break}
+  case 'act-p':AS.p=+v;AS.n=ACT_PER;renderActs();break;
   case 'act-f':AS.f=v;AS.n=ACT_PER;renderActs();break;
   case 'act-more':AS.n+=40;renderActs();break;
   case 'fclear':{const sc=a.closest('[data-scope]');const i=sc.querySelector('[data-search]');if(i)i.value='';sc.querySelector('.chip').click();break}

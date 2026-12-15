@@ -145,3 +145,8 @@ a.chm-i:hover{border-color:var(--navy-100);box-shadow:var(--sh);transform:transl
 .act-more{display:flex;justify-content:center;padding-top:16px}
 select.select{font-family:inherit;cursor:pointer;max-width:100%}
 @media (max-width:640px){.act-tl>div{grid-template-columns:minmax(0,1fr);row-gap:4px}.act-tl .d{justify-self:start}.awins{grid-template-columns:1fr}}
+.a-story{display:flex;gap:14px;align-items:flex-start}
+.a-story .tile{flex:none}
+.a-story h3{font-size:16px;margin-bottom:6px}
+.a-story p{font-size:14.5px;line-height:1.9}
+.v-ar{font-family:Cairo,CairoPDF,sans-serif;font-size:.78em;letter-spacing:0}
