@@ -150,3 +150,18 @@ select.select{font-family:inherit;cursor:pointer;max-width:100%}
 .a-story h3{font-size:16px;margin-bottom:6px}
 .a-story p{font-size:14.5px;line-height:1.9}
 .v-ar{font-family:Cairo,CairoPDF,sans-serif;font-size:.78em;letter-spacing:0}
+
+/* التسويق: جداول المنشورات والفعاليات */
+.mk-tb{min-width:820px}
+.mk-tb td{vertical-align:top}
+.mk-tb td small,.mk-tb td>b{display:block}
+.mk-tb td small{color:var(--mute);font-size:12px;line-height:1.6;margin-top:2px}
+.mk-tb .l,.mk-top .l{text-align:start;unicode-bidi:plaintext}
+.mk-tb td.l{width:44%}
+.mk-tb .l small{text-align:right}
+.mk-tb td:first-child,.mk-tb td:last-child,.mk-top td:nth-child(2){white-space:nowrap}
+.mk-cap summary{cursor:pointer;font-weight:600}
+.mk-full{white-space:pre-line;overflow-wrap:anywhere}
+.mk-cap .mk-full{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.mk-ev td:nth-child(2){text-align:right}
+.mk-tb .link,.mk-top .link{display:inline;font-size:inherit}

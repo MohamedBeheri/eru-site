@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch-path=server server/index.js",
-    "check": "node --check server/index.js && node --check server/api.js && node --check server/data.js && node --check assets/js/app.js && node --check assets/js/motion.js && node --check assets/js/api-client.js && node --check assets/js/dashboard.js && node --check data/partners.js && node --check data/chapters.js && node --check data/enrollment.js && node --check data/activities.js"
+    "check": "node --check server/index.js && node --check server/api.js && node --check server/data.js && node --check assets/js/app.js && node --check assets/js/motion.js && node --check assets/js/api-client.js && node --check assets/js/dashboard.js && node --check data/partners.js && node --check data/chapters.js && node --check data/enrollment.js && node --check data/activities.js && node --check data/marketing.js"
   },
   "engines": {
     "node": ">=18"

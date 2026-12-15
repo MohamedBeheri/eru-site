@@ -173,14 +173,14 @@
 
   const revealIO = hasIO ? new IntersectionObserver(entries => {
     for (const en of entries) {
-      if (!en.isIntersecting) continue;
+      if (!en.isIntersecting || (en.intersectionRatio < .12 && en.boundingClientRect.height < innerHeight * 2)) continue;
       const el = en.target;
       el.classList.add('mx-in');
       el.querySelectorAll('.stat .v, .colbars b, .hbar .v, .kv').forEach(countUp);
       if (el.matches('.stat')) el.querySelectorAll('.v').forEach(countUp);
       revealIO.unobserve(el);
     }
-  }, { threshold: .12, rootMargin: '0px 0px -6% 0px' }) : null;
+  }, { threshold: [0, .12], rootMargin: '0px 0px -6% 0px' }) : null;
 
   const reveal = (el, d = 0, kind = '') => {
     if (el.classList.contains('mx-rv') || el.closest('.mx-rv')) return;  // ما نحركش نفس العنصر مرتين

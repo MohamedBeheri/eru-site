@@ -15,9 +15,9 @@ const PER=4;
 
 /* ---------- shell ---------- */
 const NAV=[['home','الرئيسية','home'],['faculties','الكليات','building'],['research','البحث العلمي','flask'],['reports','تقارير الجامعة','file',1]];
-const REP=[['annual','التقرير السنوي لكلية طب الفم والأسنان','معتمد وفق معايير الاعتماد المؤسسي','award'],['research','تقرير الأبحاث العلمية 2026','326 بحثاً منشوراً','flask'],['digital','التحول الرقمي وميكنة الجامعة','البوابات وقواعد البيانات','monitor'],['admission','التنسيق والقبول 2026/2027','3,937 مقبول في 8 كليات','users'],['grants','المنح والدعم الطلابي','19.7 مليون جنيه منح وتخفيضات','award'],['partners','الشراكات والتعاون الدولي','69 اتفاقية وبروتوكول','globe'],['infra','الوضع الحالي للبنية التحتية','المنشآت والكافيهات وإضافات 2026','building'],['hr','الموارد البشرية','هيئة التدريس والجهاز الإداري','users'],['activities','الأنشطة الطلابية','ملفات الفصل التاسع','award'],['qa','مركز ضمان الجودة','أعمال يناير – أكتوبر 2026','shield'],['future','المشروعات المستقبلية','8 مشروعات للتوسع','rocket'],['reports','كل التقارير والملفات','عرض موحد لكل التقارير','folder']];
-const SEQ=[['annual','التقرير السنوي للكلية'],['admission','التنسيق والقبول'],['grants','المنح والدعم الطلابي'],['research','البحث العلمي'],['partners','الشراكات والتعاون'],['digital','التحول الرقمي'],['infra','البنية التحتية'],['cafes','الكافيهات والخدمات'],['hr','الموارد البشرية'],['activities','الأنشطة الطلابية'],['qa','ضمان الجودة'],['future','المشروعات المستقبلية']];
-const navOf=p=>p.startsWith('faculty-')?'faculties':({annual:'reports',digital:'reports',infra:'reports',future:'reports',partners:'reports',admission:'reports',grants:'reports',hr:'reports',activities:'reports',qa:'reports',cafes:'reports',search:'home'}[p]||p);
+const REP=[['annual','التقرير السنوي لكلية طب الفم والأسنان','معتمد وفق معايير الاعتماد المؤسسي','award'],['research','تقرير الأبحاث العلمية 2026','326 بحثاً منشوراً','flask'],['digital','التحول الرقمي وميكنة الجامعة','البوابات وقواعد البيانات','monitor'],['admission','التنسيق والقبول 2026/2027','3,937 مقبول في 8 كليات','users'],['grants','المنح والدعم الطلابي','19.7 مليون جنيه منح وتخفيضات','award'],['partners','الشراكات والتعاون الدولي','69 اتفاقية وبروتوكول','globe'],['infra','الوضع الحالي للبنية التحتية','المنشآت والكافيهات وإضافات 2026','building'],['hr','الموارد البشرية','هيئة التدريس والجهاز الإداري','users'],['activities','الأنشطة الطلابية','ملفات الفصل التاسع','award'],['marketing','التسويق والتواصل الاجتماعي','منشورات الحسابات الرسمية 2026','chart'],['qa','مركز ضمان الجودة','أعمال يناير – أكتوبر 2026','shield'],['future','المشروعات المستقبلية','8 مشروعات للتوسع','rocket'],['reports','كل التقارير والملفات','عرض موحد لكل التقارير','folder']];
+const SEQ=[['annual','التقرير السنوي للكلية'],['admission','التنسيق والقبول'],['grants','المنح والدعم الطلابي'],['research','البحث العلمي'],['partners','الشراكات والتعاون'],['digital','التحول الرقمي'],['infra','البنية التحتية'],['cafes','الكافيهات والخدمات'],['hr','الموارد البشرية'],['activities','الأنشطة الطلابية'],['marketing','التسويق'],['qa','ضمان الجودة'],['future','المشروعات المستقبلية']];
+const navOf=p=>p.startsWith('faculty-')?'faculties':({annual:'reports',digital:'reports',infra:'reports',future:'reports',partners:'reports',admission:'reports',grants:'reports',hr:'reports',activities:'reports',marketing:'reports',qa:'reports',cafes:'reports',search:'home'}[p]||p);
 const header=a=>`
 <div class="topbar"><div class="container"><a href="#home">${I('globe')}الجامعة المصرية الروسية · مدينة بدر</a><span class="sp"></span><button class="tlink hide-t" data-act="help">${I('info')}دليل الاستخدام</button><button class="tlink" data-act="pdf">${I('download')}تحميل الصفحة PDF</button></div></div>
 <header class="hdr"><div class="container">
@@ -84,7 +84,7 @@ ${window.ERU_DASH?ERU_DASH():''}
 <section class="sec"><div class="container">
  <div class="sec-h"><div><h2>أقسام الموقع</h2><p>كل قسم بمصادره وملفاته الأصلية</p></div></div>
  <div class="areas">
- ${[['faculties','building','الكليات','8 كليات: أعداد الطلاب والبرامج والمعامل ونسب النجاح','8 كليات'],['research','flask','البحث العلمي','أبحاث Scopus لكل كلية، وقائمة الأبحاث المنشورة في 2026','326 بحثاً'],['reports','file','تقارير الجامعة','فصول التقرير السنوي: التنسيق والقبول، البنية التحتية والكافيهات، الموارد البشرية، ضمان الجودة، وغيرها','11 تقرير'],['partners','globe','الشراكات والتعاون','اتفاقيات الجامعة مع جامعات روسية وجهات محلية وشركات','69 اتفاقية'],['admission','users','التنسيق والقبول','المتقدمون والمقبولون 2026/2027 والمنح والدعم الطلابي','3,937 مقبول']].map((a,i)=>`<a class="card area" href="#${a[0]}"><span class="tile ${i===2?'burg':''}">${I(a[1],'lg')}</span><h3>${a[2]}</h3><p>${a[3]}</p><span class="more"><span>${a[4]}</span>${I('chev')}</span></a>`).join('')}
+ ${[['faculties','building','الكليات','8 كليات: أعداد الطلاب والبرامج والمعامل ونسب النجاح','8 كليات'],['research','flask','البحث العلمي','أبحاث Scopus لكل كلية، وقائمة الأبحاث المنشورة في 2026','326 بحثاً'],['reports','file','تقارير الجامعة','فصول التقرير السنوي: التنسيق والقبول، البنية التحتية والكافيهات، الموارد البشرية، ضمان الجودة، وغيرها','12 تقريرًا'],['partners','globe','الشراكات والتعاون','اتفاقيات الجامعة مع جامعات روسية وجهات محلية وشركات','69 اتفاقية'],['admission','users','التنسيق والقبول','المتقدمون والمقبولون 2026/2027 والمنح والدعم الطلابي','3,937 مقبول']].map((a,i)=>`<a class="card area" href="#${a[0]}"><span class="tile ${i===2?'burg':''}">${I(a[1],'lg')}</span><h3>${a[2]}</h3><p>${a[3]}</p><span class="more"><span>${a[4]}</span>${I('chev')}</span></a>`).join('')}
  </div>
 </div></section>
 <section class="sec" style="padding-top:0"><div class="container">
@@ -94,9 +94,9 @@ ${window.ERU_DASH?ERU_DASH():''}
  </div>
 </div></section>`;
 
-PG.reports=()=>pageHead(['تقارير الجامعة'],'تقارير الجامعة','كل التقارير المعتمدة في مكان واحد: ملخص واضح لكل تقرير، وعرض تفصيلي، والملف الأصلي للتحميل.',[['file','11 تقرير'],['folder','مجلد ERU LINK files'],['cal','2025/2026']])+`
+PG.reports=()=>pageHead(['تقارير الجامعة'],'تقارير الجامعة','كل التقارير المعتمدة في مكان واحد: ملخص واضح لكل تقرير، وعرض تفصيلي، والملف الأصلي للتحميل.',[['file','12 تقريرًا'],['folder','مجلد ERU LINK files'],['cal','2025/2026']])+`
 <div class="container" style="padding-block:28px">${chapterMap()}</div><div class="container" style="padding-bottom:28px" data-scope>
- <div class="toolbar"><label class="field">${I('search')}<input data-search type="search" placeholder="ابحث في التقارير…" aria-label="ابحث في التقارير"></label>${chips([['all','الكل',11],['acad','أكاديمي وطلاب',6],['build','البنية والمشروعات',2],['dq','تحول رقمي وجودة',2],['people','موارد بشرية',1]])}</div>
+ <div class="toolbar"><label class="field">${I('search')}<input data-search type="search" placeholder="ابحث في التقارير…" aria-label="ابحث في التقارير"></label>${chips([['all','الكل',12],['acad','أكاديمي وطلاب',6],['build','البنية والمشروعات',2],['dq','تحول رقمي وجودة',2],['people','موارد بشرية',1],['media','إعلام وتسويق',1]])}</div>
  <div style="display:grid;gap:14px;margin-top:14px">
  ${[['annual','acad','award','','التقرير السنوي لكلية طب الفم والأسنان 2025-2026','تقرير معتمد مبني على معايير الاعتماد المؤسسي: التخطيط الاستراتيجي، القيادة والحوكمة، أعضاء هيئة التدريس، الطلاب والخريجون، وغيرها.',[['1,317','طالب'],['112','عضو هيئة تدريس'],['8','دفعات تخرجت']],'تقرير سنوي للكلية معتمد … (1-1-3).pdf · 2.7 MB','أكاديمي'],
  ['admission','acad','users','','التنسيق والقبول وشئون الطلاب 2026/2027','مواعيد التنسيق، والمتقدمون والمقبولون ونسب القبول في كل كلية، والتحويلات، ومقارنة المقبولين الجدد بـ 2025.',[['4,576','متقدم'],['3,937','مقبول'],['+45.4%','نمو عن 2025']],'أعداد المتقدمين والمقبولين والدعم الطلابي والتخفيضات.docx · 137 KB','طلاب','admDoc'],
@@ -107,8 +107,9 @@ PG.reports=()=>pageHead(['تقارير الجامعة'],'تقارير الجام
  ['infra','build','building','burg','الوضع الحالي للبنية التحتية','المنشآت القائمة وموقف الأعمال الفنية وما تمت إضافته خلال 2026 بتكلفته.',[['6','معامل جديدة'],['151','جهاز تكييف'],['25','منفذ خدمة']],'تقرير الوضع الحالي ERU.pdf · 1.6 MB','بنية ومشروعات'],
  ['hr','people','users','','الموارد البشرية','أعضاء هيئة التدريس والهيئة المعاونة في الكليات الثماني لسنتين، والجهاز الإداري، والتعيينات وانتهاء الخدمة.',[['460','عضو هيئة تدريس'],['497','هيئة معاونة'],['799','موظف إداري']],'مجمع.xlsx · 30 KB','موارد بشرية','hrFaculty'],
  ['activities','acad','award','','الأنشطة الطلابية','ملف إنجازات الأنشطة المعتمد لعام 2026: الإحصاء والجوائز وقصص النجاح وسجل الأنشطة وأنشطة كل كلية.',[['241','نشاطًا'],['50','زيارة ميدانية'],['33','مشاركة دولية']],'ملف الإنجازات للأنشطة 2026 · 3 ملفات PDF','أنشطة','act1'],
+ ['marketing','media','chart','','التسويق والتواصل الاجتماعي','منشورات الحسابات الرسمية على إنستجرام وفيسبوك وتيك توك منذ بداية 2026: التصنيف والتفاعل والسجل التفصيلي.',[[String(MKT.length),'منشورًا'],[String(mkIG.length),'محتوى فريدًا'],[String(MKT_EVENTS.length),'فعالية قيد التحقق']],'الحسابات الرسمية للجامعة · جُمعت في '+MKT_AT,'تسويق'],
  ['future','build','rocket','','المشروعات المستقبلية','ثمانية مشروعات للتوسع والتطوير، منها مبنى رقم 21 وامتداد مبنى المعامل.',[['8','مشروعات'],['17,515','م² مبنى 21']],'تقرير مشروعات ERU الجامعة المستقبلية.pdf · 4.4 MB','بنية ومشروعات'],
- ['qa','dq','shield','gold','أعمال مركز ضمان الجودة','أعمال المركز من يناير حتى أكتوبر 2026: الخطة الاستراتيجية والتدريب وزيارات الاعتماد.',[['9','فعاليات تدريبية'],['4/3/2026','اعتماد الخطة']],'تقرير عن أعمال مركز ضمان الجودة.docx','جودة']].map(r=>{const fk=r[9]||r[0],id=D[fk][3];const v_=`<a class="btn btn-primary" href="#${r[0]}">عرض التقرير ${I('chev')}</a>`;return `<div class="card rep" data-item data-cat="${r[1]}"><span class="tile ${r[3]}">${I(r[2],'lg')}</span><div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3>${r[4]}</h3><span class="badge gray">${r[8]}</span></div><p>${r[5]}</p><div class="kv">${r[6].map(k=>`<div><b>${k[0]}</b>${k[1]}</div>`).join('')}</div><div class="src">${I('file')}<span>${r[7]}</span></div></div><div class="acts">${v_}<a class="btn btn-secondary" href="${dl(id)}" target="_blank" rel="noopener" data-act="dl" data-name="${esc(D[fk][0])}" data-size="${D[fk][2]}">${I('download')}الملف الأصلي</a></div></div>`}).join('')}
+ ['qa','dq','shield','gold','أعمال مركز ضمان الجودة','أعمال المركز من يناير حتى أكتوبر 2026: الخطة الاستراتيجية والتدريب وزيارات الاعتماد.',[['9','فعاليات تدريبية'],['4/3/2026','اعتماد الخطة']],'تقرير عن أعمال مركز ضمان الجودة.docx','جودة']].map(r=>{const fk=r[9]||r[0],F=D[fk];const v_=`<a class="btn btn-primary" href="#${r[0]}">عرض التقرير ${I('chev')}</a>`;return `<div class="card rep" data-item data-cat="${r[1]}"><span class="tile ${r[3]}">${I(r[2],'lg')}</span><div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3>${r[4]}</h3><span class="badge gray">${r[8]}</span></div><p>${r[5]}</p><div class="kv">${r[6].map(k=>`<div><b>${k[0]}</b>${k[1]}</div>`).join('')}</div><div class="src">${I('file')}<span>${r[7]}</span></div></div><div class="acts">${v_}${F?`<a class="btn btn-secondary" href="${dl(F[3])}" target="_blank" rel="noopener" data-act="dl" data-name="${esc(F[0])}" data-size="${F[2]}">${I('download')}الملف الأصلي</a>`:''}</div></div>`}).join('')}
  ${fempty('جرّب كلمة أخرى أو اختر "الكل".')}
  </div>
 </div>`;
@@ -437,6 +438,94 @@ PG.activities=()=>{Object.assign(AS,{p:26,f:'all',k:'',q:'',n:ACT_PER});const cn
  ${pn('activities')}
 </div>`};
 
+/* ---------- التسويق: منشورات الحسابات الرسمية ---------- */
+const MK_PER=15,MS={p:'all',m:'',c:'',f:'',q:'',n:MK_PER};
+const MK_NA='<span class="na">غير متاح</span>';
+const mkV=v=>v==null?MK_NA:nf(v);
+const mkSum=(A,j)=>A.reduce((s,r)=>s+(r[j]||0),0);
+const mkMed=a=>{const s=[...a].sort((x,y)=>x-y),n=s.length;return n?(n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2):0};
+const mkIG=MKT.filter(r=>r[0]==='ig'),mkTT=MKT.filter(r=>r[0]==='tt');
+const mkUrl=r=>r[0]==='tt'?`https://www.tiktok.com/@erucampus/video/${r[1]}`:`https://www.instagram.com/${r[15]||'egyptianrussianuniversity'}/${r[3]==='reel'?'reel':'p'}/${r[1]}/`;
+const mkDate=s=>{const[y,m,d]=s.slice(0,10).split('-');return `${+d}/${+m}/${y}`};
+const mkA=(u,t)=>`<a class="link" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
+const mkWhere=r=>r[0]==='tt'?'TikTok':`Instagram & Facebook<small>${r[9]!=null?'النشر على فيسبوك مؤكد':'النشر على فيسبوك مفترض'}${r[15]?' · منشور مشترك مع '+esc(r[15]):''}</small>`;
+const mkFmt=r=>`${MKT_FMT[r[3]]}${r[3]==='car'?` · ${nf(r[6])} صور`:''}<small>${MKT_CR[r[4]]} · ${MKT_CAT[r[5]]}</small>`;
+const mkCount=r=>[['الإعجابات',r[7]],['التعليقات',r[8]],['المشاهدات',r[11]],['المشاركات',r[12]],['الحفظ',r[13]]].filter(x=>x[1]!=null).map(x=>`${x[0]}: ${nf(x[1])}`).join(' · ');
+const mkCut=t=>{const a=Array.from(t);return a.length>80?a.slice(0,80).join('').replace(/\s+\S*$/,'').replace(/[.,:;—-]+$/,'')+'…':t};
+const mkCap=(r,all)=>{const L=r[16].split('\n'),one=L.length===1&&r[16].length<90;return all||one?`<div class="mk-full" dir="auto">${esc(r[16])}</div>`:`<details class="mk-cap"><summary dir="auto">${esc(mkCut(L[0]))}</summary><div class="mk-full" dir="auto">${esc(r[16])}</div></details>`};
+const mkTable=(A,all)=>`<div class="tbl-w"><table class="ac-tb mk-tb${all?' p-mk':''}"><thead><tr><th>التاريخ</th><th>نوع المنشور</th><th>مكان النشر</th><th>النص الأصلي</th><th>الرابط</th></tr></thead><tbody>${A.map(r=>`<tr><td>${N(mkDate(r[2]))}<small>${N(r[2].slice(11))}</small></td><td>${mkFmt(r)}</td><td>${mkWhere(r)}</td><td class="l">${mkCap(r,all)}<small>${mkCount(r)}</small></td><td>${mkA(mkUrl(r),all?r[1]:'فتح المنشور')}</td></tr>`).join('')}</tbody></table></div>`;
+const mkFilter=()=>{const q=MS.q.trim().toLowerCase();return MKT.filter(r=>(MS.p==='all'||r[0]===MS.p)&&(!MS.m||r[2].slice(5,7)===MS.m)&&(!MS.c||r[5]===MS.c)&&(!MS.f||r[3]===MS.f)&&(!q||r[16].toLowerCase().includes(q)))};
+const renderMk=()=>{const box=document.getElementById('mklist');if(!box)return;const A=mkFilter(),V=A.slice(0,MS.n);
+ box.innerHTML=A.length?`<p class="act-n" role="status">عدد النتائج: ${nf(A.length)}${A.length>V.length?` · المعروض ${V.length}`:''}</p>${mkTable(V)}${A.length>V.length?`<div class="act-more"><button class="btn btn-secondary" data-act="mk-more">عرض المزيد (${nf(A.length-V.length)})</button></div>`:''}`:`<div class="empty"><span class="tile">${I('search')}</span><b style="color:var(--head)">لا توجد نتائج</b>جرّب كلمة أخرى أو غيّر عوامل التصفية.</div>`;
+ document.querySelectorAll('[data-act=mk-p]').forEach(c=>{const o=c.dataset.v===MS.p;c.classList.toggle('on',o);c.setAttribute('aria-pressed',o)})};
+const mkGroup=(A,f,L)=>Object.entries(A.reduce((o,r)=>(o[f(r)]=(o[f(r)]||0)+1,o),{})).map(([k,v])=>[L?L[k]:k,v]).sort((a,b)=>b[1]-a[1]);
+const mkEvents=()=>`<div class="tbl-w"><table class="ac-tb mk-tb mk-ev"><thead><tr><th>التاريخ</th><th>الفعالية</th><th>الفئة</th><th>مساهمة الفريق</th><th>رابط الفعالية</th><th>الصورة</th></tr></thead><tbody>${MKT_EVENTS.map(e=>{const p=MKT.find(r=>r[1]===e[4][e[4].length-1]);return `<tr><td>${N(e[1])}</td><td class="l"><b>${e[2]}</b><small>ملف إنجازات الأنشطة ص ${N(e[6])} · ${e[7]===2?'مطابقة المنشور للفعالية واضحة':'مطابقة المنشور للفعالية مرجّحة'}</small></td><td>${e[3]}</td><td>قيد التحقق<small>التغطية المنشورة على إنستجرام: ${nf(e[4].length)}</small></td><td>${e[5]?mkA(e[5],'خبر موقع الجامعة'):MK_NA}</td><td>${mkA(mkUrl(p),'منشور التغطية')}</td></tr>`}).join('')}</tbody></table></div>`;
+PG.marketing=()=>{Object.assign(MS,{p:'all',m:'',c:'',f:'',q:'',n:MK_PER});
+ const sec=(h,p)=>`<div class="sec-h" style="margin-bottom:0"><div><h2>${h}</h2><p>${p}</p></div></div>`;
+ const reels=mkIG.filter(r=>r[3]==='reel'),imgs=mkSum(mkIG.filter(r=>r[3]!=='reel'),6),fb=mkIG.filter(r=>r[9]!=null),eng=r=>r[7]+r[8]+(r[12]||0)+(r[13]||0);
+ const tot=MKT.reduce((s,r)=>s+eng(r),0),ttR=mkTT.reduce((s,r)=>s+eng(r),0)/mkSum(mkTT,11)*100;
+ const mon=AMON.map((n,i)=>{const k=String(i+1).padStart(2,'0'),f=A=>A.filter(r=>r[2].slice(5,7)===k),a=f(mkIG),b=f(mkTT);return{n,a,b,t:a.length+b.length,e:[...a,...b].reduce((s,r)=>s+eng(r),0)}});
+ const med=(f,L)=>{const o={};mkIG.forEach(r=>(o[f(r)]=o[f(r)]||[]).push(r[7]));return Object.entries(o).map(([k,v])=>[L?L[k]:k,Math.round(mkMed(v)),v.length])};
+ const days=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+ const mF=med(r=>r[3],MKT_FMT).sort((a,b)=>b[1]-a[1]),mC=med(r=>r[5],MKT_CAT).filter(x=>x[2]>=3).sort((a,b)=>b[1]-a[1]);
+ const mD=med(r=>new Date(r[2].slice(0,10)+'T00:00Z').getUTCDay(),days).sort((a,b)=>b[1]-a[1]);
+ const slot=h=>h<16?'قبل الرابعة مساءً':h<18?'من الرابعة إلى السادسة مساءً':h<20?'من السادسة إلى الثامنة مساءً':'بعد الثامنة مساءً';
+ const mH=med(r=>slot(+r[2].slice(11,13))).sort((a,b)=>b[1]-a[1]);
+ const lab=A=>A.map(x=>[`${x[0]} (${x[2]})`,x[1]]);
+ const top=(A,j)=>[...A].sort((a,b)=>b[j]-a[j]).slice(0,10);
+ const topT=(A,j,u)=>`<div class="tbl-w"><table class="ac-tb mk-top"><thead><tr><th>المنشور</th><th>التاريخ</th><th>${u}</th></tr></thead><tbody>${top(A,j).map(r=>`<tr><td class="l" dir="auto">${mkA(mkUrl(r),esc(mkCut(r[16].split('\n')[0])))}</td><td>${N(mkDate(r[2]))}</td><td>${nf(r[j])}</td></tr>`).join('')}</tbody></table></div>`;
+ const best=[...mon].sort((a,b)=>b.t-a.t)[0],bestE=[...mon].sort((a,b)=>b.e-a.e)[0],hi=top(reels,11).slice(0,3),cats=mkGroup(mkIG,r=>r[5],MKT_CAT),none=mon.slice(0,12).filter(m=>!m.b.length).map(m=>m.n);
+ const row=(l,a,b,c)=>`<tr><th>${l}</th><td>${a}</td><td>${b}</td><td>${c}</td></tr>`;
+ const opt=o=>Object.entries(o).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+ return pageHead(['تقارير الجامعة','التسويق'],'التسويق والتواصل الاجتماعي','تحليل منشورات الحسابات الرسمية للجامعة على إنستجرام وفيسبوك وتيك توك منذ بداية عام 2026، مع سجل تفصيلي بالنصوص الأصلية وروابط المنشورات.',[['cal','1 يناير – 15 ديسمبر 2026'],['shield',`تاريخ جمع البيانات ${MKT_AT}`]],false)+`
+<div class="container" style="padding-block:28px;display:grid;gap:20px">
+ <div class="stats">${[['layers',nf(MKT.length),`منشورًا: ${mkIG.length} على إنستجرام و${mkTT.length} على تيك توك`],['check',nf(mkIG.length),'محتوى فريدًا بعد استبعاد المكرر بين المنصتين'],['monitor',nf(reels.length),'مقطع Reel على إنستجرام'],['heart',nf(tot),'تفاعلًا ظاهرًا على إنستجرام وتيك توك']].map(stat).join('')}</div>
+ ${card('الملخص التنفيذي','مستخلص من البيانات المتحقق منها فقط',`<div class="list2">${[
+  `نشرت الجامعة ${nf(mkIG.length)} منشورًا على إنستجرام، وأعادت نشر ${nf(mkTT.length)} مقطعًا منها على تيك توك، فبلغ إجمالي مرات النشر ${nf(MKT.length)}.`,
+  best===bestE?`${best.n} هو الشهر الأكثر نشرًا والأعلى تفاعلًا (${nf(best.t)} منشورًا و${nf(best.e)} تفاعلًا).`:`${best.n} هو الشهر الأكثر نشرًا (${nf(best.t)} منشورًا)، و${bestE.n} هو الأعلى تفاعلًا (${nf(bestE.e)} تفاعلًا).`,
+  `يتصدر مجال «${cats[0][0]}» عدد المنشورات (${nf(cats[0][1])})، بينما يسجل مجال «${mC[0][0]}» أعلى وسيط للإعجابات على إنستجرام (${nf(mC[0][1])} إعجابًا للمنشور).`,
+  `شكل النشر الأعلى تفاعلًا على إنستجرام هو ${mF[0][0]}، بوسيط ${nf(mF[0][1])} إعجابًا للمنشور.`,
+  `لم يظهر على تيك توك أي منشور في ${none.join(' و')}.`,
+  `تستحوذ ثلاثة مقاطع على ${nf(Math.round(mkSum(hi,11)/mkSum(reels,11)*100))}% من مشاهدات إنستجرام، ولذلك لا يعبّر إجمالي المشاهدات عن أداء المنشور المعتاد.`].map(t=>`<div>${I('check')}<span>${t}</span></div>`).join('')}</div>`)}
+ ${card('المؤشرات حسب المنصة','الإجمالي يجمع مرات النشر على المنصتين، أما المحتوى الفريد فيُحسب مرة واحدة',`<div class="tbl-w"><table class="ac-tb"><thead><tr><th>المؤشر</th><th>إنستجرام</th><th>تيك توك</th><th>الإجمالي</th></tr></thead><tbody>${[
+  row('المنشورات',nf(mkIG.length),nf(mkTT.length),nf(MKT.length)),row('المحتوى الفريد',nf(mkIG.length),'المقاطع نفسها',nf(mkIG.length)),
+  row('الصور داخل المنشورات',nf(imgs),nf(0),nf(imgs)),row('مقاطع الفيديو',nf(reels.length),nf(mkTT.length),`${nf(reels.length)} فريدًا`),
+  row('الإعجابات',nf(mkSum(mkIG,7)),nf(mkSum(mkTT,7)),nf(mkSum(MKT,7))),row('التعليقات',nf(mkSum(mkIG,8)),nf(mkSum(mkTT,8)),nf(mkSum(MKT,8))),
+  row('المشاركات',MK_NA,nf(mkSum(mkTT,12)),MK_NA),row('مرات الحفظ',MK_NA,nf(mkSum(mkTT,13)),MK_NA),
+  row('مشاهدات الفيديو (تقريبية)',nf(mkSum(reels,11)),nf(mkSum(mkTT,11)),nf(mkSum(MKT,11))),row('وسيط مشاهدات المقطع',nf(Math.round(mkMed(reels.map(r=>r[11])))),nf(Math.round(mkMed(mkTT.map(r=>r[11])))),'—'),
+  row('معدل التفاعل إلى المشاهدات',MK_NA,N(ttR.toFixed(1)+'%'),MK_NA),row('الوصول والانطباعات',MK_NA,MK_NA,MK_NA),row('المتابعون',nf(MKT_FOL.ig),nf(MKT_FOL.tt),'لا يُجمع')].join('')}</tbody></table></div><p class="src-l">${I('info')}<span>فيسبوك: ${nf(MKT_FOL.fb)} متابع. تأكد النشر المتقاطع في ${nf(fb.length)} منشورًا سجلت على فيسبوك ${nf(mkSum(fb,9))} إعجابًا و${nf(mkSum(fb,10))} تعليقات، وهي غير مضافة إلى أرقام الجدول. والنشر المتقاطع مفترض في ${nf(mkIG.length-fb.length)} منشورًا.</span></p>`)}
+ ${card('التوزيع الشهري','نسبة التغير محسوبة على عدد المنشورات مقارنة بالشهر السابق',`<div class="tbl-w"><table class="ac-tb"><thead><tr><th>الشهر</th><th>إنستجرام</th><th>تيك توك</th><th>الإجمالي</th><th>التغير</th><th>التفاعل</th></tr></thead><tbody>${mon.map((m,i)=>`<tr><th>${m.n}${i===11?' <small>(غير مكتمل)</small>':''}</th><td>${nf(m.a.length)}</td><td>${nf(m.b.length)}</td><td>${nf(m.t)}</td><td>${i&&i<11?dlt(mon[i-1].t,m.t):'—'}</td><td>${nf(m.e)}</td></tr>`).join('')}</tbody></table></div>`)}
+ ${sec('تصنيف المحتوى',`تصنيف ${nf(mkIG.length)} محتوى فريدًا وفق الشكل المرئي والنص المنشور`)}
+ <div class="g2">
+  ${card('شكل النشر','على إنستجرام',hbars(mkGroup(mkIG,r=>r[3],MKT_FMT),'منشور'))}
+  ${card('نوع التصميم','من معاينة صورة المنشور أو غلاف المقطع',hbars(mkGroup(mkIG,r=>r[4],MKT_CR),'منشور'))}
+  ${card('مجال المحتوى','لكل منشور مجال واحد هو الأقرب إلى موضوعه',hbars(cats,'منشور'))}
+  ${card('وسيط الإعجابات حسب المجال','المجالات التي تضم ثلاثة منشورات فأكثر · العدد بين القوسين',hbars(lab(mC),'إعجاب'))}
+  ${card('وسيط الإعجابات حسب يوم النشر','إنستجرام · عدد المنشورات بين القوسين',hbars(lab(mD),'إعجاب'))}
+  ${card('وسيط الإعجابات حسب وقت النشر','بتوقيت القاهرة · عدد المنشورات بين القوسين',hbars(lab(mH),'إعجاب'))}
+ </div>
+ ${sec('الأعلى أداءً','أعلى عشرة منشورات في كل منصة')}
+ <div class="g2">${card('إنستجرام','حسب الإعجابات',topT(mkIG,7,'الإعجابات'))}${card('تيك توك','حسب المشاهدات',topT(mkTT,11,'المشاهدات'))}</div>
+ ${sec('سجل المنشورات','جميع المنشورات من الأحدث إلى الأقدم بنصوصها الأصلية وروابطها')}
+ <section class="card card-b" id="mklog">
+  <div class="chips" role="group" aria-label="المنصة" style="margin-bottom:14px">${[['all','الكل',MKT.length],['ig','إنستجرام وفيسبوك',mkIG.length],['tt','تيك توك',mkTT.length]].map((c,i)=>`<button class="chip ${i?'':'on'}" data-act="mk-p" data-v="${c[0]}" aria-pressed="${!i}">${c[1]} <span class="n">${c[2]}</span></button>`).join('')}</div>
+  <div class="toolbar" style="margin-bottom:12px"><label class="field">${I('search')}<input id="mkq" type="search" placeholder="ابحث في نصوص المنشورات…" aria-label="ابحث في نصوص المنشورات"></label>
+   <select class="select" data-mk="m" aria-label="الشهر"><option value="">كل الشهور</option>${AMON.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('')}</select>
+   <select class="select" data-mk="f" aria-label="شكل النشر"><option value="">كل الأشكال</option>${opt(MKT_FMT)}</select>
+   <select class="select" data-mk="c" aria-label="المجال"><option value="">كل المجالات</option>${opt(MKT_CAT)}</select></div>
+  <div id="mklist"></div>
+ </section>
+ ${sec('الفعاليات الميدانية','فعاليات غطّتها الحسابات الرسمية، مع تاريخ انعقادها الفعلي')}
+ ${card('قائمة قيد التحقق',`${nf(MKT_EVENTS.length)} فعالية · الفعاليات المعتمد فيها إسهام الفريق رسميًا: ${nf(0)}`,mkEvents()+`<p class="src-l">${I('info')}<span>يثبت النشر على الحسابات الرسمية وجود تغطية للفعالية، ولا يثبت طبيعة مساهمة فريق التسويق فيها، ولذلك لم تُحتسب أي فعالية ضمن الإجمالي الرسمي.</span></p>`)}
+ ${sec('جودة البيانات ومصادرها','ما شمله الجمع وما تعذّر الوصول إليه')}
+ <div class="g2">
+  ${card('تغطية المصادر',`حالة كل مصدر في ${MKT_AT}`,`<div class="tl">${[['إنستجرام','مكتمل','جميع المنشورات الظاهرة على الحساب من 1/1 إلى 15/12/2026'],['تيك توك','مكتمل','جميع المقاطع الظاهرة على الحساب في الفترة نفسها'],['فيسبوك','جزئي','عدد المتابعين وتفاعل المنشورات المرتبطة بإنستجرام، دون المنشورات الخاصة بفيسبوك'],['موقع الجامعة','جزئي','استُخدمت أخبار عام 2026 لربط الفعاليات بأخبارها الرسمية'],['مجلد التسويق','فارغ','لا توجد ملفات في مجلد التسويق على Drive']].map(s=>`<div><span class="d">${s[1]}</span><b>${s[0]}</b><small>${s[2]}</small></div>`).join('')}</div>`)}
+  ${card('تقرير التنفيذ','حصر السجلات بعد المراجعة',`<div class="tbl-w"><table class="ac-tb"><tbody>${[['سجلات جُمعت',MKT.length],['سجلات مكررة داخل المنصة الواحدة',0],['محتوى مشترك بين إنستجرام وتيك توك',mkTT.length],['محتوى فريد',mkIG.length],['منشورات تأكد نشرها على فيسبوك',fb.length],['منشورات نشرها على فيسبوك مفترض',mkIG.length-fb.length],['فعاليات معتمدة',0],['فعاليات قيد التحقق',MKT_EVENTS.length]].map(x=>`<tr><th>${x[0]}</th><td>${nf(x[1])}</td></tr>`).join('')}</tbody></table></div>`)}
+ </div>
+ ${noteBox([`جُمعت الأرقام من الصفحات الرسمية بتاريخ ${MKT_AT}، وهي قابلة للتغير بعد هذا التاريخ.`,'لا تشمل البيانات الوصول والانطباعات ومرات الحفظ والمشاركة على إنستجرام، وتتطلب تصدير تقرير Meta Business Suite بصلاحية الاطلاع على إحصاءات الحساب. وتتطلب بيانات وصول تيك توك تصديرها من TikTok Studio.','لا تظهر المنشورات المحذوفة أو المؤرشفة ولا القصص (Stories) في هذا السجل.','مشاهدات الفيديو منقولة كما تعرضها المنصة، وهي مقربة فيما زاد على عشرة آلاف.','صُنّفت مقاطع الفيديو على إنستجرام من صورة الغلاف، ودرجة الثقة في نوع تصميمها متوسطة.','يظهر للحساب منشوران على إنستجرام بإجمالي إعجابات أعلى من إعجابات إنستجرام وحدها دون بيان المصدر، وعُرضت إعجابات إنستجرام فقط.','أوقات النشر المفضلة مؤشرات وصفية مبنية على عدد محدود من المنشورات، ولا تثبت علاقة سببية.'])}
+ ${pn('marketing')}
+</div>`};
+
 /* ---------- الفصل الحادي عشر: مركز ضمان الجودة ---------- */
 PG.qa=()=>{const ev=QA_EVENTS,lbl={plan:'الخطة الاستراتيجية',train:'تدريب',visit:'زيارة'};
  return pageHead(['تقارير الجامعة','ضمان الجودة'],'مركز ضمان الجودة والاعتماد الأكاديمي','أعمال المركز من 1 يناير حتى 30 أكتوبر 2026، من تقرير مدير المركز أ.د/ هشام فتحي علي حامد.',[['shield','يناير – أكتوبر 2026'],['file','Word · 110 KB']])+`
@@ -454,7 +543,7 @@ PG.qa=()=>{const ev=QA_EVENTS,lbl={plan:'الخطة الاستراتيجية',tr
 
 /* ---------- خريطة فصول التقرير ---------- */
 const chapterMap=()=>`<section class="card card-b chm" aria-label="فصول التقرير السنوي"><div class="card-h"><div><h3>فصول التقرير السنوي</h3><p>كل فصل في مجلد ERU LINK files وصفحته في الموقع</p></div><span class="badge">${N(CHAPTERS.filter(c=>c[2]).length)} من ${N(CHAPTERS.length)} لها صفحة في الموقع</span></div>
-<div class="chm-g">${CHAPTERS.map(c=>c[2]?`<a class="chm-i" href="#${c[2]}"><small>${c[0]}</small><b>${c[1]}</b><span>${N(c[3])} ${c[3]===1?'ملف':c[3]===2?'ملفان':'ملفات'}${I('chev')}</span></a>`:`<div class="chm-i off"><small>${c[0]}</small><b>${c[1]}</b><span>لا توجد ملفات في المجلد حتى الآن</span></div>`).join('')}</div></section>`;
+<div class="chm-g">${CHAPTERS.map(c=>c[2]?`<a class="chm-i" href="#${c[2]}"><small>${c[0]}</small><b>${c[1]}</b><span>${c[3]?`${N(c[3])} ${c[3]===1?'ملف':c[3]===2?'ملفان':'ملفات'}`:'من الحسابات الرسمية'}${I('chev')}</span></a>`:`<div class="chm-i off"><small>${c[0]}</small><b>${c[1]}</b><span>لا توجد ملفات في المجلد حتى الآن</span></div>`).join('')}</div></section>`;
 
 PG.search=q=>{const t=q.trim().toLowerCase();const idx=[...NAV.map(n=>[n[1],'قسم',`#${n[0]}`]),...REP.filter(r=>r[0]!=='reports').map(r=>[r[1],'تقرير',`#${r[0]}`]),['أعمال مركز ضمان الجودة','تقرير','#qa'],['أبحاث Scopus لكليات الجامعة 2025 و2026','قسم','#research'],...FAC.map(f=>['كلية '+f[1],'كلية',`#faculty-${f[0]}`]),...FAC.flatMap(f=>f[6].map(p=>[p+' · كلية '+f[1],'برنامج',`#faculty-${f[0]}`])),...CAFES.map(c=>[c+(CAFE_AR[c]?' '+CAFE_AR[c]:''),'كافيه','#cafes']),...CAFE_SHOPS.map(c=>[c[0]+' · '+c[2],'كافيه','#cafes']),['الكافيهات والخدمات','قسم','#cafes'],...PARTNERS.map(p=>[p[1],'اتفاقية','#partners'])];
  const hits=t?idx.filter(x=>x[0].toLowerCase().includes(t)):[];const pubs=t?PUBS.filter(p=>p[1]&&(p[1]+' '+p[2]+' '+p[3]).toLowerCase().includes(t)).length:0;
@@ -500,10 +589,11 @@ const buildPrint=()=>{const raw=decodeURIComponent((location.hash||'#home').slic
  S.tab=keepTab;S.tabs=keepTabs;
  if(pg==='research'){const box=t.querySelector('#pubs');if(box){box.removeAttribute('id');box.innerHTML=`<table class="ac-tb p-pubs"><thead><tr><th>#</th><th>البحث</th><th>المجلة</th><th>الاستشهادات</th></tr></thead><tbody>${PUBS.map(p=>`<tr><td>${N(p[0])}</td><td class="l">${p[1]?`<b>${esc(p[1])}</b><small>${esc(p[2]||'')}</small>`:'<span class="na">النص غير مقروء في الملف المصدر</span>'}</td><td class="l">${esc(p[3]||'')}</td><td>${N(p[4]??'')}</td></tr>`).join('')}</tbody></table>`}}
  if(pg==='activities'){const box=t.querySelector('#actlist');if(box)box.innerHTML=[26,25].map(p=>`<h4 class="act-m">${ACT_PERIOD[p][0]}</h4>${actTable(ACT_PERIOD[p][1])}${actSrc(ACT_PERIOD[p][2])}`).join('')}
+ if(pg==='marketing'){const box=t.querySelector('#mklist');if(box)box.innerHTML=mkTable(MKT,true)}
  t.querySelectorAll('.acts,.tabs,select,.chips,.toolbar,.pn,.snav,.fempty,.pager,.crumbs,[data-act=fav],.popular,form,.search,input,.ix-replay,.areas,.btn,button').forEach(e=>e.remove());
  t.querySelectorAll('details').forEach(d=>{const b=document.createElement('div'),s=d.querySelector(':scope>summary');b.className='p-det';if(s){const h=document.createElement('h4');h.innerHTML=s.innerHTML;b.append(h);s.remove()}b.append(...d.childNodes);d.replaceWith(b)});
  /* html2canvas بيلزق الكلمات الإنجليزية في السطر العربي، فبنربط العبارة القصيرة بمسافات غير منقسمة */
- {const w=document.createTreeWalker(t,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement.closest('.p-pubs'))continue;const v=n.nodeValue.replace(/[A-Za-z][A-Za-z0-9&.:+'’–-]*(?: (?:&|–|-|[A-Za-z0-9][A-Za-z0-9&.:+'’–-]*))+/g,m=>m.length<=44?m.replace(/ /g,'\u00a0'):m);if(v!==n.nodeValue)n.nodeValue=v}}
+ {const w=document.createTreeWalker(t,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement.closest('.p-pubs,.mk-full'))continue;const v=n.nodeValue.replace(/[A-Za-z][A-Za-z0-9&.:+'’–-]*(?: (?:&|–|-|[A-Za-z0-9][A-Za-z0-9&.:+'’–-]*))+/g,m=>m.length<=44?m.replace(/ /g,'\u00a0'):m);if(v!==n.nodeValue)n.nodeValue=v}}
  t.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
  const h1=t.querySelector('h1'),title=(h1?.textContent||'الدليل الرقمي').trim().replace(/\s+/g,' ');
  const head=t.querySelector('.ph')||h1?.closest('section')||null;
@@ -614,6 +704,7 @@ const render=()=>{const raw=decodeURIComponent((location.hash||'#home').slice(1)
  if(flags.includes('pdf'))setTimeout(savePDF,700);
 
  if(pg==='research'){renderPubs();const inp=document.getElementById('pq');let tm;inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{S.rq=inp.value;S.page=1;renderPubs()},150)})}
+ if(pg==='marketing'){renderMk();const q=document.getElementById('mkq');let tm;q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{MS.q=q.value;MS.n=MK_PER;renderMk()},150)});document.querySelectorAll('[data-mk]').forEach(s=>s.addEventListener('change',()=>{MS[s.dataset.mk]=s.value;MS.n=MK_PER;renderMk()}))}
  if(pg==='activities'){renderActs();const q=document.getElementById('actq'),k=document.getElementById('actk');let tm;q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{AS.q=q.value;AS.n=ACT_PER;renderActs()},150)});k.addEventListener('change',()=>{AS.k=k.value;AS.n=ACT_PER;renderActs()})}
  document.querySelectorAll('[data-scope]').forEach(sc=>sc.querySelectorAll('[data-search]').forEach(i=>i.addEventListener('input',()=>applyFilter(sc))));
  setupSpy();
@@ -643,6 +734,8 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');
   case 'pclear':S.rq='';document.getElementById('pq').value='';S.page=1;renderPubs();break;
   case 'pubq':S.rq=v;S.page=1;break;
   case 'chip':{const sc=a.closest('[data-scope]');sc.querySelectorAll('.chip').forEach(c=>{c.classList.toggle('on',c===a);c.setAttribute('aria-pressed',c===a)});applyFilter(sc);break}
+  case 'mk-p':MS.p=v;MS.n=MK_PER;renderMk();break;
+  case 'mk-more':MS.n+=30;renderMk();break;
   case 'act-p':AS.p=+v;AS.n=ACT_PER;renderActs();break;
   case 'act-f':AS.f=v;AS.n=ACT_PER;renderActs();break;
   case 'act-more':AS.n+=40;renderActs();break;

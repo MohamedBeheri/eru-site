@@ -142,3 +142,11 @@
 /* محتوى الأقسام القابلة للطي بيتفرد في الـ PDF بعنوان */
 .pdfdoc .p-det{margin-top:12px}
 .pdfdoc .p-det h4{font-size:14px;color:var(--navy);margin:0 0 8px}
+.pdfdoc .mk-tb{min-width:0;table-layout:fixed;font-size:11px}
+.pdfdoc .mk-tb td{padding:5px 8px!important;line-height:1.5}
+.pdfdoc .mk-tb td small{display:block;font-size:10px;color:var(--muted)}
+.pdfdoc .mk-full{white-space:pre-line}
+.pdfdoc .p-mk th:nth-child(1){width:70px}.pdfdoc .p-mk th:nth-child(2){width:112px}.pdfdoc .p-mk th:nth-child(3){width:118px}.pdfdoc .p-mk th:nth-child(5){width:78px}
+.pdfdoc .mk-ev th:nth-child(1){width:92px}.pdfdoc .mk-ev th:nth-child(3){width:78px}.pdfdoc .mk-ev th:nth-child(4){width:104px}.pdfdoc .mk-ev th:nth-child(5),.pdfdoc .mk-ev th:nth-child(6){width:84px}
+.pdfdoc .mk-ev td:nth-child(2){width:auto}
+.pdfdoc .p-mk td:last-child{white-space:normal;overflow-wrap:anywhere;direction:ltr;font-size:10px}
