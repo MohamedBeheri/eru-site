@@ -27,6 +27,9 @@ const facBy=k=>FAC.find(f=>f[0]===k);
 const DLABS=['General Anatomy','Dental Anatomy','Oral Pathology & Biology','General Histology & Pathology','Orthodontic','Operative','Fixed Prosthodontics','Removable Prosthodontics','Endodontic','Dental Simulator'];
 const AILABS=[['104',27],['105',27],['006',41],['10',29],['113',40],['222',29]];
 /* كل منافذ المأكولات والمشروبات (21) بنفس ترتيب «إحصائية بعدد الكافتريات بالجامعة» */
+/* ملاحظة على أبحاث Scopus 2026: السنة مش مقفولة لسه */
+const SC_NOTE='أعداد 2026 مبدئية: حساب أبحاث سنة 2026 بيقفل في يوليو 2027';
+
 const CAFES=['DODO','LAVA','4 CUPS','Ruby Beans 1','Ruby Beans 2','جرعة عصير','Cravio','LAVINDA','PHI','fouka','Seven Two 1','Seven Two 2','PRIXO','MIX 1','MIX 2','TAO CAFÉ','TAO restaurant','SPOT','Cherries',"Roast N' Toast",'MOOLA Crepe'];
 
 

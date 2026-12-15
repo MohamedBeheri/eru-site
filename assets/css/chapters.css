@@ -114,3 +114,7 @@ a.chm-i:hover{border-color:var(--navy-100);box-shadow:var(--sh);transform:transl
 .sub-h{font-size:15px;color:var(--head);margin:20px 0 12px}
 .stat .v small.unit{font:600 14px var(--f);color:var(--mute)}
 @media (max-width:520px){.tl>div:has(.adm-d){grid-template-columns:104px minmax(0,1fr)}}
+
+/* ملاحظة أبحاث 2026 المبدئية */
+.sc-note{display:flex;gap:6px;align-items:flex-start;margin:12px 0 0;padding:8px 10px;border-radius:8px;background:var(--warn-50);color:var(--warn);font-size:12.5px;line-height:1.6}
+.sc-note .ic{width:15px;height:15px;flex:none;margin-top:2px}
