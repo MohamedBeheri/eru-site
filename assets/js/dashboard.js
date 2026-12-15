@@ -63,10 +63,9 @@
       return { year: ph.years[j], rate: n ? ok / n : 0, n };
     });
 
-    // نمو الطلاب بين سنتين (الكليات اللي ملفها فيه سنتين)
-    const growth = typeof STU === 'undefined' ? [] : Object.entries(STU)
-      .filter(([k, s]) => s.years.length > 1 && !s.unit)
-      .map(([k, s]) => ({ key: k, name: (FAC.find(f => f[0] === k) || [])[1], years: s.years, a: s.rows.reduce((t, r) => t + (r[2] || 0), 0), b: s.rows.reduce((t, r) => t + (r[3] || 0), 0) }));
+    // نمو المقبولين الجدد 2025 ← 2026 (ملف التنسيق والقبول)
+    const growth = typeof ADM === 'undefined' ? [] : ADM.map((r, i) => ({ key: ADM_KEYS[i], name: r[0], years: ['2025', '2026'], a: r[10], b: r[3] + r[4] }))
+      .sort((x, y) => (y.b - y.a) / y.a - (x.b - x.a) / x.a);
 
     // مراحل المشروعات المستقبلية (من تقرير المشروعات المستقبلية — نفس تصنيف صفحة المشروعات)
     const stages = [
@@ -86,9 +85,14 @@
     ];
     // اللون بيتبع الكلية نفسها في الدائرتين (الترتيب حسب عدد الطلاب)
     const colorOf = {};
-    withStu.forEach((f, i) => { colorOf[f.name] = CAT[i]; });
+    // أكبر 5 كليات بألوانها، والباقي يتجمّع في «كليات أخرى» (الباليتة 6 ألوان بس)
+    const TOP = 5;
+    withStu.forEach((f, i) => { if (i < TOP) colorOf[f.name] = CAT[i]; });
+    const stuSlices = withStu.slice(0, TOP).map(f => ({ name: f.name, v: f.students, color: colorOf[f.name] }));
+    const rest = withStu.slice(TOP);
+    if (rest.length) stuSlices.push({ name: `كليات أخرى (${rest.length})`, v: rest.reduce((s, f) => s + f.students, 0), other: true, detail: rest.map(f => `${f.name}: ${fmt(f.students)}`).join(' · ') });
     scSlices.forEach(x => { if (!x.other) x.color = colorOf[x.name] || OTHER; });
-    return { withStu, totalStu, scSlices, sc26, sc25, pass, growth, stages, coverage };
+    return { withStu, totalStu, stuSlices, scSlices, sc26, sc25, pass, growth, stages, coverage };
   }
 
   /* ---------- دائرة (Donut) ---------- */
@@ -146,13 +150,13 @@
     if (d.growth.length) {
       const mx = Math.max(...d.growth.flatMap(g => [g.a, g.b]));
       out.push(`<div class="card card-b kp">
-      <div class="kp-h"><span class="tile">${I('users')}</span><div><h3>نمو أعداد الطلاب</h3><p>${d.growth[0].years[0]} مقابل ${d.growth[0].years[1]}</p></div></div>
+      <div class="kp-h"><span class="tile">${I('users')}</span><div><h3>نمو المقبولين الجدد</h3><p>تنسيق ${d.growth[0].years[0]} مقابل ${d.growth[0].years[1]}</p></div></div>
       <div class="gw dviz">${d.growth.map(g => `<div class="gr" data-tip="${esc(`كلية ${g.name}: ${fmt(g.a)} ← ${fmt(g.b)} طالب`)}">
           <div class="gr-h"><span>كلية ${g.name}</span>${delta(g.a, g.b)}</div>
           <div class="gb"><i class="a" style="--w:${(g.a / mx * 100).toFixed(1)}%"></i><b>${N(fmt(g.a))}</b></div>
           <div class="gb"><i class="b" style="--w:${(g.b / mx * 100).toFixed(1)}%"></i><b>${N(fmt(g.b))}</b></div></div>`).join('')}
         <div class="glg"><span><i class="a"></i>${N(d.growth[0].years[0])}</span><span><i class="b"></i>${N(d.growth[0].years[1])}</span></div></div>
-      <p class="src">المصدر: ملفات أعداد الطلاب بالكليات · <a href="#faculties">الكليات</a></p></div>`);
+      <p class="src">المصدر: ملف التنسيق والقبول · <a href="#admission">التنسيق والقبول</a></p></div>`);
     }
 
     // 4) تقدم المشروعات
@@ -180,9 +184,9 @@
     return `<section class="sec dash" aria-labelledby="dash-h"><div class="container">
       <div class="sec-h"><div><h2 id="dash-h">لوحة الأداء والمؤشرات</h2><p>قياس مستوى التقدّم في محاور الدليل، محسوب مباشرة من ملفات المجلد</p></div></div>
       <div class="dg2">
-        ${donut({ id: 'dn-stu', title: 'توزيع الطلاب على الكليات', sub: `${fmt(d.totalStu)} طالب في ${d.withStu.length} كليات لها بيانات · 2025/2026`,
-          slices: d.withStu.map(f => ({ name: f.name, v: f.students })), total: d.totalStu, unit: 'طالب', centerLabel: 'طالب',
-          source: 'ملفات أعداد الطلاب بالكليات', link: ['#faculties', 'الكليات'] })}
+        ${donut({ id: 'dn-stu', title: 'توزيع الطلاب على الكليات', sub: `${fmt(d.totalStu)} طالب مقيّد في ${d.withStu.length} كليات · ${typeof ENR_YEAR !== 'undefined' ? ENR_YEAR : ''}`,
+          slices: d.stuSlices, total: d.totalStu, unit: 'طالب', centerLabel: 'طالب',
+          source: 'إحصائيات إدارة شئون الطلاب والخريجين لكل كلية', link: ['#faculties', 'الكليات'] })}
         ${donut({ id: 'dn-sc', title: 'أبحاث Scopus 2026 حسب الكلية', sub: `${fmt(d.sc26)} بحث منشور على Scopus في 2026 · أعداد أولية يُستكمل حصرها في يوليو 2027`,
           slices: d.scSlices, total: d.sc26, unit: 'بحث', centerLabel: 'بحث 2026',
           source: 'أبحاث كليات الجامعة في منصة Scopus لعامي 25-26', link: ['#research', 'البحث العلمي'] })}

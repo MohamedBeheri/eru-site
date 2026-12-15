@@ -51,59 +51,15 @@ const pageHead=(crumbs,title,desc,meta=[],files=true)=>`<section class="ph"><div
 </div></section>`;
 const fnm=s=>s.src?s.src:`<bdi>${D[s.file][0]}.${s.ext}</bdi>`;
 const fm=v=>v==null?'—':v.toLocaleString('en-US');
-const facSel=k=>{const s=STU[k];return Math.min((S.facY||{})[k]||0,s.years.length-1)};
 const sumY=(rs,y)=>rs.reduce((s,r)=>s+(r[2+y]||0),0);
 const dlt=(a,b)=>{const d=(b||0)-(a||0),p=a?(d/a*100):null;return `<span class="ac-d ${d>0?'up':d<0?'down':''}">${N((d>0?'+':d<0?'−':'')+Math.abs(d).toLocaleString('en-US'))}${p!=null?` <small>${N((p>0?'+':p<0?'−':'')+Math.abs(p).toFixed(1)+'%')}</small>`:''}</span>`};
-const facCompare=k=>{const s=STU[k],f=facBy(k),sel=facSel(k),two=s.years.length>1,unit=s.unit||'طالب';
-const T=s.years.map((_,y)=>sumY(s.rows,y));
-const groups=[...new Set(s.rows.map(r=>r[0]))];
-const cell=(a,b)=>`<td>${N(fm(a))}</td>${two?`<td>${N(fm(b))}</td><td>${dlt(a,b)}</td>`:''}`;
-const rows=groups.map(g=>{const rs=s.rows.filter(r=>r[0]===g);
- if(rs.length===1){const r=rs[0];return `<tr class="lv"><th>${g}${r[1]?` <small>(${r[1]})</small>`:''}</th>${cell(r[2],r[3])}</tr>`}
- return `<tr class="lv"><th>${g}</th>${cell(sumY(rs,0),two?sumY(rs,1):null)}</tr>`+rs.map(r=>`<tr class="sub"><th>${r[1]}</th>${cell(r[2],r[3])}</tr>`).join('')}).join('');
-const cards=two?s.years.map((y,j)=>`<button type="button" class="ac-y${j===sel?' on':''}" data-act="facyear" data-k="${k}" data-v="${j}" aria-pressed="${j===sel}" aria-controls="facchart"><small>${y}</small><b>${N(fm(T[j]))}</b><span>${unit}</span><em>${j===sel?'معروض في الجراف':'اضغط لعرض الجراف'}</em></button>`).join('')
- :`<button type="button" class="ac-y on" data-act="facyear" data-k="${k}" data-v="0" aria-pressed="true" aria-controls="facchart"><small>${s.years[0]}</small><b>${N(fm(T[0]))}</b><span>${unit}</span><em>معروض في الجراف</em></button><div class="ac-y off" aria-disabled="true"><small>السنة التالية</small><b>—</b><span>مش موجودة في الملف</span></div>`;
-return `<section class="card card-b ac" aria-label="أعداد طلاب كلية ${f[1]}">
-<div class="ac-h"><b>أعداد طلاب كلية ${f[1]}</b><small>${two?'اضغط على أي سنة لعرض الجراف الخاص بيها · ':''}من ملف ${fnm(s)}</small></div>
-<div class="ac-k" role="group" aria-label="اختر السنة لعرض الجراف">${cards}</div>
-${two?`<div class="ac-t"><span>التغيير في إجمالي الطلاب</span>${dlt(T[0],T[1])}</div>`:''}
-<table class="ac-tb"><thead><tr><th>${s.g}</th>${s.years.map(y=>`<th>${N(y)}</th>`).join('')}${two?'<th>التغيير</th>':''}</tr></thead><tbody>${rows}</tbody>
-<tfoot><tr><th>الإجمالي</th>${cell(T[0],T[1])}</tr></tfoot></table>
-${s.note?`<p class="ac-n">${I('info')}<span>${s.note}</span></p>`:''}</section>`};
-const facChart=k=>{const s=STU[k],y=facSel(k),sh=g=>(s.short&&s.short[g])||g.replace(/^الفرقة |^قسم /,'');
-const items=s.chart==='groups'?[...new Set(s.rows.map(r=>r[0]))].map(g=>{const rs=s.rows.filter(r=>r[0]===g);return [sh(g),rs.every(r=>r[2+y]==null)?null:sumY(rs,y),s.years.map((_,j)=>sumY(rs,j))]})
- :s.rows.map(r=>{const multi=s.rows.filter(x=>x[0]===r[0]).length>1;return [multi?sh(r[0])+' · '+r[1]:r[0],r[2+y],s.years.map((_,j)=>r[2+j]||0)]});
-const mx=Math.max(1,...items.flatMap(i=>i[2]));
-return `<section class="card card-b aich" id="facchart" aria-live="polite"><div class="card-h"><div><h3>${s.chart==='groups'?'الطلاب حسب القسم':'الطلاب حسب '+s.g.replace(' / ',' و')}</h3><p>${N(s.years[y])} · ${fnm(s)}</p></div><span class="badge">${N(s.years[y])}</span></div>
-<div class="bl">${items.map(([l,v])=>`<div class="r"><span>${l}</span><span class="t"><i style="width:${(v||0)/mx*100}%"></i></span><span class="v">${v==null?'—':v.toLocaleString('en-US')}</span></div>`).join('')}</div>
-<div class="ac-t"><span>إجمالي ${N(s.years[y])}</span><b class="num" style="color:var(--navy)">${sumY(s.rows,y).toLocaleString('en-US')} ${s.unit||'طالب'}</b></div></section>`};
-const shHead=k=>{const s=STU[k],x=D[s.file];return `<div class="sh-h"><span class="ft ${x[1]}">${FT[x[1]]}</span><div><b>${fnm(s)}</b><small>نفس جدول الملف كما هو في Google Drive</small></div>
-<div class="a"><a class="btn btn-primary btn-sm" href="${view(x[3])}" target="_blank" rel="noopener">${I('eye')}فتح</a><a class="btn btn-secondary btn-sm" href="${dl(x[3])}" target="_blank" rel="noopener" data-act="dl" data-name="${esc(x[0])}" data-size="${x[2]}">${I('download')}تحميل</a></div></div>`};
 const yb=y=>`<bdi dir="ltr" class="num">${y.replace('/',' / ')}</bdi>`;
-const SHEETS={
- ai:()=>{const pg=['ذكاء اصطناعي','علوم بيانات','أمن سيبراني','هندسة برمجيات'],c=v=>v==null?'':v.toLocaleString('en-US');
-  const yr=j=>{const g=l=>AISTRUCT.filter(r=>r[0]===l);return [g('الفرقة الأولى')[0][2+j],g('الفرقة الثانية')[0][2+j],...g('الفرقة الثالثة').map(r=>r[2+j]),...g('الفرقة الرابعة').map(r=>r[2+j])]};
-  return `<p class="sh-hint">اسحب الجدول يمين وشمال لعرض كل الأعمدة</p><div class="sh-w" tabindex="0"><table class="sh-t"><thead><tr><th rowspan="2" class="y">العام الدراسي</th><th rowspan="2">أولى<br>عام</th><th rowspan="2">ثانية<br>عام</th><th colspan="4">الثالثة</th><th colspan="4">الرابعة</th></tr>
-<tr class="shp">${[...pg,...pg].map(p=>`<th>${p}</th>`).join('')}</tr></thead><tbody>${AI_YEARS.map((y,j)=>`<tr><th class="y">${yb(y)}</th>${yr(j).map(v=>`<td>${N(c(v))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`},
- eng:()=>{const s=STU.eng,t=v=>v==null?'لا يوجد':`${N(v)} ${v>=3&&v<=10?'طلاب':'طالب'}`,gs=[...new Set(s.rows.map(r=>r[0]))];
-  const side=(a,b)=>`<td class="l">${a}</td><td>${b}</td>`;
-  return `<div class="sh-w doc" tabindex="0"><div class="sh-cap">أعداد الطلاب بكلية الهندسة</div><table class="sh-t doc"><thead><tr><th colspan="2">العام الجامعي ${yb(s.years[0])}</th><th colspan="2">العام الجامعي ${yb(s.years[1])}</th></tr></thead><tbody>
-${gs.map((g,i)=>{const rs=s.rows.filter(r=>r[0]===g);
-  if(rs.length===1&&!rs[0][1])return `<tr class="grp">${side(`${N(i+1)} · ${g}`,t(rs[0][2]))}${side(`${N(i+1)} · ${g}`,t(rs[0][3]))}</tr>`;
-  return `<tr class="grp"><th colspan="2">${N(i+1)} · ${g}</th><th colspan="2">${N(i+1)} · ${g}</th></tr>`+rs.map(r=>`<tr>${side(r[1],t(r[2]))}${side(r[1],t(r[3]))}</tr>`).join('')}).join('')}</tbody></table></div>`},
- pharmacy:()=>{const s=STU.pharmacy,gs=[...new Set(s.rows.map(r=>r[0]))];
-  return `<div class="sh-cap sh-top">تقرير عن نسب نجاح الطلاب في برنامجي البكالوريوس بكلية الصيدلة خلال العام الجامعي ${yb('2025/2026')}</div>`+gs.map(g=>`<div class="sh-sec"><b>برنامج بكالوريوس الصيدلة – ${g}</b>${s.years.map((y,j)=>`<div class="sh-w doc"><div class="sh-cap">الفصل الدراسي ${N(y)}</div><table class="sh-t doc"><thead><tr><th>المستوى الدراسي</th><th>عدد الطلاب المقيدين</th><th>نسب النجاح</th></tr></thead><tbody>${s.rows.filter(r=>r[0]===g).map(r=>`<tr><td class="l">${r[1]}</td><td>${N(r[2+j])}</td><td><bdi dir="ltr" class="num">${r[4+j]}</bdi></td></tr>`).join('')}</tbody></table></div>`).join('')}</div>`).join('')},
- arts:()=>{const s=STU.arts;
-  return `<div class="sh-w doc" tabindex="0"><div class="sh-cap">توزيع طلاب كلية الفنون التطبيقية للعام الجامعي ${yb(s.years[0])}</div><table class="sh-t doc"><thead><tr><th>البرنامج (المرحلة الجامعية الأولى)</th><th>عدد الطلاب</th></tr></thead><tbody>
-${s.rows.map((r,i)=>`<tr><td class="l">${i?`${N(i)}- `:''}${r[0]}</td><td>${N(r[2])}</td></tr>`).join('')}<tr class="tot"><td class="l">الإجمالي</td><td>${N(sumY(s.rows,0))}</td></tr></tbody></table></div>`}
-};
-const facSheet=k=>`<div class="sh">${shHead(k)}${SHEETS[k]()}</div>`;
 const fkey=k=>k.startsWith('faculty-')?k.slice(8):null;
-const hasSheet=k=>{const f=fkey(k);return !!(f&&typeof STU!=='undefined'&&STU[f]&&SHEETS[f])};
+const hasSheet=()=>false;
 const filesOf=k=>FILES[k]||(k.startsWith('faculty-')?FILES.faculties:null);
 const drawer=k=>{const f=filesOf(k)||[];return `<div class="ov" data-act="files-close"></div><aside class="drw${hasSheet(k)&&fkey(k)!=='arts'?' drw-wide':''}" id="drw" role="dialog" aria-modal="true" aria-label="ملفات الصفحة"><div class="dh"><img src="assets/img/logo.png" alt=""><span><b>ملفات الصفحة</b><small>المستندات الأصلية الخاصة بهذا القسم فقط</small></span><button class="iconbtn" data-act="files-close" aria-label="إغلاق">${I('x')}</button></div>
 <div class="bd"><div class="cnt"><span>المصدر: مجلد ERU LINK files</span><b style="color:var(--navy)">${N(f.length)} ملفات</b></div>
-${hasSheet(k)?facSheet(fkey(k)):!f.length?`<div class="empty"><span class="tile">${I('folder')}</span><b style="color:var(--head)">مفيش ملفات خاصة بالكلية دي</b>لم تُرسل ملفات لهذه الكلية في مجلد ERU LINK files بعد.</div>`:f.map(([id,ch])=>{const x=D[id];return `<div class="fileitem"><span class="ft ${x[1]}">${FT[x[1]]}</span><div><b>${x[0]}</b><small>${FT[x[1]]} · ${N(x[2])} · ${ch}</small></div><div class="a"><a class="btn btn-primary btn-sm" href="${view(x[3])}" target="_blank" rel="noopener">${I('eye')}فتح</a><a class="btn btn-secondary btn-sm" href="${dl(x[3])}" target="_blank" rel="noopener" data-act="dl" data-name="${esc(x[0])}" data-size="${x[2]}">${I('download')}تحميل</a></div></div>`}).join('')}
+${!f.length?`<div class="empty"><span class="tile">${I('folder')}</span><b style="color:var(--head)">مفيش ملفات خاصة بالكلية دي</b>لم تُرسل ملفات لهذه الكلية في مجلد ERU LINK files بعد.</div>`:f.map(([id,ch])=>{const x=D[id];return `<div class="fileitem"><span class="ft ${x[1]}">${FT[x[1]]}</span><div><b>${x[0]}</b><small>${FT[x[1]]} · ${N(x[2])} · ${ch}</small></div><div class="a"><a class="btn btn-primary btn-sm" href="${view(x[3])}" target="_blank" rel="noopener">${I('eye')}فتح</a><a class="btn btn-secondary btn-sm" href="${dl(x[3])}" target="_blank" rel="noopener" data-act="dl" data-name="${esc(x[0])}" data-size="${x[2]}">${I('download')}تحميل</a></div></div>`}).join('')}
 </div><div class="df">${I('info')}"فتح" يعرض الملف في Google Drive، و"تحميل" ينزّل نسخة منه.</div></aside>`};
 const fab=k=>filesOf(k)?`<button class="fab" data-act="files" aria-controls="drw">${I('folder')}<span class="lbl">ملفات الصفحة</span><span class="n">${filesOf(k).length}</span></button>`:'';
 const card=(h,sub,body,extra='',id='')=>`<div class="card card-b"${id?` id="${id}"`:''}>${h?`<div class="card-h"><div><h3>${h}</h3>${sub?`<p>${sub}</p>`:''}</div>${extra}</div>`:''}${body}</div>`;
@@ -122,7 +78,7 @@ PG.home=()=>`
  <div class="popular">الأكثر بحثاً: <a class="t" href="#research">أبحاث Scopus</a><a class="t" href="#annual">التقرير السنوي</a><a class="t" href="#faculty-ai">كلية الذكاء الاصطناعي</a></div></div>
 </div></section>
 <div class="container lift"><div class="stats">
- ${[['building','8','كليات بالجامعة'],['users',facData().sum,`طالب في ${facData().n} كليات لها بيانات`],['flask','293','بحث على Scopus في 2026 (أولي)','يُستكمل الحصر في يوليو 2027',''],['cup','25','منفذ خدمة داخل الحرم']].map(stat).join('')}
+ ${[['building','8','كليات بالجامعة'],['users',facData().sum,`طالب مقيّد في ${facData().n} كليات · ${ENR_YEAR}`],['flask','293','بحث على Scopus في 2026 (أولي)','يُستكمل الحصر في يوليو 2027',''],['cup','25','منفذ خدمة داخل الحرم']].map(stat).join('')}
 </div>${homeDuo()}</div>
 ${window.ERU_DASH?ERU_DASH():''}
 <section class="sec"><div class="container">
@@ -194,36 +150,29 @@ const renderPubs=()=>{const box=document.getElementById('pubs');if(!box)return;c
  document.getElementById('sortl').textContent=S.sort==='cite'?'الأكثر استشهاداً':'حسب الترتيب في التقرير';
  document.querySelectorAll('[data-act=sort]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.sort))};
 
-PG.faculties=()=>pageHead(['الكليات'],'الكليات','ثماني كليات. اختر كلية لعرض أعداد طلابها وبرامجها وأبحاثها ومعاملها.',[['building','8 كليات'],['users',`${facData().sum} طالب في ${facData().n} كليات`]])+`
+PG.faculties=()=>pageHead(['الكليات'],'الكليات','ثماني كليات. اختر كلية لعرض أعداد طلابها وبرامجها وأبحاثها ومعاملها.',[['building','8 كليات'],['users',`${facData().sum} طالب مقيّد · ${ENR_YEAR}`]])+`
 <div class="container" style="padding-block:28px" data-scope>
  <div class="toolbar"><label class="field">${I('search')}<input data-search type="search" placeholder="ابحث عن كلية أو برنامج…" aria-label="ابحث عن كلية"></label>${chips([['all','الكل',8],['data','لها بيانات طلاب',facData().n]])}</div>
  <div class="fgrid" style="margin-top:14px">${FAC.map(f=>`<a class="card fac" href="#faculty-${f[0]}" data-item data-cat="${f[3]?'data':''}"><div class="top"><span class="tile">${I(f[2])}</span><h3>كلية ${f[1]}</h3></div><div class="kv"><div>${f[3]?`<b>${f[3]}</b>`:'<span class="na">لا توجد بيانات</span><br>'}طالب</div><div>${f[4]?`<b>${f[4]}</b>`:'<span class="na">–</span><br>'}بحث Scopus 2026</div></div>${f[6].length?`<div class="tags">${f[6].map(t=>`<span>${t}</span>`).join('')}</div>`:'<span class="cap">بانتظار بيانات الكلية</span>'}<span class="link" style="font-size:14px">عرض الكلية ${I('chev')}</span></a>`).join('')}</div>
  ${fempty('جرّب اسم كلية أو برنامج آخر.')}
 </div>`;
 
-const alsunLevel=()=>{if(typeof ALSUN_LEVEL==='undefined')return '';const R=ALSUN_LEVEL,x=D.alsunLevel,f=v=>N(v.toLocaleString('en-US'));
- const m=r=>r[2]+r[3],w=r=>r[4]+r[5],ex=r=>r[3]+r[5],t=r=>m(r)+w(r),S=(rs,fn)=>rs.reduce((a,r)=>a+fn(r),0);
- const row=(cls,lbl,rs)=>`<tr class="${cls}"><th>${lbl}</th><td>${f(S(rs,m))}</td><td>${f(S(rs,w))}</td><td>${f(S(rs,ex))}</td><td>${f(S(rs,t))}</td></tr>`;
- const lv=[...new Set(R.map(r=>r[0]))];
- return `<section class="card card-b ac" aria-label="طلاب كلية الألسن حسب المستوى"><div class="ac-h"><b>الطلاب حسب المستوى الدراسي · ربيع ${N('2025/2026')}</b><small>من ملف <a class="link" href="${view(x[3])}" target="_blank" rel="noopener">${x[0]}</a></small></div>
-<table class="ac-tb"><thead><tr><th>المستوى / القسم</th><th>ذكور</th><th>إناث</th><th>منهم وافدون</th><th>الإجمالي</th></tr></thead><tbody>
-${lv.map(l=>{const rs=R.filter(r=>r[0]===l);return row('lv',l,rs)+rs.map(r=>row('sub',r[1],[r])).join('')}).join('')}</tbody>
-<tfoot>${row('',`الإجمالي`,R)}</tfoot></table>
-<p class="ac-n">${I('info')}<span>الجدول ده بيقسّم نفس طلاب الربيع (${f(S(R,t))} طالب) حسب المستوى الدراسي بدل الفرقة والدفعة، فأرقام كل صف مختلفة عن الجدول اللي فوق لكن الإجمالي واحد. الذكور والإناث شاملين الوافدين.</span></p></section>`};
 const facNav=(pr,nx)=>`<nav class="pn" aria-label="التنقل بين الكليات">${pr?`<a class="card pnb" href="#faculty-${pr[0]}">${I('chevr','lg')}<span><small>الكلية السابقة</small><b>كلية ${pr[1]}</b></span></a>`:'<span></span>'}${nx?`<a class="card pnb nx" href="#faculty-${nx[0]}"><span><small>الكلية التالية</small><b>كلية ${nx[1]}</b></span>${I('chev','lg')}</a>`:'<span></span>'}</nav>`;
 const facPage=k=>{const f=facBy(k);const i=FAC.indexOf(f),pr=FAC[i-1],nx=FAC[i+1];
- if(k==='dent')return PG.annual('',{crumbs:['الكليات','كلية طب الفم والأسنان'],nav:facNav(pr,nx)});
- const meta=[];if(f[3])meta.push(['users',f[3]+' طالب']);if(f[4]!=null)meta.push(['flask',f[4]+' بحث Scopus 2026']);if(k==='ai')meta.push(['cpu','6 معامل جديدة']);if(k==='dent')meta.push(['award','10 معامل تعليمية']);
- const desc=f[6].length?(f[6].length===1?f[6][0]:`${['','','برنامجان','ثلاثة برامج','أربعة برامج','خمسة برامج'][f[6].length]}: ${f[6].join(' · ')}`):'لم تتضمن الملفات بيانات تفصيلية عن هذه الكلية بعد.';
+ const meta=[];if(f[3])meta.push(['users',f[3]+' طالب · '+ENR_YEAR]);if(f[4]!=null)meta.push(['flask',f[4]+' بحث Scopus 2026']);if(k==='ai')meta.push(['cpu','6 معامل جديدة']);if(k==='dent')meta.push(['award','10 معامل تعليمية']);
+ const desc=f[6].length?(f[6].length===1?f[6][0]:`${f[6].length} تخصصات: ${f[6].join(' · ')}`):'لم تتضمن الملفات بيانات تفصيلية عن هذه الكلية بعد.';
  const emp=(ic,t)=>`<div class="empty"><span class="tile">${I(ic)}</span><b style="color:var(--head)">${t}</b>لم تُرسل بعد. ستظهر هنا عند توفر ملفها.</div>`;
- const tabs=[['الطلاب',()=>typeof STU!=='undefined'&&STU[k]?`<div class="split ai-split">${facCompare(k)}${facChart(k)}</div>${k==='alsun'?`<div style="margin-top:20px">${alsunLevel()}</div>`:''}`
-   :f[3]?card('أعداد الطلاب','2025/2026',`<div class="facts" style="grid-template-columns:1fr 1fr"><div class="fact"><b class="num" style="font-size:24px">${f[3]}</b><span>طالب في 2025/2026</span></div>${k==='dent'?`<div class="fact"><b class="num" style="font-size:24px">8</b><span>دفعات تخرجت</span></div>`:''}</div>${k==='dent'?`<a class="link" href="#annual" style="margin-top:14px">التقرير السنوي للكلية ${I('chev')}</a>`:''}`):emp('users','بيانات طلاب الكلية')],
+ const tabs=[['الطلاب',()=>facStudents(k)||emp('users','بيانات طلاب الكلية')],
+  ['القبول والمنح',()=>facAdmission(k)||emp('check','بيانات القبول')],
+  ['هيئة التدريس',()=>facStaff(k)||emp('users','أعداد أعضاء هيئة التدريس')],
   ['الأبحاث',()=>f[4]!=null?card('أبحاث Scopus','من ملف أبحاث الكليات',`<div class="colbars" style="height:140px"><div><b>${f[5]}</b><i style="height:${Math.max(6,Math.round(f[5]/Math.max(f[4],f[5])*100))}px"></i></div><div><b>${f[4]}</b><i style="height:${Math.max(6,Math.round(f[4]/Math.max(f[4],f[5])*100))}px"></i></div></div><div class="colx"><span>2025</span><span>2026</span></div><p class="sc-note">${I('info')}<span>${SC_NOTE}.</span></p><a class="link" href="#research" style="margin-top:14px">كل أبحاث الجامعة ${I('chev')}</a>`):`<div class="empty"><span class="tile">${I('flask')}</span><b style="color:var(--head)">لا توجد أبحاث مسجلة على Scopus</b>حسب ملف أبحاث الكليات لعامي 2025 و2026.</div>`],
-  ['المعامل والتجهيزات',()=>k==='ai'?card('معامل الذكاء الاصطناعي الجديدة','من تقرير الوضع الحالي · 193 جهازاً بتكلفة 20,940,500 جنيه',`<div class="labs">${AILABS.map(l=>`<div><b>${l[1]}</b>معمل ${N(l[0])}</div>`).join('')}</div><a class="link" href="#infra" style="margin-top:14px">تقرير البنية التحتية ${I('chev')}</a>`):k==='dent'?card('المعامل التعليمية','10 معامل · من التقرير السنوي للكلية',`<div class="taglist">${DLABS.map(l=>`<span>${l}</span>`).join('')}</div>`):emp('cpu','بيانات معامل الكلية')],
-  ['أعضاء هيئة التدريس',()=>k==='dent'?card('أعضاء هيئة التدريس','من التقرير السنوي للكلية',`<div class="facts" style="grid-template-columns:1fr 1fr"><div class="fact"><b class="num" style="font-size:24px">112</b><span>عضو هيئة تدريس (62 معيّن + 50 منتدب)</span></div><div class="fact"><b class="num" style="font-size:24px">116</b><span>هيئة معاونة (60 معيّن + 56 متعاقد)</span></div></div><a class="link" href="#annual" style="margin-top:14px">القيادات في التقرير السنوي ${I('chev')}</a>`):emp('users','قائمة أعضاء هيئة التدريس والمواد')]];
+  ['المعامل والتجهيزات',()=>k==='ai'?card('معامل الذكاء الاصطناعي الجديدة','من تقرير الوضع الحالي · 193 جهازاً بتكلفة 20,940,500 جنيه',`<div class="labs">${AILABS.map(l=>`<div><b>${l[1]}</b>معمل ${N(l[0])}</div>`).join('')}</div><a class="link" href="#infra" style="margin-top:14px">تقرير البنية التحتية ${I('chev')}</a>`):k==='dent'?card('المعامل التعليمية','10 معامل · من التقرير السنوي للكلية',`<div class="taglist">${DLABS.map(l=>`<span>${l}</span>`).join('')}</div><a class="link" href="#annual" style="margin-top:14px">التقرير السنوي للكلية ${I('chev')}</a>`):emp('cpu','بيانات معامل الكلية')]];
+ if(facPartners(k))tabs.push(['الشراكات',()=>facPartners(k)]);
+ if(S.tab>=tabs.length)S.tab=0;
  S.tabs=tabs;
  return pageHead(['الكليات','كلية '+f[1]],'كلية '+f[1],desc,meta)+`
 <div class="container" style="padding-block:24px">
+ ${k==='dent'?`<a class="card pnb" href="#annual" style="margin-bottom:16px;display:inline-flex">${I('award','lg')}<span><small>معتمد وفق معايير الاعتماد المؤسسي</small><b>التقرير السنوي للكلية 2025/2026</b></span></a>`:''}
  <div class="tabs" role="tablist">${tabs.map((t,j)=>`<button role="tab" data-act="tab" data-v="${j}" class="${j===S.tab?'on':''}" aria-selected="${j===S.tab}">${t[0]}</button>`).join('')}</div>
  <div id="tabp" role="tabpanel">${tabs[S.tab][1]()}</div>
  ${facNav(pr,nx)}
@@ -327,6 +276,60 @@ PG.grants=()=>{const tN=GR_FAC.reduce((a,r)=>a+r[0],0),tV=GR_FAC.reduce((a,r)=>a
  ${noteBox(['عدد المستفيدين (1,355) هو عدد الاستفادات مش عدد الطلاب، لأن الطالب ممكن ياخد أكتر من تخفيض، خصوصاً تخفيض الأشقاء.','الملف فيه سطر عن نسبة الدعم من إجمالي المصروفات، لكن النسبة نفسها مش مكتوبة.'])}
  ${pn('grants')}
 </div>`};
+
+/* ---------- ملف الكلية: الطلاب، القبول والمنح، هيئة التدريس، الشراكات ---------- */
+const LCOL=['#1F5FAD','#E0A526','#14917F','#8E5BB5','#C0392B'];
+const facStudents=k=>{const e=ENR[k];if(!e)return '';const f=facBy(k),lvT=enrLv(e),ug=enrUG(e),pg=enrPG(e),tot=ug+pg,ai=ADM_KEYS.indexOf(k),A=ai>=0?ADM[ai]:null;
+ const active=e.rows.filter(r=>enrRow(r)>0),c=v=>v==null?'<span class="na">–</span>':nf(v);
+ const extra=e.nat?['globe',nf(e.nat.int.reduce((a,b)=>a+b,0)),'طالب وافد']:e.sex?['users',pct(Object.values(e.sex).flat().filter(Boolean).reduce((a,x)=>a+x[2]+x[3],0),ug,0),'نسبة الطالبات']:pg?['grad',nf(pg),'طالب دراسات عليا']:A?['check',nf(A[3]+A[4]),'مقبول جديد في تنسيق 2026']:['layers',nf(active.length),'تخصص'];
+ const st=[['users',nf(tot),`طالب مقيّد في ${ENR_YEAR}`],['layers',nf(active.length),`تخصص فيه طلاب من ${nf(e.rows.length)}`],['grad',nf(lvT[0]),'طالب في المستوى الأول'],extra];
+ const tbl=`<div class="tbl-w"><table class="ac-tb enr-tb"><thead><tr><th>التخصص</th>${LV.slice(0,e.lv).map(l=>`<th>${l.replace('المستوى ','')}</th>`).join('')}<th>الإجمالي</th></tr></thead><tbody>
+${e.rows.map(r=>{const t=enrRow(r);return `<tr class="${t?'':'mute'}"><th>${r[0]}</th>${r[1].map(v=>`<td>${c(v)}</td>`).join('')}<td><b>${t?nf(t):'<span class="na">لا يوجد طلاب</span>'}</b></td></tr>`}).join('')}</tbody>
+<tfoot><tr><th>الإجمالي</th>${lvT.map(v=>`<td>${nf(v)}</td>`).join('')}<td>${nf(ug)}</td></tr></tfoot></table></div>`;
+ const byLv=hbars(lvT.map((v,j)=>[LV[j],v]),'طالب'),bySp=hbars(active.filter(r=>e.rows.length>1).map(r=>[r[0],enrRow(r)]).sort((a,b)=>b[1]-a[1]),'طالب');
+ let more='';
+ if(e.pg)more+=card('الدراسات العليا',`${nf(pg)} طالب · ضمن إجمالي الكلية`,`<table class="ac-tb"><thead><tr><th>البرنامج</th><th>عدد الطلاب</th></tr></thead><tbody>${e.pg.map(r=>`<tr><th>${r[0]}</th><td>${nf(r[1])}</td></tr>`).join('')}</tbody><tfoot><tr><th>الإجمالي</th><td>${nf(pg)}</td></tr></tfoot></table>`);
+ if(e.nat){const eg=e.nat.eg,it=e.nat.int;more+=card('الطلاب المصريون والوافدون','حسب المستوى',`<table class="ac-tb"><thead><tr><th>المستوى</th><th>مصريون</th><th>وافدون</th><th>الإجمالي</th></tr></thead><tbody>${eg.map((v,j)=>`<tr><th>${LV[j]}</th><td>${nf(v)}</td><td>${nf(it[j])}</td><td><b>${nf(v+it[j])}</b></td></tr>`).join('')}</tbody><tfoot><tr><th>الإجمالي</th><td>${nf(eg.reduce((a,b)=>a+b,0))}</td><td>${nf(it.reduce((a,b)=>a+b,0))}</td><td>${nf(ug)}</td></tr></tfoot></table>`)}
+ if(e.sex){const S4=(fn)=>e.rows.map(r=>[r[0],(e.sex[r[0]]||[]).filter(Boolean).reduce((a,x)=>a+fn(x),0)]),m=S4(x=>x[0]+x[1]),w=S4(x=>x[2]+x[3]),fo=S4(x=>x[1]+x[3]),sm=a=>a.reduce((t,x)=>t+x[1],0);
+  more+=card('الطلاب حسب النوع والجنسية','ذكور وإناث، ومنهم الوافدون',`<table class="ac-tb"><thead><tr><th>القسم</th><th>ذكور</th><th>إناث</th><th>منهم وافدون</th><th>الإجمالي</th></tr></thead><tbody>${e.rows.map((r,i)=>`<tr><th>${r[0]}</th><td>${nf(m[i][1])}</td><td>${nf(w[i][1])}</td><td>${nf(fo[i][1])}</td><td><b>${nf(enrRow(r))}</b></td></tr>`).join('')}</tbody><tfoot><tr><th>الإجمالي</th><td>${nf(sm(m))}</td><td>${nf(sm(w))}</td><td>${nf(sm(fo))}</td><td>${nf(ug)}</td></tr></tfoot></table>`)}
+ const srcT=`${ENR_SRC} · العام الجامعي ${ENR_YEAR}${e.date?' · '+e.date:''}`;
+ return `<div class="stats">${st.map(stat).join('')}</div>
+<div style="margin-top:20px">${card(`الطلاب المقيدون بالتخصصات في كل مستوى`,srcT,tbl+(k==='fine'?`<p class="src-l">${I('info')}<span>صف «النحت والتجهيز في الفراغ» غير واضح في صورة الإحصائية، فاتحسب من مجاميع الأعمدة (طالبان في المستوى الخامس).</span></p>`:'')+(k==='alsun'?`<p class="src-l">${I('info')}<span>عنوان الإحصائية مكتوب فيه «الفصل الدراسي ربيع 2026/2025»، لكنها محررة في 15/11/2026 وإجماليها 1,850، فهي خاصة بخريف 2026/2027.</span></p>`:''))}</div>
+<div class="split" style="grid-template-columns:${e.rows.length>1?'minmax(0,5fr) minmax(0,7fr)':'1fr'};margin-top:20px">${card('حسب المستوى',`${nf(ug)} طالب مرحلة جامعية أولى`,byLv)}${e.rows.length>1?card('حسب التخصص','التخصصات اللي فيها طلاب',bySp):''}</div>
+${more?`<div class="split" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:20px">${more}</div>`:''}`};
+
+const facAdmission=k=>{const i=ADM_KEYS.indexOf(k);if(i<0)return '';const r=ADM[i],app=r[1]+r[2],adm=r[3]+r[4],tin=TR_IN[i],to=TR_OUT[i],g=GR_FAC[i];
+ const uni={app:ADM.reduce((a,x)=>a+x[1]+x[2],0),adm:ADM.reduce((a,x)=>a+x[3]+x[4],0),grN:GR_FAC.reduce((a,x)=>a+x[0],0),grV:GR_FAC.reduce((a,x)=>a+x[1],0)};
+ const rank=(arr)=>[...arr].sort((a,b)=>b-a).indexOf(arr[i])+1;
+ const parts=[['مستجدون',r[6]],['طلاب منح',r[7]],['مقابل المنح',r[8]],['محولون',r[9]]];
+ return `<div class="stats">${[['users',nf(app),'متقدم لتنسيق 2026/2027'],['check',nf(adm),`مقبول · الترتيب ${nf(rank(ADM.map(x=>x[3]+x[4])))} من 8 كليات`],['chart',pct(adm,app),'نسبة المقبولين إلى المتقدمين'],['building',pct(adm,r[5],0),`من العدد المسموح به (${r[5].toLocaleString('en-US')})`]].map(stat).join('')}</div>
+<div class="split" style="grid-template-columns:minmax(0,6fr) minmax(0,6fr);margin-top:20px">
+ ${card('المتقدمون والمقبولون','الثانوية العامة والشهادات المعادلة',`<table class="ac-tb"><thead><tr><th></th><th>ثانوية عامة</th><th>معادلة</th><th>الإجمالي</th></tr></thead><tbody><tr><th>المتقدمون</th><td>${nf(r[1])}</td><td>${nf(r[2])}</td><td><b>${nf(app)}</b></td></tr><tr><th>المقبولون</th><td>${nf(r[3])}</td><td>${nf(r[4])}</td><td><b>${nf(adm)}</b></td></tr><tr><th>نسبة القبول</th><td>${pct(r[3],r[1])}</td><td>${pct(r[4],r[2])}</td><td>${pct(adm,app)}</td></tr></tbody></table>
+<p class="src-l">${I('info')}<span>نصيب الكلية: ${pct(app,uni.app)} من متقدمي الجامعة، و${pct(adm,uni.adm)} من المقبولين.</span></p>`)}
+ ${card('تكوين المقبولين',`${nf(adm)} طالب`,`<div class="sg dviz chv">${parts.map((p,j)=>`<i style="--w:${(p[1]/adm*100).toFixed(2)}%;background:${ACOL[j]};--i:${j}" data-tip="${esc(`${p[0]}: ${p[1]}`)}"></i>`).join('')}</div><ul class="sgl sgl-h">${parts.map((p,j)=>`<li><i style="background:${ACOL[j]}"></i>${p[0]}<b>${nf(p[1])}</b></li>`).join('')}</ul>
+<div class="ac-t" style="margin-top:16px"><span>المقبولون الجدد ${N('2025')} ← ${N('2026')}</span><span>${nf(r[10])} ← ${nf(adm)} ${dlt(r[10],adm)}</span></div>`)}
+</div>
+<div class="split" style="grid-template-columns:minmax(0,6fr) minmax(0,6fr);margin-top:20px">
+ ${card('التحويلات','إلى الكلية ومنها',`<table class="ac-tb"><thead><tr><th></th><th>الأولى</th><th>الثانية</th><th>الثالثة</th><th>الإجمالي</th></tr></thead><tbody>
+<tr><th>محولون إلى الكلية</th>${tin.map(v=>`<td>${nf(v)}</td>`).join('')}<td><b>${nf(tin[0]+tin[1]+tin[2])}</b></td></tr>
+<tr><th>طلبوا التحويل منها</th><td>${nf(to[0])}</td><td>${nf(to[1])}</td><td><span class="na">–</span></td><td><b>${nf(to[0]+to[1])}</b></td></tr>
+<tr><th>اتحولوا فعلياً منها</th><td>${nf(to[2])}</td><td>${nf(to[3])}</td><td><span class="na">–</span></td><td><b>${nf(to[2]+to[3])}</b></td></tr></tbody></table>`)}
+ ${card('المنح والتخفيضات','يناير – نوفمبر 2026',`<div class="kvs">${[[g[0],'استفادة','users'],[Math.round(g[1]/1000),'ألف جنيه','award'],[Math.round(g[1]/g[0]),'جنيه متوسط الاستفادة','chart']].map(x=>`<div><span class="tile">${I(x[2])}</span><b>${nf(x[0])}</b><small>${x[1]}</small></div>`).join('')}</div>
+<p class="src-l">${I('info')}<span>${pct(g[1],uni.grV)} من إجمالي منح الجامعة (الترتيب ${nf(rank(GR_FAC.map(x=>x[1])))} من 8 كليات). الطالب ممكن ياخد أكتر من تخفيض.</span></p>`)}
+</div>
+<p class="src-l">${I('file')}<span>المصدر: <a class="link" href="${view(D.admDoc[3])}" target="_blank" rel="noopener">${D.admDoc[0]}</a> · التفاصيل على مستوى الجامعة في <a class="link" href="#admission">التنسيق والقبول</a> و<a class="link" href="#grants">المنح والدعم الطلابي</a></span></p>`};
+
+const facStaff=k=>{const f=facBy(k),h=HR_FAC.find(x=>x[0]===f[1]);if(!h)return '';const [cur,prv]=[h[1],h[2]],stu=enrTotal(k);
+ const rows=[['معيّنون',0],['معارون',1],['منتدبون',2]],ta=[['معيد',4],['مدرس مساعد',5]];
+ return `<div class="stats">${[['grad',nf(cur[3]),`عضو هيئة تدريس ${HR_YEARS[0]}`,`${cur[3]-prv[3]>=0?'+':'−'}${Math.abs(cur[3]-prv[3])} عن ${HR_YEARS[1]}`,cur[3]>=prv[3]?'up':'down'],['users',nf(cur[6]),'عضو هيئة معاونة',`${cur[6]-prv[6]>=0?'+':'−'}${Math.abs(cur[6]-prv[6])} عن ${HR_YEARS[1]}`,cur[6]>=prv[6]?'up':'down'],['chart',N((stu/cur[3]).toFixed(1)),'طالب لكل عضو هيئة تدريس'],['layers',N((stu/(cur[3]+cur[6])).toFixed(1)),'طالب لكل عضو (تدريس + معاونة)']].map(stat).join('')}</div>
+<div style="margin-top:20px">${card('أعضاء هيئة التدريس والهيئة المعاونة',`${HR_YEARS[1]} مقارنة بـ ${HR_YEARS[0]}`,`<table class="ac-tb"><thead><tr><th></th><th>${N(HR_YEARS[1])}</th><th>${N(HR_YEARS[0])}</th><th>التغيير</th></tr></thead><tbody>
+<tr class="lv"><th>أعضاء هيئة التدريس</th><td>${nf(prv[3])}</td><td>${nf(cur[3])}</td><td>${dlt(prv[3],cur[3])}</td></tr>${rows.map(([l,j])=>`<tr class="sub"><th>${l}</th><td>${nf(prv[j])}</td><td>${nf(cur[j])}</td><td>${dlt(prv[j],cur[j])}</td></tr>`).join('')}
+<tr class="lv"><th>الهيئة المعاونة</th><td>${nf(prv[6])}</td><td>${nf(cur[6])}</td><td>${dlt(prv[6],cur[6])}</td></tr>${ta.map(([l,j])=>`<tr class="sub"><th>${l}</th><td>${nf(prv[j])}</td><td>${nf(cur[j])}</td><td>${dlt(prv[j],cur[j])}</td></tr>`).join('')}</tbody></table>
+<p class="src-l">${I('info')}<span>نسبة الطلاب لأعضاء هيئة التدريس محسوبة من إحصائية شئون الطلاب ${ENR_YEAR} (${stu.toLocaleString('en-US')} طالب) وأعداد ${HR_YEARS[0]}.${k==='dent'?' أسماء القيادات في التقرير السنوي للكلية.':''}</span></p>${srcLine('hrFaculty')}`)}</div>`};
+
+const PSEC_OF={pharmacy:'pharm',dent:'dent',eng:'eng',mgmt:'biz'};
+const facPartners=k=>{const s=PSEC_OF[k];if(!s)return '';const A=PARTNERS.filter(p=>p[0]===s||(k==='dent'&&p[1].includes('القوات المسلحة')));if(!A.length)return '';
+ return card('اتفاقيات وبروتوكولات الكلية',`${A.length} اتفاقية من بيان الاتفاقيات`,`<div class="plist">${A.map(p=>`<div class="card pc"><b>${p[1]}</b><p>${p[3]}</p><div class="pc-m"><span class="badge gray">${p[2]}</span><span>${I('cal')}${p[6]}</span><span>${I('users')}${p[5]}</span>${p[8]?`<span class="badge gold">${I('alert')}${PSTAT[p[8]]}</span>`:''}</div></div>`).join('')}</div><a class="link" href="#partners" style="margin-top:14px">كل اتفاقيات الجامعة ${I('chev')}</a>`)};
 
 /* ---------- الفصل الخامس: الشراكات والتعاون الدولي ---------- */
 PG.partners=()=>{const A=PARTNERS,cnt=k=>A.filter(p=>p[0]===k).length,yr=A.filter(p=>p[7]>=2025).sort((a,b)=>b[7]-a[7]),dig=A.filter(p=>p[9]);
