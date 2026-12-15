@@ -138,3 +138,7 @@
 .pdfdoc .a-story{padding:12px 18px!important}.pdfdoc .a-story p{font-size:12.5px;line-height:1.7}
 .pdfdoc .act-m{font-size:15px;color:var(--deep);font-weight:800;padding:12px 0 6px}
 .pdfdoc .v-ar{font-size:17px;white-space:nowrap}
+
+/* محتوى الأقسام القابلة للطي بيتفرد في الـ PDF بعنوان */
+.pdfdoc .p-det{margin-top:12px}
+.pdfdoc .p-det h4{font-size:14px;color:var(--navy);margin:0 0 8px}

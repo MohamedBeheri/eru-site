@@ -320,13 +320,20 @@ const facAdmission=k=>{const i=ADM_KEYS.indexOf(k);if(i<0)return '';const r=ADM[
 </div>
 <p class="src-l">${I('file')}<span>المصدر: <a class="link" href="${view(D.admDoc[3])}" target="_blank" rel="noopener">${D.admDoc[0]}</a> · التفاصيل على مستوى الجامعة في <a class="link" href="#admission">التنسيق والقبول</a> و<a class="link" href="#grants">المنح والدعم الطلابي</a></span></p>`};
 
+const facDepts=(k,h)=>{const D0=HR_DEPTS[k];if(!D0)return '';const S=(y,j)=>D0.reduce((a,r)=>a+r[1+y][j],0),[c,p]=[h[1],h[2]];
+ const gap=[[0,c,3,'أعضاء هيئة التدريس'],[0,c,6,'الهيئة المعاونة'],[1,p,3,'أعضاء هيئة التدريس'],[1,p,6,'الهيئة المعاونة']].filter(([y,t,j])=>S(y,j)!==t[j]).map(([y,t,j,l])=>`مجموع أعداد الأقسام في ${N(HR_YEARS[y])} لفئة «${l}» هو ${nf(S(y,j))}، بينما الإجمالي المدوَّن في الملف ${nf(t[j])}، وقد عُرض الإجمالي كما ورد في الملف.`);
+ return `<div style="margin-top:20px">${card('أعداد هيئة التدريس والهيئة المعاونة حسب القسم',`${D0.length} أقسام وتخصصات · ${HR_YEARS[1]} مقارنة بـ ${HR_YEARS[0]}`.replace(/^(1[1-9]) أقسام وتخصصات/,'$1 قسمًا وتخصصًا'),`<div class="tbl-w"><table class="ac-tb hr-tb"><thead><tr><th rowspan="2">القسم</th><th colspan="3">أعضاء هيئة التدريس</th><th colspan="3">الهيئة المعاونة</th></tr><tr>${`<th>${N(HR_YEARS[1])}</th><th>${N(HR_YEARS[0])}</th><th>التغيير</th>`.repeat(2)}</tr></thead><tbody>
+${D0.map(([n,a,b])=>`<tr><th>${n}</th><td>${nf(b[3])}</td><td>${nf(a[3])}</td><td>${dlt(b[3],a[3])}</td><td>${nf(b[6])}</td><td>${nf(a[6])}</td><td>${dlt(b[6],a[6])}</td></tr>`).join('')}</tbody>
+<tfoot><tr><th>الإجمالي</th><td>${nf(p[3])}</td><td>${nf(c[3])}</td><td>${dlt(p[3],c[3])}</td><td>${nf(p[6])}</td><td>${nf(c[6])}</td><td>${dlt(p[6],c[6])}</td></tr></tfoot></table></div>
+<details class="more"><summary><span>الدرجات العلمية في كل قسم · ${N(HR_YEARS[0])}</span></summary><div class="tbl-w"><table class="ac-tb hr-tb"><thead><tr><th>القسم</th><th>أستاذ</th><th>أستاذ مساعد</th><th>مدرس</th><th>مدرس مساعد</th><th>معيد</th></tr></thead><tbody>${D0.map(([n,a])=>`<tr><th>${n}</th>${[0,1,2,5,4].map(j=>`<td>${nf(a[j])}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><th>الإجمالي</th>${[0,1,2,5,4].map(j=>`<td>${nf(S(0,j))}</td>`).join('')}</tr></tfoot></table></div></details>
+${gap.map(g=>`<p class="src-l">${I('info')}<span>${g}</span></p>`).join('')}${srcLine('hrFaculty')}`)}</div>`};
 const facStaff=k=>{const f=facBy(k),h=HR_FAC.find(x=>x[0]===f[1]);if(!h)return '';const [cur,prv]=[h[1],h[2]],stu=enrTotal(k);
  const rows=[['معيّنون',0],['معارون',1],['منتدبون',2]],ta=[['معيد',4],['مدرس مساعد',5]];
  return `<div class="stats">${[['grad',nf(cur[3]),`عضو هيئة تدريس ${HR_YEARS[0]}`,`${cur[3]-prv[3]>=0?'+':'−'}${Math.abs(cur[3]-prv[3])} عن ${HR_YEARS[1]}`,cur[3]>=prv[3]?'up':'down'],['users',nf(cur[6]),'عضو هيئة معاونة',`${cur[6]-prv[6]>=0?'+':'−'}${Math.abs(cur[6]-prv[6])} عن ${HR_YEARS[1]}`,cur[6]>=prv[6]?'up':'down'],['chart',N((stu/cur[3]).toFixed(1)),'طالب لكل عضو هيئة تدريس'],['layers',N((stu/(cur[3]+cur[6])).toFixed(1)),'طالب لكل عضو (تدريس + معاونة)']].map(stat).join('')}</div>
 <div style="margin-top:20px">${card('أعضاء هيئة التدريس والهيئة المعاونة',`${HR_YEARS[1]} مقارنة بـ ${HR_YEARS[0]}`,`<table class="ac-tb"><thead><tr><th></th><th>${N(HR_YEARS[1])}</th><th>${N(HR_YEARS[0])}</th><th>التغيير</th></tr></thead><tbody>
 <tr class="lv"><th>أعضاء هيئة التدريس</th><td>${nf(prv[3])}</td><td>${nf(cur[3])}</td><td>${dlt(prv[3],cur[3])}</td></tr>${rows.map(([l,j])=>`<tr class="sub"><th>${l}</th><td>${nf(prv[j])}</td><td>${nf(cur[j])}</td><td>${dlt(prv[j],cur[j])}</td></tr>`).join('')}
 <tr class="lv"><th>الهيئة المعاونة</th><td>${nf(prv[6])}</td><td>${nf(cur[6])}</td><td>${dlt(prv[6],cur[6])}</td></tr>${ta.map(([l,j])=>`<tr class="sub"><th>${l}</th><td>${nf(prv[j])}</td><td>${nf(cur[j])}</td><td>${dlt(prv[j],cur[j])}</td></tr>`).join('')}</tbody></table>
-<p class="src-l">${I('info')}<span>نسبة الطلاب لأعضاء هيئة التدريس محسوبة من إحصائية شئون الطلاب ${ENR_YEAR} (${stu.toLocaleString('en-US')} طالب) وأعداد ${HR_YEARS[0]}.${k==='dent'?' أسماء القيادات في التقرير السنوي للكلية.':''}</span></p>${srcLine('hrFaculty')}`)}</div>`};
+<p class="src-l">${I('info')}<span>نسبة الطلاب لأعضاء هيئة التدريس محسوبة من إحصائية شئون الطلاب ${ENR_YEAR} (${stu.toLocaleString('en-US')} طالب) وأعداد ${HR_YEARS[0]}.${k==='dent'?' أسماء القيادات في التقرير السنوي للكلية.':''}</span></p>${srcLine('hrFaculty')}`)}</div>${facDepts(k,h)}`};
 
 const PSEC_OF={pharmacy:'pharm',dent:'dent',eng:'eng',mgmt:'biz'};
 const facPartners=k=>{const s=PSEC_OF[k];if(!s)return '';const A=PARTNERS.filter(p=>p[0]===s||(k==='dent'&&p[1].includes('القوات المسلحة')));if(!A.length)return '';
@@ -494,7 +501,7 @@ const buildPrint=()=>{const raw=decodeURIComponent((location.hash||'#home').slic
  if(pg==='research'){const box=t.querySelector('#pubs');if(box){box.removeAttribute('id');box.innerHTML=`<table class="ac-tb p-pubs"><thead><tr><th>#</th><th>البحث</th><th>المجلة</th><th>الاستشهادات</th></tr></thead><tbody>${PUBS.map(p=>`<tr><td>${N(p[0])}</td><td class="l">${p[1]?`<b>${esc(p[1])}</b><small>${esc(p[2]||'')}</small>`:'<span class="na">النص غير مقروء في الملف المصدر</span>'}</td><td class="l">${esc(p[3]||'')}</td><td>${N(p[4]??'')}</td></tr>`).join('')}</tbody></table>`}}
  if(pg==='activities'){const box=t.querySelector('#actlist');if(box)box.innerHTML=[26,25].map(p=>`<h4 class="act-m">${ACT_PERIOD[p][0]}</h4>${actTable(ACT_PERIOD[p][1])}${actSrc(ACT_PERIOD[p][2])}`).join('')}
  t.querySelectorAll('.acts,.tabs,select,.chips,.toolbar,.pn,.snav,.fempty,.pager,.crumbs,[data-act=fav],.popular,form,.search,input,.ix-replay,.areas,.btn,button').forEach(e=>e.remove());
- t.querySelectorAll('details').forEach(d=>d.open=true);
+ t.querySelectorAll('details').forEach(d=>{const b=document.createElement('div'),s=d.querySelector(':scope>summary');b.className='p-det';if(s){const h=document.createElement('h4');h.innerHTML=s.innerHTML;b.append(h);s.remove()}b.append(...d.childNodes);d.replaceWith(b)});
  /* html2canvas بيلزق الكلمات الإنجليزية في السطر العربي، فبنربط العبارة القصيرة بمسافات غير منقسمة */
  {const w=document.createTreeWalker(t,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement.closest('.p-pubs'))continue;const v=n.nodeValue.replace(/[A-Za-z][A-Za-z0-9&.:+'’–-]*(?: (?:&|–|-|[A-Za-z0-9][A-Za-z0-9&.:+'’–-]*))+/g,m=>m.length<=44?m.replace(/ /g,'\u00a0'):m);if(v!==n.nodeValue)n.nodeValue=v}}
  t.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
@@ -548,13 +555,13 @@ const paginate=(doc,src,title)=>{const body=doc.getElementById('pages'),pages=[]
   if(!ok)moves.length=0;
   moves.forEach(([,g])=>g.forEach(e=>e.remove()));newPage();
   for(const [lvl,g] of moves){g.forEach(e=>lvl===stack.length?cur().append(e):stack[lvl].shell.before(e));placed+=g.length}};
- const place=n=>{
+ const place=n=>{const sp=splittable(n); /* قبل ما يتفصل من أبوه: محددات زي .tl>div محتاجة الأب */
   if(n.matches('.p-sec')&&placed>0)newPage();
   if(n.matches('.psec'))secName=n.querySelector('h2')?.textContent.trim()||secName;
   if(n.matches('.psec')){const pgEl=cnt.closest('.ppg');if(placed===0)pgEl.querySelector('.hs').textContent=secName}
   cur().append(n);if(fits()){placed++;return}
   n.remove();
-  if(splittable(n)){const lv={mk:shellOf(n)};const ch=kids(n);const [s,tg]=lv.mk();cur().append(s);
+  if(sp){const lv={mk:shellOf(n)};const ch=kids(n);const [s,tg]=lv.mk();cur().append(s);
    if(!fits()&&placed>0){s.remove();breakCarry();const [s2,t2]=lv.mk();cur().append(s2);lv.shell=s2;lv.target=t2}else{lv.shell=s;lv.target=tg}
    stack.push(lv);ch.forEach(place);stack.pop();return}
   if(placed===0){cur().append(n);placed++;return}
