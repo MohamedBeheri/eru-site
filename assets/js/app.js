@@ -100,7 +100,7 @@ PG.reports=()=>pageHead(['تقارير الجامعة'],'تقارير الجام
  <div style="display:grid;gap:14px;margin-top:14px">
  ${[['annual','acad','award','','التقرير السنوي لكلية طب الفم والأسنان 2025-2026','تقرير معتمد مبني على معايير الاعتماد المؤسسي: التخطيط الاستراتيجي، القيادة والحوكمة، أعضاء هيئة التدريس، الطلاب والخريجون، وغيرها.',[['1,317','طالب'],['112','عضو هيئة تدريس'],['8','دفعات تخرجت']],'تقرير سنوي للكلية معتمد … (1-1-3).pdf · 2.7 MB','أكاديمي'],
  ['admission','acad','users','','التنسيق والقبول وشئون الطلاب 2026/2027','مواعيد التنسيق، والمتقدمون والمقبولون ونسب القبول في كل كلية، والتحويلات، ومقارنة المقبولين الجدد بـ 2025.',[['4,576','متقدم'],['3,937','مقبول'],['+45.4%','نمو عن 2025']],'أعداد المتقدمين والمقبولين والدعم الطلابي والتخفيضات.docx · 137 KB','طلاب','admDoc'],
- ['grants','acad','award','','المنح الدراسية والدعم الطلابي','المنح والتخفيضات من يناير حتى نوفمبر 2026 حسب الكلية ونوع المنحة.',[['19.7','مليون جنيه'],['1,355','استفادة'],['10','أنواع منح']],'نفس الملف · الفصل الثالث','طلاب','admDoc'],
+ ['grants','acad','award','','المنح الدراسية والدعم الطلابي','المنح والتخفيضات من يناير حتى نوفمبر 2026 حسب الكلية ونوع المنحة.',[['19,687,781','جنيه إجمالي الدعم'],['1,355','استفادة'],['10','أنواع منح']],'نفس الملف · الفصل الثالث','طلاب','admDoc'],
  ['research','acad','flask','','تقرير الأبحاث العلمية 2026','قائمة الأبحاث المنشورة في 2026 بالمؤلفين والمجلات وعدد الاستشهادات.',[['326','بحثاً'],['26','أعلى استشهاد']],"ERU'Scientific Reseaches2026 Report.pdf · 1.4 MB",'أكاديمي'],
  ['partners','acad','globe','','الشراكات والتعاون الدولي','اتفاقيات الجامعة وكلياتها مع جامعات روسية وجهات حكومية وبحثية وشركات، بتواريخها ومجالاتها.',[['69','اتفاقية'],['6','دولية'],['13','في 2025–2026']],'بيان بالاتفاقيات.docx · 39 KB','شراكات','partnersDoc'],
  ['digital','dq','monitor','','التحول الرقمي وميكنة الجامعة','بوابة الطالب الإلكترونية (LMS وSIS) ومنظومة قواعد البيانات ونظم المعلومات.',[['2','بوابة'],['9','قواعد بيانات']],'تقرير التحول الرقمي وميكنة الجامعة.docx · 18 KB','تحول رقمي'],
@@ -265,9 +265,9 @@ ${ADM.map(r=>`<tr><th>${r[0]}</th><td>${nf(r[1])}</td><td>${nf(r[2])}</td><td><b
 /* ---------- الفصل الثالث: المنح الدراسية والدعم الطلابي ---------- */
 PG.grants=()=>{const tN=GR_FAC.reduce((a,r)=>a+r[0],0),tV=GR_FAC.reduce((a,r)=>a+r[1],0),fac=ADM.map((r,i)=>[r[0],GR_FAC[i][0],GR_FAC[i][1]]).sort((a,b)=>b[2]-a[2]);
  const egp=v=>Math.round(v).toLocaleString('en-US'),mil=v=>(v/1e6).toFixed(1);
- return pageHead(['تقارير الجامعة','المنح والدعم الطلابي'],'المنح الدراسية والدعم الطلابي','المنح والتخفيضات من يناير حتى نوفمبر 2026 لكل الفرق الدراسية: للمتفوقين، وأبناء العاملين، والأشقاء، وحالات الدعم الاجتماعي، والتميز في الأنشطة.',[['award',`${mil(tV)} مليون جنيه`],['cal','يناير – نوفمبر 2026']])+`
+ return pageHead(['تقارير الجامعة','المنح والدعم الطلابي'],'المنح الدراسية والدعم الطلابي','المنح والتخفيضات من يناير حتى نوفمبر 2026 لكل الفرق الدراسية: للمتفوقين، وأبناء العاملين، والأشقاء، وحالات الدعم الاجتماعي، والتميز في الأنشطة.',[['award',`${egp(tV)} جنيه`],['cal','يناير – نوفمبر 2026']])+`
 <div class="container" style="padding-block:28px;display:grid;gap:20px">
- <div class="stats">${[['award',`${N(mil(tV))}<small class="unit"> مليون</small>`,'جنيه إجمالي المنح والتخفيضات'],['users',nf(tN),'استفادة (الطالب ممكن ياخد أكتر من تخفيض)'],['chart',pct(fac[0][2],tV,2),`نصيب ${fac[0][0]}، الأعلى`],['heart',nf(GR_TYPE.find(t=>t[0]==='تخفيض أشقاء')[1]),'استفادة من تخفيض الأشقاء، الأكثر عدداً']].map(stat).join('')}</div>
+ <div class="stats">${[['award',egp(tV),'جنيه إجمالي المنح والتخفيضات'],['users',nf(tN),'استفادة (الطالب ممكن ياخد أكتر من تخفيض)'],['chart',pct(fac[0][2],tV,2),`نصيب ${fac[0][0]}، الأعلى`],['heart',nf(GR_TYPE.find(t=>t[0]==='تخفيض أشقاء')[1]),'استفادة من تخفيض الأشقاء، الأكثر عدداً']].map(stat).join('')}</div>
  <div class="split" style="grid-template-columns:minmax(0,6fr) minmax(0,6fr)">
   ${card('قيمة المنح والتخفيضات حسب الكلية','بالجنيه',hbars(fac.map(f=>[f[0],f[2]]),'جنيه')+`<details class="more"><summary>عدد المستفيدين في كل كلية</summary><table class="ac-tb"><thead><tr><th>الكلية</th><th>المستفيدون</th><th>المبلغ (جنيه)</th><th>النصيب</th></tr></thead><tbody>${fac.map(f=>`<tr><th>${f[0]}</th><td>${nf(f[1])}</td><td>${N(egp(f[2]))}</td><td>${pct(f[2],tV)}</td></tr>`).join('')}</tbody><tfoot><tr><th>الإجمالي</th><td>${nf(tN)}</td><td>${N(egp(tV))}</td><td>${N('100%')}</td></tr></tfoot></table></details>`)}
   ${card('حسب نوع المنحة','عدد المستفيدين والمبلغ ومتوسط الدعم',`<div class="tbl-w"><table class="ac-tb"><thead><tr><th>النوع</th><th>المستفيدون</th><th>المبلغ (جنيه)</th><th>متوسط للطالب</th></tr></thead><tbody>${GR_TYPE.map(t=>`<tr><th>${t[0]}</th><td>${nf(t[1])}</td><td>${N(egp(t[2]))}</td><td>${N(egp(t[2]/t[1]))}</td></tr>`).join('')}</tbody><tfoot><tr><th>الإجمالي</th><td>${nf(tN)}</td><td>${N(egp(tV))}</td><td>${N(egp(tV/tN))}</td></tr></tfoot></table></div>`)}
@@ -314,7 +314,7 @@ const facAdmission=k=>{const i=ADM_KEYS.indexOf(k);if(i<0)return '';const r=ADM[
 <tr><th>محولون إلى الكلية</th>${tin.map(v=>`<td>${nf(v)}</td>`).join('')}<td><b>${nf(tin[0]+tin[1]+tin[2])}</b></td></tr>
 <tr><th>طلبوا التحويل منها</th><td>${nf(to[0])}</td><td>${nf(to[1])}</td><td><span class="na">–</span></td><td><b>${nf(to[0]+to[1])}</b></td></tr>
 <tr><th>اتحولوا فعلياً منها</th><td>${nf(to[2])}</td><td>${nf(to[3])}</td><td><span class="na">–</span></td><td><b>${nf(to[2]+to[3])}</b></td></tr></tbody></table>`)}
- ${card('المنح والتخفيضات','يناير – نوفمبر 2026',`<div class="kvs">${[[g[0],'استفادة','users'],[Math.round(g[1]/1000),'ألف جنيه','award'],[Math.round(g[1]/g[0]),'جنيه متوسط الاستفادة','chart']].map(x=>`<div><span class="tile">${I(x[2])}</span><b>${nf(x[0])}</b><small>${x[1]}</small></div>`).join('')}</div>
+ ${card('المنح والتخفيضات','يناير – نوفمبر 2026',`<div class="kvs">${[[g[0],'استفادة','users'],[g[1],'جنيه إجمالي قيمة الدعم','award'],[Math.round(g[1]/g[0]),'جنيه متوسط الدعم للاستفادة','chart']].map(x=>`<div><span class="tile">${I(x[2])}</span><b>${nf(x[0])}</b><small>${x[1]}</small></div>`).join('')}</div>
 <p class="src-l">${I('info')}<span>${pct(g[1],uni.grV)} من إجمالي منح الجامعة (الترتيب ${nf(rank(GR_FAC.map(x=>x[1])))} من 8 كليات). الطالب ممكن ياخد أكتر من تخفيض.</span></p>`)}
 </div>
 <p class="src-l">${I('file')}<span>المصدر: <a class="link" href="${view(D.admDoc[3])}" target="_blank" rel="noopener">${D.admDoc[0]}</a> · التفاصيل على مستوى الجامعة في <a class="link" href="#admission">التنسيق والقبول</a> و<a class="link" href="#grants">المنح والدعم الطلابي</a></span></p>`};
@@ -433,10 +433,13 @@ const setupSpy=()=>{if(spyOff)spyOff();spyOff=null;const links=[...document.quer
  const on=()=>{const y=window.scrollY+140;let k=0;secs.forEach((s,i)=>{if(s&&s.getBoundingClientRect().top+window.scrollY<=y)k=i});if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)k=secs.length-1;links.forEach((l,i)=>{l.classList.toggle('on',i===k);if(i===k)l.setAttribute('aria-current','true');else l.removeAttribute('aria-current')});
   const st=document.querySelector('.lay .stack');const pv=document.querySelector('.snav .pv');if(st&&pv){const r=st.getBoundingClientRect();const p=Math.max(0,Math.min(1,(window.innerHeight-r.top)/r.height));pv.textContent=Math.round(p*100)+'%';document.querySelector('.snav .prog i').style.width=Math.round(p*100)+'%'}};
  window.addEventListener('scroll',on,{passive:true});on();spyOff=()=>window.removeEventListener('scroll',on)};
-/* ---------- تحميل الصفحة PDF: نسخة مطبوعة من الصفحة بنفس تنسيق الموقع ----------
- * بتتبني من نفس بيانات الصفحة (مش صورة من الشاشة)، فالأرقام نهائية والنص قابل للبحث والنسخ.
- * صفحة الكلية: كل التبويبات في ملف واحد. صفحة البحث العلمي: قائمة الأبحاث كاملة. */
+/* ---------- تحميل الصفحة PDF بهوية «التمبلت غير التقليدي» ----------
+ * غلاف داكن بدوائر وسداسيات، رأس وذيل في كل صفحة، عناوين أقسام بسداسي مرقّم، والأرقام في دوائر.
+ * المحتوى من نفس بيانات الصفحة؛ صفحة الكلية بكل تبويباتها، وصفحة البحث العلمي بقائمة الأبحاث كاملة.
+ * الصفحات بتتبني جوه إطار مخفي بمقاس A4، وكل صفحة بتتصوّر وتتحط في ملف PDF بيتحمّل مباشرة. */
 const pdfDate=()=>new Date().toLocaleDateString('ar-EG-u-nu-latn',{year:'numeric',month:'long',day:'numeric'});
+const ORD=['أولًا','ثانيًا','ثالثًا','رابعًا','خامسًا','سادسًا','سابعًا','ثامنًا','تاسعًا','عاشرًا','حادي عشر','ثاني عشر'];
+const HEX=(n,cls='')=>`<span class="hx ${cls}"><svg viewBox="0 0 17.32 20"><polygon points="8.66,0 17.32,5 17.32,15 8.66,20 0,15 0,5"/></svg><b>${n}</b></span>`;
 const buildPrint=()=>{const raw=decodeURIComponent((location.hash||'#home').slice(1)).split('+')[0]||'home';let pg=raw,q='';
  if(pg.startsWith('search')){q=new URLSearchParams(pg.split('?')[1]||'').get('q')||'';pg='search'}
  const isFac=pg.startsWith('faculty-')&&facBy(pg.slice(8));if(!PG[pg]&&!isFac)pg='home';
@@ -445,48 +448,102 @@ const buildPrint=()=>{const raw=decodeURIComponent((location.hash||'#home').slic
  if(isFac){const tabs=S.tabs;const p=t.querySelector('#tabp');if(p){p.removeAttribute('id');p.innerHTML=tabs.map(x=>`<section class="p-sec"><h2 class="p-h">${x[0]}</h2>${x[1]()}</section>`).join('')}}
  S.tab=keepTab;S.tabs=keepTabs;
  if(pg==='research'){const box=t.querySelector('#pubs');if(box){box.removeAttribute('id');box.innerHTML=`<table class="ac-tb p-pubs"><thead><tr><th>#</th><th>البحث</th><th>المجلة</th><th>الاستشهادات</th></tr></thead><tbody>${PUBS.map(p=>`<tr><td>${N(p[0])}</td><td class="l">${p[1]?`<b>${esc(p[1])}</b><small>${esc(p[2]||'')}</small>`:'<span class="na">النص غير مقروء في الملف المصدر</span>'}</td><td class="l">${esc(p[3]||'')}</td><td>${N(p[4]??'')}</td></tr>`).join('')}</tbody></table>`}}
- t.querySelectorAll('.acts,.tabs,.toolbar,.pn,.snav,.fempty,.pager,.crumbs,[data-act=fav],.popular,form,.search,input,.ix-replay').forEach(e=>e.remove());
+ t.querySelectorAll('.acts,.tabs,.toolbar,.pn,.snav,.fempty,.pager,.crumbs,[data-act=fav],.popular,form,.search,input,.ix-replay,.areas,.btn,button').forEach(e=>e.remove());
  t.querySelectorAll('details').forEach(d=>d.open=true);
  t.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
- const title=(t.querySelector('h1')?.textContent||'الدليل الرقمي').trim();
- return {title,html:`<div class="p-top"><img src="assets/img/logo.png" alt=""><div><b>الجامعة المصرية الروسية</b><small>الدليل الرقمي والتقرير السنوي 2025/2026</small></div><span>${pdfDate()}</span></div>${t.innerHTML}<div class="p-foot">${esc(location.href)}</div>`}};
+ const h1=t.querySelector('h1'),title=(h1?.textContent||'الدليل الرقمي').trim().replace(/\s+/g,' ');
+ const head=t.querySelector('.ph')||h1?.closest('section')||null;
+ const desc=(head?.querySelector('h1+p, p')?.textContent||'').trim();
+ const kick=(head?.querySelector('.eyebrow,.kick,small')?.textContent||'').trim();
+ const crumb=[...document.querySelectorAll('#main .crumbs a,#main .crumbs b')].map(e=>e.textContent.trim()).filter(x=>x&&x!==title).join(' · ');
+ const stats=[...t.querySelectorAll('.stat')].slice(0,3).map(s=>[s.querySelector('.v')?.textContent.trim()||'',s.querySelector('.l')?.textContent.trim()||'']);
+ if(head)head.remove();else if(h1)h1.remove();
+ /* عناوين الأقسام: سداسي مرقّم + ترتيب + خط منقّط */
+ let k=0;t.querySelectorAll('.p-h,.sec-h').forEach(h=>{const ttl=(h.matches('.p-h')?h:h.querySelector('h2'))?.textContent.trim()||'';const sub=h.matches('.sec-h')?(h.querySelector('p')?.textContent.trim()||''):'';
+  const d=document.createElement('div');d.className='psec';d.innerHTML=`${HEX(String(++k).padStart(2,'0'),'shex')}<div class="pst"><span class="ord">${ORD[k-1]||''}</span><h2>${esc(ttl)}</h2>${sub?`<small>${esc(sub)}</small>`:''}</div><span class="dots"></span>`;h.replaceWith(d)});
+ /* الإجمالي في آخر الجدول بس (مش متكرر في كل صفحة) */
+ t.querySelectorAll('table').forEach(tb=>{const f=tb.tFoot;if(!f)return;let b=tb.tBodies[tb.tBodies.length-1];if(!b){b=document.createElement('tbody');tb.append(b)}[...f.rows].forEach(r=>{r.classList.add('tf');b.append(r)});f.remove()});
+ return {title,desc,kick,crumb,stats,html:t.innerHTML}};
 const PDF_LIBS=['https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
 const loadJS=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
-/* نقاط قطع الصفحات: من غير ما نقطع صف جدول أو كارت أو سطر، وكل تبويب كلية يبدأ صفحة جديدة */
-const pdfCuts=(d,H)=>{const t0=d.getBoundingClientRect().top;const rel=e=>{const r=e.getBoundingClientRect();return [r.top-t0,r.bottom-t0]};
- const atoms=[...d.querySelectorAll('tr,.stat,.bl .r,.pc,.tl>div,p,li,h1,h2,h3,.p-h,.note,.meta,.kp,.p-top,.card:not(:has(table,.bl,.plist,.tl)),.dcard,.chm-i,svg,.hbar,.colbars')].map(rel).filter(([a,b])=>b-a<H*.9);
- const heads=[...d.querySelectorAll('h2,h3,.p-h,.card-h,thead')].map(rel);
- const forced=[...d.querySelectorAll('.p-sec+.p-sec')].map(e=>rel(e)[0]);
- const total=d.scrollHeight,cuts=[0];
- for(;;){const s=cuts.at(-1);const f=forced.find(y=>y>s+10&&y<Math.min(s+H,total));if(f!=null){cuts.push(f);continue}
-  if(s+H>=total)break;let c=s+H;
-  for(let k=0;k<80;k++){const a=atoms.find(([t,b])=>t>s&&t<c-1&&b>c+1);if(!a)break;c=a[0]}
-  const h=heads.find(([t,b])=>t>s&&b<=c&&c-b<48);if(h)c=h[0];
-  if(c-s<H*.35)c=s+H;cuts.push(c)}
- cuts.push(total);return cuts};
-let pdfBusy=false;
-/* الصفحة بتتبني جوه إطار عرضه = عرض A4، فتنسيق الموبايل/الطباعة بيشتغل زي ما هو، وبعدين كل صفحة بتتصوّر وتتحط في الملف */
-const pdfFrame=async html=>{const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;
- f.style.cssText='position:absolute;top:0;left:0;width:703px;height:1200px;border:0;z-index:-1;pointer-events:none';document.body.append(f);
+const hxp=(x,y)=>[[8.66,0],[17.32,5],[17.32,15],[8.66,20],[0,15],[0,5]].map(([a,b])=>`${(x+a).toFixed(2)},${(y+b).toFixed(2)}`).join(' ');
+const coverHTML=m=>`<section class="ppg cover">
+<svg class="cv-art" viewBox="0 0 210 297" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+ <circle cx="12" cy="50" r="60" fill="none" stroke="#fff" stroke-opacity=".06" stroke-width="16"/><circle cx="12" cy="50" r="30" fill="#fff" fill-opacity=".04"/>
+ <circle cx="207" cy="216" r="54" fill="none" stroke="#E4B96B" stroke-opacity=".3" stroke-width=".5"/><circle cx="207" cy="216" r="41" fill="none" stroke="#E4B96B" stroke-opacity=".12" stroke-width="9"/>
+ ${[[6,150],[24.2,150],[15.1,165.8],[51.5,165.8],[6,181.6],[42.4,181.6],[15.1,197.4],[33.3,197.4]].map(([x,y])=>`<polygon points="${hxp(x,y)}" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width=".45"/>`).join('')}
+ <polygon points="${hxp(33.3,165.8)}" fill="#E4B96B" fill-opacity=".92"/><polygon points="${hxp(24.2,181.6)}" fill="#fff" fill-opacity=".1"/>
+ <g fill="none" stroke="#183153" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" transform="translate(36.6 170.4) scale(.44)"><path d="M3 9.5 12 5l9 4.5-9 4.5z"/><path d="M7 11.5v4c0 1.4 2.2 2.5 5 2.5s5-1.1 5-2.5v-4M21 9.5v5"/></g>
+ <path d="M-5 236 Q 50 214 104 236 T 215 224" fill="none" stroke="#E4B96B" stroke-opacity=".5" stroke-width=".5"/><path d="M-5 241 Q 50 219 104 241 T 215 229" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width=".5"/></svg>
+<div class="cv-top"><span class="cv-logo"><span class="cv-lc"><img src="assets/img/logo.png" alt=""></span><span><b>الجامعة المصرية الروسية</b><small>Egyptian Russian University</small></span></span><span class="cv-tag">الدليل الرقمي 2025/2026</span></div>
+<div class="cv-mid"><span class="cv-kick">${esc(m.kick||m.crumb||'تقرير من الدليل الرقمي والتقرير السنوي')}</span><h1>${esc(m.title)}</h1>${m.desc?`<p class="cv-line">${esc(m.desc)}</p>`:''}
+ ${m.stats.length?`<div class="cv-stats">${m.stats.map(s=>`<div class="cv-stat"><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join('')}</div>`:''}</div>
+<div class="cv-bot"><div class="cv-party"><i>الجهة</i><b>الجامعة المصرية الروسية · مدينة بدر</b></div><div class="cv-party"><i>المصدر</i><b>الدليل الرقمي والتقرير السنوي للجامعة</b></div>
+ <div class="cv-meta"><span>${esc(pdfDate())}</span><span dir="ltr">mohamedbeheri.github.io/eru-site</span></div></div></section>`;
+const pageShell=(title)=>{const s=document.createElement('section');s.className='ppg';s.innerHTML=`<div class="p-hd"><img src="assets/img/logo.png" alt=""><span class="hs"></span><span class="hd">${esc(title)}</span></div><div class="cnt"></div><div class="p-ft"><span>الجامعة المصرية الروسية · الدليل الرقمي والتقرير السنوي 2025/2026</span><span class="p-no"></span></div>`;return s};
+/* توزيع المحتوى على الصفحات: اللي يتقسم (جداول/كروت/حاويات) بيكمل في الصفحة اللي بعدها برأسه، والباقي بينزل كامل، والعنوان مايفضلش لوحده آخر الصفحة */
+const ATOM='tr,.stat,.bl .r,p,li,h1,h2,h3,h4,.psec,.card-h,svg,img,canvas,.kp,.pc,.tl>div,.chip,.meta,.sg,.dn,.colbars,.hbar,.sgl,.kvs,.ac-t';
+const HEADS='.card-h,.psec,h2,h3,h4,.h3';
+const paginate=(doc,src,title)=>{const body=doc.getElementById('pages'),pages=[],hasSec=!!src.querySelector('.psec');let cnt,placed=0,secName=hasSec?'نظرة عامة':title;const hdText=hasSec?title:'الدليل الرقمي والتقرير السنوي 2025/2026';const stack=[];
+ const newPage=()=>{const p=pageShell(hdText);body.append(p);pages.push(p);cnt=p.querySelector('.cnt');p.querySelector('.hs').textContent=secName;placed=0;let par=cnt;for(const lv of stack){const [s,tg]=lv.mk();par.append(s);lv.shell=s;lv.target=tg;par=tg}};
+ const cur=()=>stack.length?stack.at(-1).target:cnt;
+ const fits=()=>cnt.scrollHeight<=cnt.clientHeight+1;
+ const kids=n=>n.tagName==='TABLE'?[...n.tBodies].flatMap(b=>[...b.rows]):[...n.childNodes].filter(c=>c.nodeType===1||(c.nodeType===3&&c.textContent.trim())).map(c=>{if(c.nodeType===3){const s=doc.createElement('span');s.textContent=c.textContent;return s}return c});
+ const splittable=n=>n.tagName==='TABLE'?kids(n).length>1:!n.matches(ATOM)&&n.children.length>=1&&(n.children.length>1||!n.matches('.stat,.kvs>div'));
+ const shellOf=n=>()=>{if(n.tagName==='TABLE'){const t=n.cloneNode(false);t.dataset.shell=1;if(n.tHead)t.append(n.tHead.cloneNode(true));const b=doc.createElement('tbody');t.append(b);return [t,b]}const s=n.cloneNode(false);s.dataset.shell=1;return [s,s]};
+ /* انقل لصفحة جديدة ومعاك العناوين اللي كانت هتفضل لوحدها آخر الصفحة (حتى لو جوه كارت) */
+ const breakCarry=()=>{const moves=[];let ok=false;
+  for(let lvl=stack.length;lvl>=0;lvl--){const par=lvl?stack[lvl-1].target:cnt;
+   if(lvl<stack.length&&stack[lvl].shell!==par.lastElementChild){ok=true;break}
+   let p=lvl===stack.length?par.lastElementChild:stack[lvl].shell.previousElementSibling;const got=[];
+   while(p&&p.matches(HEADS)){got.unshift(p);p=p.previousElementSibling}
+   if(got.length)moves.push([lvl,got]);if(p){ok=true;break}}
+  if(!ok)moves.length=0;
+  moves.forEach(([,g])=>g.forEach(e=>e.remove()));newPage();
+  for(const [lvl,g] of moves){g.forEach(e=>lvl===stack.length?cur().append(e):stack[lvl].shell.before(e));placed+=g.length}};
+ const place=n=>{
+  if(n.matches('.p-sec')&&placed>0)newPage();
+  if(n.matches('.psec'))secName=n.querySelector('h2')?.textContent.trim()||secName;
+  if(n.matches('.psec')){const pgEl=cnt.closest('.ppg');if(placed===0)pgEl.querySelector('.hs').textContent=secName}
+  cur().append(n);if(fits()){placed++;return}
+  n.remove();
+  if(splittable(n)){const lv={mk:shellOf(n)};const ch=kids(n);const [s,tg]=lv.mk();cur().append(s);
+   if(!fits()&&placed>0){s.remove();breakCarry();const [s2,t2]=lv.mk();cur().append(s2);lv.shell=s2;lv.target=t2}else{lv.shell=s;lv.target=tg}
+   stack.push(lv);ch.forEach(place);stack.pop();return}
+  if(placed===0){cur().append(n);placed++;return}
+  breakCarry();
+  if(n.matches('.psec')){secName=n.querySelector('h2')?.textContent.trim()||secName;cnt.closest('.ppg').querySelector('.hs').textContent=secName}
+  cur().append(n);placed++};
+ newPage();[...src.children].forEach(place);
+ /* شيل الأغلفة الفاضية */
+ for(let r=0;r<4;r++)body.querySelectorAll('[data-shell]').forEach(e=>{if(!e.querySelector('tr,td,th,*')||(e.tagName==='TABLE'&&!e.tBodies[0]?.rows.length))e.remove()});
+ const pagesLeft=pages.filter(p=>p.querySelector('.cnt').children.length);pages.filter(p=>!pagesLeft.includes(p)).forEach(p=>p.remove());
+ pagesLeft.forEach((p,i)=>p.querySelector('.p-no').textContent=i+2);return pagesLeft};
+const pdfFrame=async m=>{const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;
+ f.style.cssText='position:absolute;top:0;left:0;width:794px;height:1200px;border:0;z-index:-1;pointer-events:none;opacity:0';document.body.append(f);
  const css=[...document.querySelectorAll('link[rel=stylesheet],style')].map(e=>e.outerHTML).join('');
- const doc=f.contentDocument;doc.open();doc.write(`<!doctype html><html lang="ar" dir="ltr"><head><meta charset="utf-8">${css}<style>html,body{margin:0;background:#fff;overflow:hidden}#print-doc{position:static;width:703px;direction:rtl;overflow:hidden;padding:0 3px;box-sizing:border-box}</style></head><body><div id="print-doc" dir="rtl">${html}</div></body></html>`);doc.close();
- await new Promise(r=>{if(doc.readyState==='complete')r();else f.onload=r;setTimeout(r,4000)});
+ const doc=f.contentDocument;doc.open();doc.write(`<!doctype html><html lang="ar" dir="ltr"><head><meta charset="utf-8"><base href="${esc(location.href.split('#')[0])}">${css}<link rel="stylesheet" href="assets/css/pdf.css"></head><body class="pdfdoc"><div id="pages"></div><div id="src" dir="rtl">${m.html}</div></body></html>`);doc.close();
+ await Promise.race([Promise.all([...doc.querySelectorAll('link[rel=stylesheet]')].map(l=>l.sheet?0:new Promise(r=>{l.onload=l.onerror=r}))),new Promise(r=>setTimeout(r,8000))]);
+ for(let i=0;i<40&&doc.defaultView.getComputedStyle(doc.body).getPropertyValue('--deep').trim()!=='#183153';i++)await new Promise(r=>setTimeout(r,100));
+ try{await doc.fonts.load('700 16px CairoPDF');await doc.fonts.load('900 16px CairoPDF')}catch(_){}
  if(doc.fonts)await doc.fonts.ready;
  await Promise.all([...doc.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
- const d=doc.getElementById('print-doc');f.style.height=d.scrollHeight+20+'px';await new Promise(r=>setTimeout(r,150));return [f,d]};
-const savePDF=async()=>{if(pdfBusy)return;pdfBusy=true;const {title,html}=buildPrint();
+ const cv=doc.createElement('div');cv.innerHTML=coverHTML(m);doc.getElementById('pages').append(cv.firstElementChild);
+ const pages=[doc.querySelector('.ppg.cover'),...paginate(doc,doc.getElementById('src'),m.title)];doc.getElementById('src').remove();
+ await Promise.all([...doc.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+ f.style.height=doc.getElementById('pages').scrollHeight+20+'px';await new Promise(r=>setTimeout(r,200));return [f,pages]};
+let pdfBusy=false;
+const savePDF=async()=>{if(pdfBusy)return;pdfBusy=true;const m=buildPrint();
  const ov=document.createElement('div');ov.className='pdf-ov';ov.innerHTML='<div><span class="spin"></span><b>جاري تجهيز ملف PDF</b><small>تحميل الأدوات…</small></div>';document.body.append(ov);const st=ov.querySelector('small');let f;
  try{if(!window.html2canvas||!window.jspdf)for(const u of PDF_LIBS)await loadJS(u);
-  st.textContent='ترتيب الصفحات…';const [fr,d]=await pdfFrame(html);f=fr;
-  const W=703,H=1025,mm=186/W,cuts=pdfCuts(d,H),n=cuts.length-1;
+  st.textContent='ترتيب الصفحات…';const [fr,pages]=await pdfFrame(m);f=fr;const n=pages.length;
   const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
-  for(let i=0;i<n;i++){st.textContent=`صفحة ${N(i+1)} من ${N(n)}`;const y=cuts[i],h=cuts[i+1]-y;
-   const cv=await html2canvas(d,{scale:1.7,backgroundColor:'#ffffff',useCORS:true,logging:false,x:0,y,width:W,height:h,scrollX:0,scrollY:0,windowWidth:W});
-   if(i)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',.8),'JPEG',12,12,186,h*mm,undefined,'FAST');
-   pdf.setFontSize(8);pdf.setTextColor(152,162,179);pdf.text(`${i+1} / ${n}`,105,290,{align:'center'})}
-  pdf.setProperties({title:`${title} · الجامعة المصرية الروسية`});
-  pdf.save(`${title.replace(/[\\/:*?"<>|]+/g,' ').trim()} - الجامعة المصرية الروسية.pdf`);
-  toast('ok','تم تحميل ملف PDF',`${title} · ${N(n)} صفحة`)}
+  for(let i=0;i<n;i++){st.textContent=`صفحة ${N(i+1)} من ${N(n)}`;
+   const cv=await html2canvas(pages[i],{scale:1.7,backgroundColor:'#ffffff',useCORS:true,logging:false,width:794,height:1123,windowWidth:794,scrollX:0,scrollY:0});
+   if(i)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',.82),'JPEG',0,0,210,297,undefined,'FAST')}
+  pdf.setProperties({title:`${m.title} · الجامعة المصرية الروسية`,author:'الجامعة المصرية الروسية'});
+  pdf.save(`${m.title.replace(/[\\/:*?"<>|]+/g,' ').trim()} - الجامعة المصرية الروسية.pdf`);
+  toast('ok','تم تحميل ملف PDF',`${m.title} · ${N(n)} صفحة`)}
  catch(e){console.error(e);toast('er','تعذّر تجهيز ملف PDF','تأكد من الاتصال بالإنترنت وحاول مرة أخرى.')}
  finally{f&&f.remove();ov.remove();pdfBusy=false}};
 const render=()=>{const raw=decodeURIComponent((location.hash||'#home').slice(1)).split('+');let pg=raw[0]||'home';const flags=raw.slice(1);let q='';

@@ -1,0 +1,133 @@
+/* ==========================================================================
+   تصميم ملفات PDF للموقع — بهوية «التمبلت غير التقليدي» وبألوان الجامعة
+   بيتحمّل جوه إطار مخفي وقت تجهيز الملف بس (مش في الموقع نفسه).
+   الصفحة A4 = ‎794×1123px؛ منطقة المحتوى بين الرأس والذيل.
+   ========================================================================== */
+@font-face{font-family:CairoPDF;src:url(../fonts/Cairo.ttf) format("truetype");font-weight:200 1000;font-display:block}
+.pdfdoc{--deep:#183153;--deep2:#22406a;--mid:#1F5FAD;--mid2:#5b8fd1;--tint:#EAF0F7;--mist:#F5F8FC;--line:#cdd9e8;--gold:#E4B96B;--gold2:#E0A526;--goldt:#FBF1DC;--red:#C0392B;--muted:#5b6b80;--ink:#2b3a4e;
+ margin:0;background:#fff;font-family:CairoPDF,Cairo,sans-serif;color:var(--ink)}
+.pdfdoc *{animation:none!important;transition:none!important}
+.pdfdoc #src{position:absolute;top:0;left:-3000px;width:674px}
+.pdfdoc #pages{width:794px}
+
+/* ---------- الصفحة ---------- */
+.pdfdoc .ppg{position:relative;width:794px;height:1123px;overflow:hidden;background:#fff;direction:rtl}
+.pdfdoc .ppg:not(.cover)::before{content:"";position:absolute;top:-102px;left:-102px;width:227px;height:227px;border-radius:50%;background:var(--tint)}
+.pdfdoc .ppg:not(.cover)::after{content:"";position:absolute;bottom:-79px;right:-79px;width:174px;height:174px;border-radius:50%;border:19px solid var(--tint);box-sizing:border-box}
+.pdfdoc .p-hd{position:absolute;top:26px;right:60px;left:60px;height:46px;display:flex;align-items:center;gap:14px;z-index:2}
+.pdfdoc .p-hd img{height:42px;width:auto}
+.pdfdoc .p-hd .hs{font-size:14px;font-weight:700;color:var(--deep);background:var(--tint);border-radius:99px;padding:3px 18px;white-space:nowrap;max-width:330px;overflow:hidden;text-overflow:ellipsis}
+.pdfdoc .p-hd .hd{margin-inline-start:auto;font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap;max-width:250px;overflow:hidden;text-overflow:ellipsis}
+.pdfdoc .p-ft{position:absolute;bottom:24px;right:60px;left:60px;height:34px;display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--muted);font-weight:600;z-index:2}
+.pdfdoc .p-ft .p-no{width:34px;height:34px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-weight:800;font-size:13px;font-family:Inter,CairoPDF}
+.pdfdoc .cnt{position:absolute;top:88px;bottom:72px;right:60px;left:60px;overflow:hidden;z-index:1;font-size:14px;line-height:1.7}
+
+/* ---------- الغلاف ---------- */
+.pdfdoc .cover{background:linear-gradient(160deg,#0d1e38 0%,#183153 45%,#1F5FAD 100%);color:#fff}
+.pdfdoc .cv-art{position:absolute;inset:0;width:100%;height:100%}
+.pdfdoc .cv-top{position:absolute;top:62px;right:68px;left:68px;display:flex;align-items:center;justify-content:space-between}
+.pdfdoc .cv-logo{display:flex;align-items:center;gap:14px}
+.pdfdoc .cv-lc{width:84px;height:84px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 6px #ffffff1f}
+.pdfdoc .cv-lc img{width:62px;height:62px;object-fit:contain}
+.pdfdoc .cv-logo b{display:block;font-size:20px;font-weight:800}.pdfdoc .cv-logo small{display:block;font-size:12.5px;color:#cfdcf0;font-family:Inter,CairoPDF;letter-spacing:.3px}
+.pdfdoc .cv-tag{border:1.5px solid var(--gold);color:var(--gold);border-radius:99px;padding:5px 24px;font-size:15px;font-weight:700}
+.pdfdoc .cv-mid{position:absolute;top:290px;right:68px;left:68px}
+.pdfdoc .cv-kick{display:inline-flex;align-items:center;gap:10px;font-size:17px;color:var(--gold);font-weight:700;margin-bottom:10px}
+.pdfdoc .cv-kick::before{content:"";width:13px;height:13px;border-radius:50%;background:var(--gold)}
+.pdfdoc .cover h1{font-size:46px;line-height:1.35;font-weight:900;margin:0;color:#fff}
+.pdfdoc .cv-line{font-size:17px;line-height:1.75;margin:22px 0 0;color:#e6eef9;font-weight:600;max-width:600px}
+.pdfdoc .cv-stats{display:flex;gap:26px;margin-top:40px}
+.pdfdoc .cv-stat{width:132px;height:132px;border-radius:50%;border:2.5px solid var(--gold);background:#ffffff0d;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.25;padding:0 12px;box-sizing:border-box}
+.pdfdoc .cv-stat b{font-size:28px;font-weight:900;font-family:Inter,CairoPDF}
+.pdfdoc .cv-stat span{font-size:12px;color:#d6e3f5;font-weight:600;margin-top:4px}
+.pdfdoc .cv-bot{position:absolute;bottom:60px;right:68px;left:68px}
+.pdfdoc .cv-party{display:flex;align-items:center;gap:18px;border-radius:99px;padding:10px 12px 10px 34px;margin-bottom:12px;background:#ffffff17}
+.pdfdoc .cv-party i{font-style:normal;flex:none;width:100px;text-align:center;border-radius:99px;padding:3px 0;font-size:14px;font-weight:800;background:var(--gold);color:#2a1a02}
+.pdfdoc .cv-party b{font-size:17px;font-weight:800}
+.pdfdoc .cv-meta{display:flex;justify-content:space-between;font-size:14px;color:#d6e3f5;font-weight:600;margin-top:18px;padding:0 12px}
+
+/* ---------- عناوين الأقسام: سداسي مرقّم + خط منقّط ---------- */
+.pdfdoc .psec{display:flex;align-items:center;gap:15px;margin:2px 0 16px}
+.pdfdoc .hx{position:relative;display:grid;place-items:center;flex:none}
+.pdfdoc .hx svg{position:absolute;inset:0;width:100%;height:100%}
+.pdfdoc .hx b{position:relative;font-family:Inter,CairoPDF}
+.pdfdoc .shex{width:56px;height:65px}.pdfdoc .shex polygon{fill:var(--deep)}.pdfdoc .shex b{color:var(--gold);font-size:19px;font-weight:800}
+.pdfdoc .pst{display:flex;flex-direction:column;line-height:1.25}
+.pdfdoc .pst .ord{font-size:14.5px;font-weight:700;color:var(--mid)}
+.pdfdoc .pst h2{font-size:28px;font-weight:800;color:var(--deep);margin:0;line-height:1.3}
+.pdfdoc .pst small{font-size:13px;color:var(--muted);font-weight:600}
+.pdfdoc .psec .dots{flex:1;border-top:4px dotted var(--line);margin-inline-start:10px;align-self:center}
+.pdfdoc .p-sec{margin:0}
+
+/* ---------- تخطيط عام ---------- */
+.pdfdoc #src,.pdfdoc .cnt{direction:rtl}
+.pdfdoc section.sec,.pdfdoc .sec{padding:0!important;margin:0 0 14px!important;background:none!important}
+.pdfdoc .container{max-width:none!important;padding:0!important;margin:0!important;width:auto!important}
+.pdfdoc .lay{display:block!important}
+.pdfdoc .split,.pdfdoc .dg2,.pdfdoc .grid2,.pdfdoc .duo{display:grid!important;grid-template-columns:1fr!important;gap:14px!important}
+.pdfdoc .split>*,.pdfdoc .dg2>*{margin:0!important}
+.pdfdoc a{color:inherit!important;text-decoration:none!important}
+.pdfdoc .btn,.pdfdoc button,.pdfdoc .link .ic,.pdfdoc .chev-i,.pdfdoc .crumbs{display:none!important}
+.pdfdoc .tbl-w,.pdfdoc .scroll-x{overflow:visible!important}
+.pdfdoc table,.pdfdoc .hr-tb,.pdfdoc .enr-tb{min-width:0!important}
+.pdfdoc .mx-rv,.pdfdoc [class*="rv"]{opacity:1!important;transform:none!important}
+.pdfdoc .mx-w{opacity:1!important;transform:none!important;filter:none!important}
+
+/* ---------- الكروت: ورقية بزوايا كبيرة من غير إطار ---------- */
+.pdfdoc .card{background:var(--mist)!important;border:0!important;border-radius:26px!important;box-shadow:none!important;padding:18px 22px!important;margin:0 0 14px!important}
+.pdfdoc .card::before,.pdfdoc .card::after{display:none!important}
+.pdfdoc .card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 0 10px!important;padding:0!important;border:0!important}
+.pdfdoc .card-h h3,.pdfdoc .card>b:first-child{display:flex;align-items:center;gap:10px;font-size:18.5px;font-weight:800;color:var(--deep);margin:0;line-height:1.4}
+.pdfdoc .card-h h3::before,.pdfdoc .card>b:first-child::before{content:"";width:21px;height:21px;border-radius:50%;background:var(--gold2);border:5px solid #f7e3bd;flex:none;box-sizing:border-box}
+.pdfdoc .card-h p{margin:2px 31px 0 0!important;font-size:13px;color:var(--muted);font-weight:600}
+.pdfdoc .card>b:first-child .ic{display:none}
+
+/* ---------- الأرقام: دوائر بدل المربعات ---------- */
+.pdfdoc .stats{display:flex!important;flex-wrap:wrap;justify-content:space-around;gap:14px 10px!important;margin:4px 0 18px!important}
+.pdfdoc .card.stat{width:148px;height:148px;border-radius:50%!important;padding:10px 14px!important;margin:0!important;background:#fff!important;border:5px solid var(--gold2)!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;gap:0!important}
+.pdfdoc .card.stat:nth-child(4n+2){border-color:var(--mid)!important}
+.pdfdoc .card.stat:nth-child(4n+3){border-color:var(--deep)!important}
+.pdfdoc .card.stat:nth-child(4n+1){background:var(--deep)!important;border-color:var(--deep)!important}
+.pdfdoc .card.stat:nth-child(4n+1) .v,.pdfdoc .card.stat:nth-child(4n+1) .l,.pdfdoc .card.stat:nth-child(4n+1) .unit{color:#fff!important}
+.pdfdoc .card.stat .tile{display:none!important}
+.pdfdoc .card.stat>span:last-child{display:flex;flex-direction:column;align-items:center}
+.pdfdoc .card.stat .v{display:block;font-size:27px;font-weight:900;color:var(--deep);line-height:1.15;font-family:Inter,CairoPDF}
+.pdfdoc .card.stat .v small{font-size:13px}
+.pdfdoc .card.stat .l{display:block;font-size:11.5px;font-weight:600;line-height:1.35;color:var(--muted);margin-top:4px}
+.pdfdoc .card.stat .d{font-size:10.5px;margin-top:3px}
+
+/* ---------- الجداول: صفوف كبسولات ---------- */
+.pdfdoc table{border-collapse:separate!important;border-spacing:0 4px!important;width:100%!important;font-size:12.5px;background:none!important}
+.pdfdoc table th,.pdfdoc table td{border:0!important;padding:6px 10px!important;vertical-align:middle}
+.pdfdoc thead th{background:var(--deep)!important;color:#fff!important;font-weight:700;font-size:12.5px;white-space:normal}
+.pdfdoc thead th:first-child{border-radius:0 99px 99px 0!important}
+.pdfdoc thead th:last-child{border-radius:99px 0 0 99px!important}
+.pdfdoc tbody td,.pdfdoc tbody th{background:#fff!important}
+.pdfdoc .cnt>table tbody td,.pdfdoc .cnt>table tbody th,.pdfdoc .p-sec>table tbody td{background:var(--mist)!important}
+.pdfdoc tbody tr>*:first-child{border-radius:0 16px 16px 0!important}
+.pdfdoc tbody tr>*:last-child{border-radius:16px 0 0 16px!important}
+.pdfdoc tbody th{color:var(--deep);font-weight:700;text-align:right}
+.pdfdoc tr.tf>*{background:var(--goldt)!important;color:var(--deep)!important;font-weight:800!important}
+.pdfdoc td b{color:var(--deep)}
+.pdfdoc .p-pubs{font-size:11px}.pdfdoc .p-pubs td.l{text-align:right}.pdfdoc .p-pubs small{display:block;color:var(--muted)}
+
+/* ---------- الأعمدة والرسوم ---------- */
+.pdfdoc .bl{gap:9px!important}
+.pdfdoc .bl .r{grid-template-columns:200px minmax(0,1fr) 60px!important;font-size:13px}
+.pdfdoc .bl .t{background:#fff!important;height:14px!important;border-radius:99px!important}
+.pdfdoc .bl .t i{background:var(--deep)!important;border-radius:99px!important}
+.pdfdoc .bl .r:nth-child(even) .t i{background:var(--gold2)!important}
+.pdfdoc .bl .v{color:var(--deep)!important;font-weight:800}
+.pdfdoc .sg i,.pdfdoc .gb i,.pdfdoc .mt-b i,.pdfdoc .bl i,.pdfdoc .bl .t i,.pdfdoc .colbars i,.pdfdoc .hbar .t i{transform:none!important}
+.pdfdoc .dn .seg{stroke-dasharray:var(--len) 100!important;stroke-dashoffset:var(--off)!important}
+.pdfdoc .kvs>div{background:#fff!important;border-radius:99px!important;border:0!important}
+.pdfdoc .kvs .tile{border-radius:50%!important;background:var(--deep)!important;color:#fff!important}
+
+/* ---------- الملاحظات والمصادر ---------- */
+.pdfdoc .nbox,.pdfdoc .note,.pdfdoc .sc-note,.pdfdoc .warnbox{background:#fff!important;border:2.5px solid var(--gold2)!important;border-radius:30px!important;padding:14px 26px!important}
+.pdfdoc .src-l{font-size:11.5px!important;color:var(--muted)!important;margin:8px 0 0!important}
+.pdfdoc .src-l .ic{color:var(--gold2)}
+.pdfdoc .meta span,.pdfdoc .chips span,.pdfdoc .chip{border-radius:99px!important}
+.pdfdoc .p-pubs{table-layout:fixed}
+.pdfdoc .p-pubs th:nth-child(1){width:38px}.pdfdoc .p-pubs th:nth-child(2){width:60%}.pdfdoc .p-pubs th:nth-child(4){width:70px}
+.pdfdoc .p-pubs td{padding:5px 8px!important;line-height:1.45}.pdfdoc .p-pubs td.l b{font-weight:700;color:var(--deep)}
