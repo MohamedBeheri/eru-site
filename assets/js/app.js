@@ -382,7 +382,6 @@ ${HR_FAC.map(r=>`<tr><th>${r[0]}${warn(r,1)}${warn(r,0)}</th><td>${nf(r[2][3])}<
 /* ---------- الفصل التاسع: الأنشطة الطلابية ---------- */
 PG.activities=()=>pageHead(['تقارير الجامعة','الأنشطة الطلابية'],'الأنشطة الطلابية','ملفات الأنشطة الطلابية زي ما اترفعت في مجلد الفصل التاسع.',[['file','3 ملفات PDF'],['folder','حوالي 1.4 GB']])+`
 <div class="container" style="padding-block:28px;display:grid;gap:20px">
- <div class="card card-b nbox warnbox"><b>${I('alert')}محتوى الملفات لسه مش متاح كنص</b><p>الملفات الثلاثة صور ممسوحة ضوئياً وحجمها كبير جداً (من 352 لـ 520 ميجا للملف)، فـ Google Drive مش قادر يطلّع منها نص. عشان كده الصفحة دي فيها الملفات نفسها بس، من غير أرقام أو قوائم فعاليات.</p></div>
  <div class="card rows">${['act1','act2','act3'].map(k=>{const x=D[k];return `<div class="row"><span class="ft pdf">PDF</span><span><b>${x[0]}</b><small>PDF · ${N(x[2])} · الملف كبير، ويُفضّل فتحه على Wi-Fi</small></span><a class="btn btn-primary btn-sm" href="${view(x[3])}" target="_blank" rel="noopener">${I('eye')}فتح</a></div>`}).join('')}</div>
  ${card('علشان الصفحة تكمل','أي واحد من دول يكفي',`<div class="list2">${['ملف Word أو Excel من إدارة رعاية الشباب فيه الفعاليات والأعداد','نسخة PDF أصغر فيها نص (مش صور)','أو ملخص صفحة واحدة: عدد الفعاليات، الأسر والأندية الطلابية، المسابقات والجوائز، والرحلات'].map(c=>`<div>${I('check')}${c}</div>`).join('')}</div>`)}
  ${pn('activities')}
