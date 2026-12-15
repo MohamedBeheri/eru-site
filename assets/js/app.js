@@ -450,14 +450,45 @@ const buildPrint=()=>{const raw=decodeURIComponent((location.hash||'#home').slic
  t.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
  const title=(t.querySelector('h1')?.textContent||'الدليل الرقمي').trim();
  return {title,html:`<div class="p-top"><img src="assets/img/logo.png" alt=""><div><b>الجامعة المصرية الروسية</b><small>الدليل الرقمي والتقرير السنوي 2025/2026</small></div><span>${pdfDate()}</span></div>${t.innerHTML}<div class="p-foot">${esc(location.href)}</div>`}};
-const savePDF=()=>{const {title,html}=buildPrint();let d=document.getElementById('print-doc');if(d)d.remove();
- d=document.createElement('div');d.id='print-doc';d.setAttribute('aria-hidden','true');d.innerHTML=html;document.body.append(d);
- const old=document.title;document.title=`${title} · الجامعة المصرية الروسية`;document.body.classList.add('pdf');
- const done=()=>{document.body.classList.remove('pdf');document.title=old;d.remove();removeEventListener('afterprint',done)};addEventListener('afterprint',done);
- toast('ok','جاري تجهيز ملف PDF','اختار «حفظ كـ PDF» من نافذة الطباعة.');
- const imgs=[...d.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r}));
- Promise.all([document.fonts?document.fonts.ready:0,...imgs]).then(()=>{if(/HeadlessChrome/.test(navigator.userAgent))return;setTimeout(()=>print(),150)})};
-
+const PDF_LIBS=['https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
+const loadJS=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
+/* نقاط قطع الصفحات: من غير ما نقطع صف جدول أو كارت أو سطر، وكل تبويب كلية يبدأ صفحة جديدة */
+const pdfCuts=(d,H)=>{const t0=d.getBoundingClientRect().top;const rel=e=>{const r=e.getBoundingClientRect();return [r.top-t0,r.bottom-t0]};
+ const atoms=[...d.querySelectorAll('tr,.stat,.bl .r,.pc,.tl>div,p,li,h1,h2,h3,.p-h,.note,.meta,.kp,.p-top,.card:not(:has(table,.bl,.plist,.tl)),.dcard,.chm-i,svg,.hbar,.colbars')].map(rel).filter(([a,b])=>b-a<H*.9);
+ const heads=[...d.querySelectorAll('h2,h3,.p-h,.card-h,thead')].map(rel);
+ const forced=[...d.querySelectorAll('.p-sec+.p-sec')].map(e=>rel(e)[0]);
+ const total=d.scrollHeight,cuts=[0];
+ for(;;){const s=cuts.at(-1);const f=forced.find(y=>y>s+10&&y<Math.min(s+H,total));if(f!=null){cuts.push(f);continue}
+  if(s+H>=total)break;let c=s+H;
+  for(let k=0;k<80;k++){const a=atoms.find(([t,b])=>t>s&&t<c-1&&b>c+1);if(!a)break;c=a[0]}
+  const h=heads.find(([t,b])=>t>s&&b<=c&&c-b<48);if(h)c=h[0];
+  if(c-s<H*.35)c=s+H;cuts.push(c)}
+ cuts.push(total);return cuts};
+let pdfBusy=false;
+/* الصفحة بتتبني جوه إطار عرضه = عرض A4، فتنسيق الموبايل/الطباعة بيشتغل زي ما هو، وبعدين كل صفحة بتتصوّر وتتحط في الملف */
+const pdfFrame=async html=>{const f=document.createElement('iframe');f.setAttribute('aria-hidden','true');f.tabIndex=-1;
+ f.style.cssText='position:absolute;top:0;left:0;width:703px;height:1200px;border:0;z-index:-1;pointer-events:none';document.body.append(f);
+ const css=[...document.querySelectorAll('link[rel=stylesheet],style')].map(e=>e.outerHTML).join('');
+ const doc=f.contentDocument;doc.open();doc.write(`<!doctype html><html lang="ar" dir="ltr"><head><meta charset="utf-8">${css}<style>html,body{margin:0;background:#fff;overflow:hidden}#print-doc{position:static;width:703px;direction:rtl;overflow:hidden;padding:0 3px;box-sizing:border-box}</style></head><body><div id="print-doc" dir="rtl">${html}</div></body></html>`);doc.close();
+ await new Promise(r=>{if(doc.readyState==='complete')r();else f.onload=r;setTimeout(r,4000)});
+ if(doc.fonts)await doc.fonts.ready;
+ await Promise.all([...doc.images].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+ const d=doc.getElementById('print-doc');f.style.height=d.scrollHeight+20+'px';await new Promise(r=>setTimeout(r,150));return [f,d]};
+const savePDF=async()=>{if(pdfBusy)return;pdfBusy=true;const {title,html}=buildPrint();
+ const ov=document.createElement('div');ov.className='pdf-ov';ov.innerHTML='<div><span class="spin"></span><b>جاري تجهيز ملف PDF</b><small>تحميل الأدوات…</small></div>';document.body.append(ov);const st=ov.querySelector('small');let f;
+ try{if(!window.html2canvas||!window.jspdf)for(const u of PDF_LIBS)await loadJS(u);
+  st.textContent='ترتيب الصفحات…';const [fr,d]=await pdfFrame(html);f=fr;
+  const W=703,H=1025,mm=186/W,cuts=pdfCuts(d,H),n=cuts.length-1;
+  const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',compress:true});
+  for(let i=0;i<n;i++){st.textContent=`صفحة ${N(i+1)} من ${N(n)}`;const y=cuts[i],h=cuts[i+1]-y;
+   const cv=await html2canvas(d,{scale:1.7,backgroundColor:'#ffffff',useCORS:true,logging:false,x:0,y,width:W,height:h,scrollX:0,scrollY:0,windowWidth:W});
+   if(i)pdf.addPage();pdf.addImage(cv.toDataURL('image/jpeg',.8),'JPEG',12,12,186,h*mm,undefined,'FAST');
+   pdf.setFontSize(8);pdf.setTextColor(152,162,179);pdf.text(`${i+1} / ${n}`,105,290,{align:'center'})}
+  pdf.setProperties({title:`${title} · الجامعة المصرية الروسية`});
+  pdf.save(`${title.replace(/[\\/:*?"<>|]+/g,' ').trim()} - الجامعة المصرية الروسية.pdf`);
+  toast('ok','تم تحميل ملف PDF',`${title} · ${N(n)} صفحة`)}
+ catch(e){console.error(e);toast('er','تعذّر تجهيز ملف PDF','تأكد من الاتصال بالإنترنت وحاول مرة أخرى.')}
+ finally{f&&f.remove();ov.remove();pdfBusy=false}};
 const render=()=>{const raw=decodeURIComponent((location.hash||'#home').slice(1)).split('+');let pg=raw[0]||'home';const flags=raw.slice(1);let q='';
  if(pg.startsWith('search')){q=new URLSearchParams(pg.split('?')[1]||'').get('q')||'';pg='search'}
  if(!PG[pg]&&!(pg.startsWith('faculty-')&&facBy(pg.slice(8))))pg='home';
