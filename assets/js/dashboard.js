@@ -130,7 +130,7 @@
     // 1) البحث العلمي
     out.push(`<div class="card card-b kp">
       <div class="kp-h"><span class="tile">${I('flask')}</span><div><h3>البحث العلمي · Scopus</h3><p>أبحاث 2026 مقارنة بمستوى 2025</p></div></div>
-      <div class="kp-v"><b class="kv">${fmt(d.sc26)}</b><span>بحث في 2026 (مبدئي)</span>${delta(d.sc25, d.sc26, 'عن 2025')}</div>
+      <div class="kp-v"><b class="kv">${fmt(d.sc26)}</b><span>بحث في 2026 (أولي)</span>${delta(d.sc25, d.sc26, 'عن 2025')}</div>
       <div class="dviz">${meter('نسبة الوصول لمستوى 2025', d.sc26, d.sc25, `${N(pct(d.sc26 / d.sc25, 0))}`, `${fmt(d.sc26)} من ${fmt(d.sc25)} بحث (مستوى 2025)`)}</div>
       <p class="sc-note">${I('info')}<span>${typeof SC_NOTE !== 'undefined' ? SC_NOTE : ''}.</span></p>
       <p class="src">المصدر: أبحاث كليات الجامعة في منصة Scopus · <a href="#research">البحث العلمي</a></p></div>`);
@@ -183,7 +183,7 @@
         ${donut({ id: 'dn-stu', title: 'توزيع الطلاب على الكليات', sub: `${fmt(d.totalStu)} طالب في ${d.withStu.length} كليات لها بيانات · 2025/2026`,
           slices: d.withStu.map(f => ({ name: f.name, v: f.students })), total: d.totalStu, unit: 'طالب', centerLabel: 'طالب',
           source: 'ملفات أعداد الطلاب بالكليات', link: ['#faculties', 'الكليات'] })}
-        ${donut({ id: 'dn-sc', title: 'أبحاث Scopus 2026 حسب الكلية', sub: `${fmt(d.sc26)} بحث منشور على Scopus في 2026 · مبدئي، الحساب يقفل يوليو 2027`,
+        ${donut({ id: 'dn-sc', title: 'أبحاث Scopus 2026 حسب الكلية', sub: `${fmt(d.sc26)} بحث منشور على Scopus في 2026 · أعداد أولية يُستكمل حصرها في يوليو 2027`,
           slices: d.scSlices, total: d.sc26, unit: 'بحث', centerLabel: 'بحث 2026',
           source: 'أبحاث كليات الجامعة في منصة Scopus لعامي 25-26', link: ['#research', 'البحث العلمي'] })}
       </div>
