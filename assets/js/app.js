@@ -266,7 +266,6 @@ PG.cafes=()=>{const all=[...CAFES.map(c=>[c,'food','مأكولات ومشروب�
  <div class="toolbar"><label class="field">${I('search')}<input data-search type="search" placeholder="ابحث باسم الكافيه…" aria-label="ابحث باسم الكافيه"></label>${chips([['all','الكل',all.length],['food','مأكولات ومشروبات',n('food')],['lib','مكتبات',n('lib')],['dent','مستلزمات أسنان',n('dent')],['fav',I('heart')+'المفضلة',null]])}</div>
  <div class="cgrid">${all.map(([c,k,t,ar])=>`<div class="card cafe" data-item data-cat="${k}${S.favs.has(c)?' fav':''}"><span class="lg ${k}"><bdi>${k==='food'?c.split(' ')[0]:I(k==='lib'?'file':'award')}</bdi></span><span><b><bdi>${c}</bdi></b><small>${ar?`<bdi>${ar}</bdi> · `:''}${t}</small></span><button class="fav ${S.favs.has(c)?'on':''}" data-act="fav" data-v="${esc(c)}" aria-pressed="${S.favs.has(c)}" aria-label="أضف ${esc(c)} للمفضلة">${I('heart')}</button></div>`).join('')}</div>
  ${fempty('مفيش عناصر في التصنيف ده.')}
- ${noteBox([`الإحصائية فيها ${n('food')} منفذ مأكولات ومشروبات و${n('lib')} مكتبة و${n('dent')} منفذ مستلزمات أسنان، والمجموع ${all.length} منفذ، وده نفس الرقم اللي في تقرير الوضع الحالي.`,'تقرير الوضع الحالي بيقسم الـ 25 منفذ لـ 2 + 2 + 19 بارتشن، والمجموع ده 23 بس، فالموقع ماشي بأرقام الإحصائية.','الإحصائية فيها الاسم والنشاط بس، من غير مكان أو مواعيد.'])}
  <a class="card pnb" href="#infra" style="justify-self:start">${I('chevr','lg')}<span><small>جزء من تقرير</small><b>الوضع الحالي للبنية التحتية</b></span></a>
 </div>`};
 
