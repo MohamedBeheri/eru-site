@@ -5,6 +5,7 @@
 const P={home:'M3 10.5 12 3l9 7.5V21H3z M9 21v-6h6v6',building:'M3 21h18 M5 21V8l7-4 7 4v13 M9 21v-4h6v4 M9 10h.01 M15 10h.01 M9 14h.01 M15 14h.01',flask:'M9 3h6 M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3 M7 15h10',file:'M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z M14 3v5h5 M9 13h6 M9 17h6',cup:'M4 8h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6z M17 10h2a2 2 0 0 1 0 4h-2 M8 2v3 M12 2v3',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M20 20l-3.5-3.5',download:'M12 4v11 M7 10l5 5 5-5 M5 20h14',eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',x:'M6 6l12 12 M18 6 6 18',chev:'M15 6l-6 6 6 6',chevr:'M9 6l6 6-6 6',chevd:'M6 9l6 6 6-6',check:'M5 12l5 5 9-10',alert:'M12 8v5 M12 16h.01 M10.3 3.9 2 18a2 2 0 0 0 1.7 3h16.6a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M22 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8',cpu:'M6 6h12v12H6z M9 9h6v6H9z M9 2v4 M15 2v4 M9 18v4 M15 18v4 M2 9h4 M2 15h4 M18 9h4 M18 15h4',cal:'M4 5h16v16H4z M4 10h16 M8 3v4 M16 3v4',award:'M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M8.5 14 7 22l5-3 5 3-1.5-8',grad:'M22 10 12 5 2 10l10 5 10-5z M6 12v5c3 2 9 2 12 0v-5',menu:'M4 6h16 M4 12h16 M4 18h16',heart:'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z',folder:'M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z',info:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M12 11v5 M12 8h.01',shield:'M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z M9 12l2 2 4-4',monitor:'M3 4h18v12H3z M8 20h8 M12 16v4',rocket:'M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2 M14 4c3-1 6-1 6-1s0 3-1 6l-7 7-4-4z M9 11H6l-2 2 3 1 M13 15v3l-2 2-1-3',chart:'M4 20V10 M10 20V4 M16 20v-7 M22 20H2',globe:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c2.5 3 2.5 15 0 18 M12 3c-2.5 3-2.5 15 0 18',layers:'M12 3 2 8l10 5 10-5z M2 13l10 5 10-5 M2 18l10 5 10-5',ext:'M14 4h6v6 M20 4l-9 9 M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'};
 const I=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 const N=x=>`<span class="num">${x}</span>`;
+const facData=()=>{const a=FAC.filter(f=>f[3]!=null);return {n:a.length,sum:a.reduce((t,f)=>t+Number(String(f[3]).replace(/,/g,'')),0).toLocaleString('en-US')}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- state ---------- */
@@ -48,7 +49,7 @@ const pageHead=(crumbs,title,desc,meta=[],files=true)=>`<section class="ph"><div
  <h1>${title}</h1><p>${desc}</p>${meta.length?`<div class="meta">${meta.map(m=>`<span>${I(m[0])}${m[1]}</span>`).join('')}</div>`:''}</div>
  ${files?`<div class="acts"><button class="btn btn-secondary" data-act="files">${I('folder')}ملفات الصفحة</button></div>`:''}
 </div></section>`;
-const fnm=s=>`<bdi>${D[s.file][0]}.${s.ext}</bdi>`;
+const fnm=s=>s.src?s.src:`<bdi>${D[s.file][0]}.${s.ext}</bdi>`;
 const fm=v=>v==null?'—':v.toLocaleString('en-US');
 const facSel=k=>{const s=STU[k];return Math.min((S.facY||{})[k]||0,s.years.length-1)};
 const sumY=(rs,y)=>rs.reduce((s,r)=>s+(r[2+y]||0),0);
@@ -121,7 +122,7 @@ PG.home=()=>`
  <div class="popular">الأكثر بحثاً: <a class="t" href="#research">أبحاث Scopus</a><a class="t" href="#annual">التقرير السنوي</a><a class="t" href="#faculty-ai">كلية الذكاء الاصطناعي</a></div></div>
 </div></section>
 <div class="container lift"><div class="stats">
- ${[['building','8','كليات بالجامعة'],['users','7,506','طالب في 5 كليات لها بيانات'],['flask','293','بحث على Scopus في 2026','337 في 2025','down'],['cup','25','منفذ خدمة داخل الحرم']].map(stat).join('')}
+ ${[['building','8','كليات بالجامعة'],['users',facData().sum,`طالب في ${facData().n} كليات لها بيانات`],['flask','293','بحث على Scopus في 2026','337 في 2025','down'],['cup','25','منفذ خدمة داخل الحرم']].map(stat).join('')}
 </div></div>
 ${window.ERU_DASH?ERU_DASH():''}
 <section class="sec"><div class="container">
@@ -188,9 +189,9 @@ const renderPubs=()=>{const box=document.getElementById('pubs');if(!box)return;c
  document.getElementById('sortl').textContent=S.sort==='cite'?'الأكثر استشهاداً':'حسب الترتيب في التقرير';
  document.querySelectorAll('[data-act=sort]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.sort))};
 
-PG.faculties=()=>pageHead(['الكليات'],'الكليات','ثماني كليات. اختر كلية لعرض أعداد طلابها وبرامجها وأبحاثها ومعاملها.',[['building','8 كليات'],['users','7,506 طالب في 5 كليات']])+`
+PG.faculties=()=>pageHead(['الكليات'],'الكليات','ثماني كليات. اختر كلية لعرض أعداد طلابها وبرامجها وأبحاثها ومعاملها.',[['building','8 كليات'],['users',`${facData().sum} طالب في ${facData().n} كليات`]])+`
 <div class="container" style="padding-block:28px" data-scope>
- <div class="toolbar"><label class="field">${I('search')}<input data-search type="search" placeholder="ابحث عن كلية أو برنامج…" aria-label="ابحث عن كلية"></label>${chips([['all','الكل',8],['data','لها بيانات طلاب',5]])}</div>
+ <div class="toolbar"><label class="field">${I('search')}<input data-search type="search" placeholder="ابحث عن كلية أو برنامج…" aria-label="ابحث عن كلية"></label>${chips([['all','الكل',8],['data','لها بيانات طلاب',facData().n]])}</div>
  <div class="fgrid" style="margin-top:14px">${FAC.map(f=>`<a class="card fac" href="#faculty-${f[0]}" data-item data-cat="${f[3]?'data':''}"><div class="top"><span class="tile">${I(f[2])}</span><h3>كلية ${f[1]}</h3></div><div class="kv"><div>${f[3]?`<b>${f[3]}</b>`:'<span class="na">لا توجد بيانات</span><br>'}طالب</div><div>${f[4]?`<b>${f[4]}</b>`:'<span class="na">–</span><br>'}بحث Scopus 2026</div></div>${f[6].length?`<div class="tags">${f[6].map(t=>`<span>${t}</span>`).join('')}</div>`:'<span class="cap">بانتظار بيانات الكلية</span>'}<span class="link" style="font-size:14px">عرض الكلية ${I('chev')}</span></a>`).join('')}</div>
  ${fempty('جرّب اسم كلية أو برنامج آخر.')}
 </div>`;

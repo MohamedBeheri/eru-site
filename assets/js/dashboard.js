@@ -17,7 +17,7 @@
   const N = x => `<span class="num">${x}</span>`;
 
   // ألوان الفئات بترتيب ثابت (اتراجعت بأداة فحص الألوان: مناسبة لعمى الألوان)
-  const CAT = ['#1F5FAD', '#C0392B', '#E0A526', '#14917F', '#8E5BB5'];
+  const CAT = ['#1F5FAD', '#C0392B', '#E0A526', '#14917F', '#8E5BB5', '#5B8C2A'];
   const OTHER = '#98A2B3';
 
   const ICON = {
