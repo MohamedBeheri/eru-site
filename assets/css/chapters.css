@@ -165,3 +165,19 @@ select.select{font-family:inherit;cursor:pointer;max-width:100%}
 .mk-cap .mk-full{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
 .mk-ev td:nth-child(2){text-align:right}
 .mk-tb .link,.mk-top .link{display:inline;font-size:inherit}
+/* المقارنة بين العامين الجامعيين */
+.enr-sw{margin-bottom:18px}
+.cmpb{display:grid;gap:12px}
+.cmpb .lg{display:flex;flex-wrap:wrap;gap:18px;font-size:13px;color:var(--muted)}
+.cmpb .lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-inline-end:6px;vertical-align:-1px}
+.cmpb .r{display:grid;grid-template-columns:170px minmax(0,1fr);gap:12px;align-items:center;font-size:14px}
+.cmpb .l{line-height:1.45}
+.cmpb .bb{display:grid;gap:3px}
+.cmpb .b{display:grid;grid-template-columns:minmax(0,1fr) 46px;align-items:center;gap:8px;font-size:12.5px;min-width:0}
+.cmpb .b .t{display:block;min-width:0}
+.cmpb .b i{display:block;height:11px;min-width:2px;border-radius:4px;transition:width .45s ease}
+.cmpb .b b{font-weight:600;color:var(--head);white-space:nowrap}
+.cmpb .p i,.cmpb .lg .p{background:#E0A526}
+.cmpb .c i,.cmpb .lg .c{background:#1F5FAD}
+@media (max-width:640px){.cmpb .r{grid-template-columns:1fr;gap:6px}}
+.cmpb .b.na i{display:none}

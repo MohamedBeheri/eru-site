@@ -150,3 +150,5 @@
 .pdfdoc .mk-ev th:nth-child(1){width:92px}.pdfdoc .mk-ev th:nth-child(3){width:78px}.pdfdoc .mk-ev th:nth-child(4){width:104px}.pdfdoc .mk-ev th:nth-child(5),.pdfdoc .mk-ev th:nth-child(6){width:84px}
 .pdfdoc .mk-ev td:nth-child(2){width:auto}
 .pdfdoc .p-mk td:last-child{white-space:normal;overflow-wrap:anywhere;direction:ltr;font-size:10px}
+.pdfdoc .cmpb .b i{transition:none}
+.pdfdoc .cmpb .r{grid-template-columns:150px minmax(0,1fr);font-size:12px}

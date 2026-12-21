@@ -151,12 +151,19 @@ const renderPubs=()=>{const box=document.getElementById('pubs');if(!box)return;c
  document.getElementById('sortl').textContent=S.sort==='cite'?'الأكثر استشهاداً':'حسب الترتيب في التقرير';
  document.querySelectorAll('[data-act=sort]').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===S.sort))};
 
+const facCmpAll=()=>{const R=FAC.filter(f=>ENR[f[0]]).map(f=>[f[1],enrTotalP(f[0]),enrTotal(f[0]),f[0]]),both=R.filter(r=>r[1]!=null),sa=both.reduce((t,r)=>t+r[1],0),sb=both.reduce((t,r)=>t+r[2],0),miss=R.filter(r=>r[1]==null);
+ const rows=[...R].sort((x,y)=>(y[1]==null?-1e9:(y[2]-y[1])/y[1])-(x[1]==null?-1e9:(x[2]-x[1])/x[1]));
+ return card('أعداد الطلاب بين العامين الجامعيين',`${N(ENR_PREV_YEAR)} مقارنة بـ ${N(ENR_YEAR)} · ${nf(both.length)} كليات تتوفر لها إحصائيتا العامين · مرتبة حسب نسبة التغير`,`<div class="split" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))"><div>${cmpBars(rows.map(r=>[r[0],r[1],r[2]]))}</div>
+<div class="tbl-w"><table class="ac-tb"><thead><tr><th>الكلية</th><th>${N(ENR_PREV_YEAR)}</th><th>${N(ENR_YEAR)}</th><th>التغير</th></tr></thead><tbody>${rows.map(r=>`<tr><th><a href="#faculty-${r[3]}">${r[0]}</a></th><td>${r[1]==null?'<span class="na">غير متاح</span>':nf(r[1])}</td><td>${nf(r[2])}</td><td>${r[1]==null?'<span class="na">–</span>':dlt(r[1],r[2])}</td></tr>`).join('')}</tbody>
+<tfoot><tr><th>إجمالي الكليات المقارنة</th><td>${nf(sa)}</td><td>${nf(sb)}</td><td>${dlt(sa,sb)}</td></tr></tfoot></table></div></div>
+${miss.length?`<p class="src-l">${I('info')}<span>لم تُرسل إحصائية ${N(ENR_PREV_YEAR)} لكلية ${miss.map(r=>r[0]).join(' وكلية ')}، ولذلك استُبعدت من إجمالي المقارنة. الأعداد تشمل طلاب الدراسات العليا حيثما وردت.</span></p>`:''}<p class="src-l">${I('info')}<span>لعرض المقارنة التفصيلية بالتخصصات والمستويات، افتح صفحة الكلية واختر «المقارنة بين العامين» في تبويب الطلاب.</span></p>`)};
 PG.faculties=()=>pageHead(['الكليات'],'الكليات','ثماني كليات. اختر كلية لعرض أعداد طلابها وبرامجها وأبحاثها ومعاملها.',[['building','8 كليات'],['users',`${facData().sum} طالب مقيّد · ${ENR_YEAR}`]])+`
 <div class="container" style="padding-block:28px" data-scope>
  <div class="toolbar"><label class="field">${I('search')}<input data-search type="search" placeholder="ابحث عن كلية أو برنامج…" aria-label="ابحث عن كلية"></label>${chips([['all','الكل',8],['data','لها بيانات طلاب',facData().n]])}</div>
  <div class="fgrid" style="margin-top:14px">${FAC.map(f=>`<a class="card fac" href="#faculty-${f[0]}" data-item data-cat="${f[3]?'data':''}"><div class="top"><span class="tile">${I(f[2])}</span><h3>كلية ${f[1]}</h3></div><div class="kv"><div>${f[3]?`<b>${f[3]}</b>`:'<span class="na">لا توجد بيانات</span><br>'}طالب</div><div>${f[4]?`<b>${f[4]}</b>`:'<span class="na">–</span><br>'}بحث Scopus 2026</div></div>${f[6].length?`<div class="tags">${f[6].map(t=>`<span>${t}</span>`).join('')}</div>`:'<span class="cap">بانتظار بيانات الكلية</span>'}<span class="link" style="font-size:14px">عرض الكلية ${I('chev')}</span></a>`).join('')}</div>
  ${fempty('جرّب اسم كلية أو برنامج آخر.')}
-</div>`;
+</div>
+<div class="container" style="padding-bottom:28px">${facCmpAll()}</div>`;
 
 const facNav=(pr,nx)=>`<nav class="pn" aria-label="التنقل بين الكليات">${pr?`<a class="card pnb" href="#faculty-${pr[0]}">${I('chevr','lg')}<span><small>الكلية السابقة</small><b>كلية ${pr[1]}</b></span></a>`:'<span></span>'}${nx?`<a class="card pnb nx" href="#faculty-${nx[0]}"><span><small>الكلية التالية</small><b>كلية ${nx[1]}</b></span>${I('chev','lg')}</a>`:'<span></span>'}</nav>`;
 const facPage=k=>{const f=facBy(k);const i=FAC.indexOf(f),pr=FAC[i-1],nx=FAC[i+1];
@@ -281,10 +288,18 @@ PG.grants=()=>{const tN=GR_FAC.reduce((a,r)=>a+r[0],0),tV=GR_FAC.reduce((a,r)=>a
 
 /* ---------- ملف الكلية: الطلاب، القبول والمنح، هيئة التدريس، الشراكات ---------- */
 const LCOL=['#1F5FAD','#E0A526','#14917F','#8E5BB5','#C0392B'];
-const facStudents=k=>{const e=ENR[k];if(!e)return '';const f=facBy(k),lvT=enrLv(e),ug=enrUG(e),pg=enrPG(e),tot=ug+pg,ai=ADM_KEYS.indexOf(k),A=ai>=0?ADM[ai]:null;
- const active=e.rows.filter(r=>enrRow(r)>0),c=v=>v==null?'<span class="na">–</span>':nf(v);
- const extra=e.nat?['globe',nf(e.nat.int.reduce((a,b)=>a+b,0)),'طالب وافد']:e.sex?['users',pct(Object.values(e.sex).flat().filter(Boolean).reduce((a,x)=>a+x[2]+x[3],0),ug,0),'نسبة الطالبات']:pg?['grad',nf(pg),'طالب دراسات عليا']:A?['check',nf(A[3]+A[4]),'مقبول جديد في تنسيق 2026']:['layers',nf(active.length),'تخصص'];
- const st=[['users',nf(tot),`طالب مقيّد في ${ENR_YEAR}`],['layers',nf(active.length),`تخصص به طلاب من أصل ${nf(e.rows.length)}`],['grad',nf(lvT[0]),'طالب في المستوى الأول'],extra];
+const enrInt=e=>e.nat?e.nat.int.reduce((a,b)=>a+b,0):e.sex?Object.values(e.sex).flat().filter(Boolean).reduce((a,x)=>a+x[1]+x[3],0):null;
+const enrFem=e=>e.sex?Object.values(e.sex).flat().filter(Boolean).reduce((a,x)=>a+x[2]+x[3],0):null;
+const enrSp=r=>!/^المستوى الأول|^الفرقة الإعدادية|^تخصص عام|^عام إدارة|^الباقون/.test(r[0]);
+const enrSgn=(a,b)=>{const d=a-b;return `${d>0?'+':d<0?'−':''}${nf(Math.abs(d))} عن ${ENR_PREV_YEAR}`};
+/* أعمدة مزدوجة للمقارنة بين عامين: rows=[[الاسم، السابق، الحالي]] */
+const cmpBars=rows=>{const mx=Math.max(1,...rows.flatMap(r=>[r[1]||0,r[2]||0])),w=v=>((v||0)/mx*100).toFixed(1)+'%',b=(c,v,y,n)=>`<div class="b ${c}${v==null?' na':''}" data-tip="${esc(`${n} · ${y}: ${v==null?'غير متاح':v.toLocaleString('en-US')+' طالب'}`)}"><span class="t"><i style="width:${w(v)}"></i></span><b>${v==null?'–':nf(v)}</b></div>`;
+ return `<div class="cmpb"><div class="lg"><span><i class="p"></i>${N(ENR_PREV_YEAR)}</span><span><i class="c"></i>${N(ENR_YEAR)}</span></div>${rows.map(r=>`<div class="r"><span class="l">${r[0]}</span><div class="bb">${b('p',r[1],ENR_PREV_YEAR,r[0])}${b('c',r[2],ENR_YEAR,r[0])}</div></div>`).join('')}</div>`};
+const enrYear=(k,prev)=>{const e=prev?ENR_PREV[k]:ENR[k],Y=prev?ENR_PREV_YEAR:ENR_YEAR,P=!prev&&ENR_PREV[k],lvT=enrLv(e),ug=enrUG(e),pg=enrPG(e),tot=ug+pg,ai=ADM_KEYS.indexOf(k),A=!prev&&ai>=0?ADM[ai]:null;
+ const active=e.rows.filter(r=>enrRow(r)>0),c=v=>v==null?'<span class="na">–</span>':nf(v),sp=active.filter(enrSp).length;
+ const extra=e.nat?['globe',nf(enrInt(e)),'طالب وافد']:e.sex?['users',pct(enrFem(e),ug,0),'نسبة الطالبات']:pg?['grad',nf(pg),'طالب دراسات عليا']:A?['check',nf(A[3]+A[4]),'مقبول جديد في تنسيق 2026']:['layers',nf(lvT.filter(Boolean).length),'مستويات دراسية بها طلاب'];
+ const pT=P?enrUG(P)+enrPG(P):0,p1=P?enrLv(P)[0]:0;
+ const st=[['users',nf(tot),`طالب مقيّد في ${Y}`,...(P?[enrSgn(tot,pT),tot>=pT?'up':'down']:[])],['layers',nf(active.length),`تخصص به طلاب من أصل ${nf(e.rows.length)}`],['grad',nf(lvT[0]),'طالب في المستوى الأول',...(P?[enrSgn(lvT[0],p1),lvT[0]>=p1?'up':'down']:[])],extra];
  const tbl=`<div class="tbl-w"><table class="ac-tb enr-tb"><thead><tr><th>التخصص</th>${LV.slice(0,e.lv).map(l=>`<th>${l.replace('المستوى ','')}</th>`).join('')}<th>الإجمالي</th></tr></thead><tbody>
 ${e.rows.map(r=>{const t=enrRow(r);return `<tr class="${t?'':'mute'}"><th>${r[0]}</th>${r[1].map(v=>`<td>${c(v)}</td>`).join('')}<td><b>${t?nf(t):'<span class="na">لا يوجد طلاب</span>'}</b></td></tr>`}).join('')}</tbody>
 <tfoot><tr><th>الإجمالي</th>${lvT.map(v=>`<td>${nf(v)}</td>`).join('')}<td>${nf(ug)}</td></tr></tfoot></table></div>`;
@@ -293,12 +308,35 @@ ${e.rows.map(r=>{const t=enrRow(r);return `<tr class="${t?'':'mute'}"><th>${r[0]
  if(e.pg)more+=card('الدراسات العليا',`${nf(pg)} طالب · ضمن إجمالي الكلية`,`<table class="ac-tb"><thead><tr><th>البرنامج</th><th>عدد الطلاب</th></tr></thead><tbody>${e.pg.map(r=>`<tr><th>${r[0]}</th><td>${nf(r[1])}</td></tr>`).join('')}</tbody><tfoot><tr><th>الإجمالي</th><td>${nf(pg)}</td></tr></tfoot></table>`);
  if(e.nat){const eg=e.nat.eg,it=e.nat.int;more+=card('الطلاب المصريون والوافدون','حسب المستوى',`<table class="ac-tb"><thead><tr><th>المستوى</th><th>مصريون</th><th>وافدون</th><th>الإجمالي</th></tr></thead><tbody>${eg.map((v,j)=>`<tr><th>${LV[j]}</th><td>${nf(v)}</td><td>${nf(it[j])}</td><td><b>${nf(v+it[j])}</b></td></tr>`).join('')}</tbody><tfoot><tr><th>الإجمالي</th><td>${nf(eg.reduce((a,b)=>a+b,0))}</td><td>${nf(it.reduce((a,b)=>a+b,0))}</td><td>${nf(ug)}</td></tr></tfoot></table>`)}
  if(e.sex){const S4=(fn)=>e.rows.map(r=>[r[0],(e.sex[r[0]]||[]).filter(Boolean).reduce((a,x)=>a+fn(x),0)]),m=S4(x=>x[0]+x[1]),w=S4(x=>x[2]+x[3]),fo=S4(x=>x[1]+x[3]),sm=a=>a.reduce((t,x)=>t+x[1],0);
-  more+=card('الطلاب حسب النوع والجنسية','ذكور وإناث، ومنهم الوافدون',`<table class="ac-tb"><thead><tr><th>القسم</th><th>ذكور</th><th>إناث</th><th>منهم وافدون</th><th>الإجمالي</th></tr></thead><tbody>${e.rows.map((r,i)=>`<tr><th>${r[0]}</th><td>${nf(m[i][1])}</td><td>${nf(w[i][1])}</td><td>${nf(fo[i][1])}</td><td><b>${nf(enrRow(r))}</b></td></tr>`).join('')}</tbody><tfoot><tr><th>الإجمالي</th><td>${nf(sm(m))}</td><td>${nf(sm(w))}</td><td>${nf(sm(fo))}</td><td>${nf(ug)}</td></tr></tfoot></table>`)}
- const srcT=`${ENR_SRC} · العام الجامعي ${ENR_YEAR}${e.date?' · '+e.date:''}`;
+  more+=card('الطلاب حسب النوع والجنسية','ذكور وإناث، ومنهم الوافدون',`<div class="tbl-w"><table class="ac-tb"><thead><tr><th>${e.rows.length>1?'التخصص':'البرنامج'}</th><th>ذكور</th><th>إناث</th><th>منهم وافدون</th><th>الإجمالي</th></tr></thead><tbody>${e.rows.map((r,i)=>`<tr><th>${r[0]}</th><td>${nf(m[i][1])}</td><td>${nf(w[i][1])}</td><td>${nf(fo[i][1])}</td><td><b>${nf(enrRow(r))}</b></td></tr>`).join('')}</tbody><tfoot><tr><th>الإجمالي</th><td>${nf(sm(m))}</td><td>${nf(sm(w))}</td><td>${nf(sm(fo))}</td><td>${nf(ug)}</td></tr></tfoot></table></div>`)}
+ const srcT=`${ENR_SRC} · العام الجامعي ${Y}${e.date?' · '+e.date:''}`;
+ const nt=t=>`<p class="src-l">${I('info')}<span>${t}</span></p>`;
+ const notes=prev?(k==='pharmacy'?nt('يشمل المستوى الأول طلاب تحويلات الـ 5% (5 طلاب في فارم دي و4 في الصيدلة الإكلينيكية).'):k==='fine'?nt('الباقون للإعادة: 3 طلاب من الفرقة الأولى وطالبان من الفرقة الثانية مقيدون مع الفرقة الثالثة. ضمت الكلية في هذا العام أربع فرق دراسية فقط.'):''):(k==='fine'?nt('صف «النحت والتجهيز في الفراغ» غير واضح في صورة الإحصائية، ولذلك حُسبت قيمته من مجاميع الأعمدة (طالبان في المستوى الخامس).'):k==='alsun'?nt('ورد في عنوان الإحصائية «الفصل الدراسي ربيع 2026/2025»، غير أنها محررة في 15/11/2026 بإجمالي 1,850، وعليه فهي تخص خريف 2026/2027.'):'');
  return `<div class="stats">${st.map(stat).join('')}</div>
-<div style="margin-top:20px">${card(`الطلاب المقيدون بالتخصصات في كل مستوى`,srcT,tbl+(k==='fine'?`<p class="src-l">${I('info')}<span>صف «النحت والتجهيز في الفراغ» غير واضح في صورة الإحصائية، ولذلك حُسبت قيمته من مجاميع الأعمدة (طالبان في المستوى الخامس).</span></p>`:'')+(k==='alsun'?`<p class="src-l">${I('info')}<span>ورد في عنوان الإحصائية «الفصل الدراسي ربيع 2026/2025»، غير أنها محررة في 15/11/2026 بإجمالي 1,850، وعليه فهي تخص خريف 2026/2027.</span></p>`:''))}</div>
+<div style="margin-top:20px">${card(`الطلاب المقيدون بالتخصصات في كل مستوى`,srcT,tbl+notes)}</div>
 <div class="split" style="grid-template-columns:${e.rows.length>1?'minmax(0,5fr) minmax(0,7fr)':'1fr'};margin-top:20px">${card('حسب المستوى',`${nf(ug)} طالب مرحلة جامعية أولى`,byLv)}${e.rows.length>1?card('حسب التخصص','التخصصات التي تضم طلابًا مقيدين',bySp):''}</div>
 ${more?`<div class="split" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:20px">${more}</div>`:''}`};
+const enrN=d=>{const n=Math.abs(d),s=d>0?'+':'−';return n===1?`${s}طالب واحد`:n===2?`${s}طالبان`:n<=10?`${N(s+n)} طلاب`:`${N(s+n.toLocaleString('en-US'))} طالبًا`};
+const enrCmp=k=>{const a=ENR_PREV[k],b=ENR[k],ta=enrUG(a)+enrPG(a),tb=enrUG(b)+enrPG(b),la=enrLv(a),lb=enrLv(b),n=Math.max(a.lv,b.lv);
+ const lv=Array.from({length:n},(_,j)=>[LV[j],j<a.lv?la[j]:null,j<b.lv?lb[j]:null]).filter(r=>r[1]||r[2]);
+ const ma=new Map(a.rows.map(r=>[r[0],enrRow(r)])),mb=new Map(b.rows.map(r=>[r[0],enrRow(r)]));
+ const names=[...new Set([...b.rows.map(r=>r[0]),...a.rows.map(r=>r[0])])].map(x=>[x,ma.has(x)?ma.get(x):null,mb.has(x)?mb.get(x):null]).filter(r=>r[1]||r[2]);
+ const cell=v=>v==null?'<span class="na">غير وارد</span>':nf(v),ch=(x,y)=>x==null||y==null?'<span class="na">–</span>':dlt(x,y);
+ const sp=names.filter(r=>r[1]!=null&&r[2]!=null&&enrSp([r[0]])&&r[1]>0).map(r=>[r[0],r[2]-r[1],(r[2]-r[1])/r[1]*100]).sort((x,y)=>y[1]-x[1]);
+ const ex=[['طلاب الدراسات العليا',a.pg||b.pg?enrPG(a):null,a.pg||b.pg?enrPG(b):null],['الطلاب الوافدون',enrInt(a),enrInt(b)],['الطالبات',enrFem(a),enrFem(b)]].filter(r=>r[1]!=null||r[2]!=null);
+ const d=tb-ta,l1=[la[0],lb[0]];
+ const st=[['users',nf(tb),`طالب في ${ENR_YEAR}`,enrSgn(tb,ta),d>=0?'up':'down'],['users',nf(ta),`طالب في ${ENR_PREV_YEAR}`],['chart',N((d>=0?'+':'−')+Math.abs(d/ta*100).toFixed(1)+'%'),'نسبة التغير في إجمالي الطلاب'],['grad',nf(l1[1]),`طالب في المستوى الأول ${ENR_YEAR}`,enrSgn(l1[1],l1[0]),l1[1]>=l1[0]?'up':'down']];
+ const sent=[`${d>=0?'ارتفع':'انخفض'} إجمالي طلاب الكلية من ${nf(ta)} طالب في ${N(ENR_PREV_YEAR)} إلى ${nf(tb)} طالب في ${N(ENR_YEAR)}، بنسبة ${N(Math.abs(d/ta*100).toFixed(1))}%.`];
+ if(sp.length>1){const up=sp[0],dn=sp[sp.length-1];if(up[1]>0)sent.push(`أعلى زيادة في تخصص «${up[0]}» (${enrN(up[1])}).`);if(dn[1]<0)sent.push(`أكبر انخفاض في تخصص «${dn[0]}» (${enrN(dn[1])}).`)}
+ const tbl=(h,rows,foot)=>`<div class="tbl-w"><table class="ac-tb"><thead><tr><th>${h}</th><th>${N(ENR_PREV_YEAR)}</th><th>${N(ENR_YEAR)}</th><th>التغير</th></tr></thead><tbody>${rows.map(r=>`<tr><th>${r[0]}</th><td>${cell(r[1])}</td><td>${cell(r[2])}</td><td>${ch(r[1],r[2])}</td></tr>`).join('')}</tbody>${foot?`<tfoot><tr><th>الإجمالي</th><td>${nf(foot[0])}</td><td>${nf(foot[1])}</td><td>${dlt(foot[0],foot[1])}</td></tr></tfoot>`:''}</table></div>`;
+ const src=`<p class="src-l">${I('info')}<span>${N(ENR_PREV_YEAR)}: ${ENR_SRC}${a.date?' · '+a.date:''}. ${N(ENR_YEAR)}: ${ENR_SRC}${b.date?' · '+b.date:''}.${k==='pharmacy'?' إحصائية 2025/2026 تخص الفصل الدراسي الثاني.':''}</span></p>`;
+ return `<div class="stats">${st.map(stat).join('')}</div>
+<div style="margin-top:20px">${card('ملخص المقارنة',`${N(ENR_PREV_YEAR)} مقارنة بـ ${N(ENR_YEAR)}`,`<div class="list2">${sent.map(s=>`<div>${I('check')}<span>${s}</span></div>`).join('')}</div>`)}</div>
+<div class="split" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:20px">${card('المقارنة حسب المستوى','عدد الطلاب في كل مستوى خلال العامين',cmpBars(lv))}${card('أعداد المستويات','مرحلة جامعية أولى',tbl('المستوى',lv,[enrUG(a),enrUG(b)])+(ex.length?tbl('مؤشر',ex):''))}</div>
+${b.rows.length>1||a.rows.length>1?`<div style="margin-top:20px">${card('المقارنة حسب التخصص','الصفوف كما وردت في إحصائيتي العامين',cmpBars(names)+`<div style="margin-top:18px">${tbl('التخصص',names,[enrUG(a),enrUG(b)])}</div>`+src)}</div>`:`<div style="margin-top:20px">${card('المصدر','',src)}</div>`}`};
+const facStudents=k=>{if(!ENR[k])return '';const has=!!ENR_PREV[k],v=has?(S.enrV||'cur'):'cur';
+ const sw=has?`<div class="chips enr-sw" role="group" aria-label="العام الجامعي">${[['cur',ENR_YEAR],['prev',ENR_PREV_YEAR],['cmp','المقارنة بين العامين']].map(c=>`<button class="chip ${c[0]===v?'on':''}" data-act="enr-y" data-v="${c[0]}" aria-pressed="${c[0]===v}">${N(c[1])}</button>`).join('')}</div>`:`<p class="src-l enr-sw">${I('info')}<span>لم تُرسل إحصائية الكلية لعام ${N(ENR_PREV_YEAR)} بعد، ولذلك تُعرض أعداد ${N(ENR_YEAR)} فقط.</span></p>`;
+ return sw+(v==='cmp'?enrCmp(k):enrYear(k,v==='prev'))};
 
 const facAdmission=k=>{const i=ADM_KEYS.indexOf(k);if(i<0)return '';const r=ADM[i],app=r[1]+r[2],adm=r[3]+r[4],tin=TR_IN[i],to=TR_OUT[i],g=GR_FAC[i];
  const uni={app:ADM.reduce((a,x)=>a+x[1]+x[2],0),adm:ADM.reduce((a,x)=>a+x[3]+x[4],0),grN:GR_FAC.reduce((a,x)=>a+x[0],0),grV:GR_FAC.reduce((a,x)=>a+x[1],0)};
@@ -734,6 +772,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');
   case 'pclear':S.rq='';document.getElementById('pq').value='';S.page=1;renderPubs();break;
   case 'pubq':S.rq=v;S.page=1;break;
   case 'chip':{const sc=a.closest('[data-scope]');sc.querySelectorAll('.chip').forEach(c=>{c.classList.toggle('on',c===a);c.setAttribute('aria-pressed',c===a)});applyFilter(sc);break}
+  case 'enr-y':S.enrV=v;document.getElementById('tabp').innerHTML=S.tabs[S.tab][1]();break;
   case 'mk-p':MS.p=v;MS.n=MK_PER;renderMk();break;
   case 'mk-more':MS.n+=30;renderMk();break;
   case 'act-p':AS.p=+v;AS.n=ACT_PER;renderActs();break;
