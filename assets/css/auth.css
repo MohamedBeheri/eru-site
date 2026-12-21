@@ -1,25 +1,68 @@
-/* صفحة تسجيل الدخول */
-body.auth-on{background:linear-gradient(160deg,var(--navy) 0%,var(--navy-700) 55%,#0d1b2f 100%);min-height:100vh}
-.auth{min-height:100vh;display:grid;place-items:center;padding:24px}
-.auth-box{width:100%;max-width:420px;padding:32px 28px;display:grid;gap:10px;text-align:center}
-.auth-box img{margin:0 auto 4px}
-.auth-box h1{font-size:22px;color:var(--head);margin:0}
-.auth-sub{margin:0 0 8px;color:var(--mute);font-size:14px;line-height:1.7}
-.auth-l{text-align:right;font-size:14px;font-weight:600;color:var(--head);margin-top:6px}
-.auth-box .field{min-width:0;width:100%;position:relative}
+/* صفحة تسجيل الدخول: افتتاح ثم نموذج الدخول على نفس الخلفية */
+body.auth-on{background:#0e1d33;min-height:100vh}
+.auth{position:relative;min-height:100vh;min-height:100dvh;display:grid;place-items:center;overflow:hidden;color:#fff;padding:32px 24px;
+  background:radial-gradient(900px 560px at 70% 40%,#24456f 0%,var(--navy) 55%,#0e1d33 100%)}
+.auth-net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0;animation:mx-ix-op 1.4s .2s forwards}
+.auth-stage{position:relative;width:100%;max-width:1080px;display:grid;align-items:center;gap:56px}
+.auth.intro .auth-stage{grid-template-columns:1fr;justify-items:center}
+.auth.ready .auth-stage{grid-template-columns:minmax(0,1.1fr) minmax(0,440px)}
+.auth-hero{display:grid;justify-items:center;text-align:center;transform-origin:center}
+.auth-hero .ix-t{font-size:clamp(30px,5vw,52px)}
+.auth.ready .auth-hero .ix-t{font-size:clamp(28px,3.4vw,42px)}
+.auth.ready .auth-hero .ix-logo{width:176px}
+.auth .ix-bar i{animation-duration:3.3s}
+.auth.ready .ix-bar{opacity:0;transition:opacity .4s}
+.auth .ix-core img{width:72%}
+
+/* النموذج: زجاجي فاتح فوق الخلفية الكحلي */
+.auth-box{display:none;width:100%;padding:34px 30px;border-radius:22px;gap:10px;
+  background:rgba(255,255,255,.96);color:var(--text);box-shadow:0 30px 80px rgba(5,14,30,.55),0 0 0 1px rgba(255,255,255,.5) inset;
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.auth.ready .auth-box{display:grid;animation:auth-in .8s .3s cubic-bezier(.22,1,.36,1) both}
+@keyframes auth-in{from{opacity:0;transform:translateY(26px) scale(.97)}}
+.auth-box h2{margin:0;font-size:24px;color:var(--head)}
+.auth-box h2::after{content:"";display:block;width:44px;height:3px;border-radius:3px;margin-top:10px;background:linear-gradient(90deg,var(--gold),#F2D49A)}
+.auth-sub{margin:0 0 6px;color:var(--mute);font-size:14px;line-height:1.7}
+.auth-l{font-size:14px;font-weight:600;color:var(--head);margin-top:6px}
+.auth-box .field{min-width:0;width:100%;height:48px;position:relative;transition:border-color .2s,box-shadow .2s}
 .auth-box .field input{flex:1;border:0;outline:0;font:500 16px Inter,var(--f);background:transparent;color:var(--text);min-width:0;height:100%}
-.auth-box .field:focus-within{border-color:var(--navy);box-shadow:0 0 0 3px var(--navy-100)}
+.auth-box .field:focus-within{border-color:var(--navy);box-shadow:0 0 0 4px var(--navy-100)}
 .auth-eye{border:0;background:none;color:var(--mute);cursor:pointer;padding:4px;display:flex}
-.auth-go{margin-top:14px;width:100%}
-.auth-go:disabled{opacity:.7;cursor:wait}
-.auth-msg{border-radius:10px;padding:10px 12px;font-size:14px;text-align:right;line-height:1.6}
+.auth-go{margin-top:14px;width:100%;height:50px;color:#fff;background:linear-gradient(135deg,var(--navy) 0%,#24456f 100%);box-shadow:0 10px 24px rgba(24,49,83,.35);transition:transform .2s,box-shadow .2s}
+.auth-go:hover{transform:translateY(-1px);box-shadow:0 14px 30px rgba(24,49,83,.45)}
+.auth-go:disabled{opacity:.75;cursor:wait;transform:none}
+.auth-msg{border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.6}
 .auth-msg.er{background:var(--burg-50);color:var(--burg)}
 .auth-msg.ok{background:var(--ok-50);color:var(--ok)}
-.auth-help{margin:6px 0 0;font-size:13px;color:var(--mute)}
-.auth-load{display:grid;justify-items:center;gap:14px;color:#fff;font-size:16px}
-.auth-load img{animation:authp 1.4s ease-in-out infinite}
-@keyframes authp{50%{opacity:.45}}
+.auth-help{margin:6px 0 0;font-size:13px;color:var(--mute);text-align:center}
+.auth-skip{transition:opacity .3s,background-color .2s}
+.auth.ready .auth-skip{opacity:0!important;pointer-events:none;animation:none}
+.auth.leaving .auth-stage{opacity:0;transform:scale(.98);transition:opacity .45s,transform .45s}
+
+/* التحميل بعد الدخول */
+.auth-load{display:grid;justify-items:center;gap:16px;color:#fff;font-size:16px}
+.auth-load .ix-core{width:96px;transform:none;animation:authp 1.4s ease-in-out infinite}
+@keyframes authp{50%{opacity:.55;transform:scale(.96)}}
 .auth-fatal{padding:40px 24px;text-align:center;font-size:16px;color:var(--burg)}
+
+@media (max-width:900px){
+  .auth{padding:28px 18px 40px;place-items:start center}
+  .auth.intro{place-items:center}
+  .auth-stage,.auth.ready .auth-stage{grid-template-columns:1fr;gap:22px;justify-items:center}
+  .auth.ready .auth-hero .ix-logo{width:104px}
+  .auth.ready .auth-hero .ix-ey{margin-top:12px;font-size:13px}
+  .auth.ready .auth-hero .ix-t{font-size:26px}
+  .auth.ready .auth-hero .ix-s{font-size:15px}
+  .auth.ready .ix-bar{display:none}
+  .auth-box{max-width:440px;padding:26px 20px}
+}
+@media (prefers-reduced-motion:reduce){
+  .auth *,.auth{animation:none!important;transition:none!important}
+  .auth .ix-t span,.auth .ix-core,.auth .ix-ey,.auth .ix-s{opacity:1;transform:none;filter:none}
+  .auth .ix-logo circle{stroke-dashoffset:0;opacity:1}.auth .ix-logo .orb,.auth .ix-logo .o2{opacity:1}
+  .auth-net{opacity:.85}
+}
+
 /* شريط المستخدم وصفحة المستخدمين */
 .ubar{display:flex;align-items:center;gap:6px}
 .ubar .who{font-size:13px;opacity:.9}
