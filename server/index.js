@@ -136,7 +136,9 @@ const server = http.createServer((req, res) => {
   if (p === '/') p = '/index.html';
   if (p === '/favicon.ico') p = '/assets/img/logo.png';
   const file = path.normalize(path.join(ROOT, p));
-  const allowed = file.startsWith(ROOT + path.sep) && ALLOWED.some(r => r.test(p)) && !p.includes('\0');
+  // الفحص على المسار بعد التطبيع: /assets/..%2f.env كان بيعدّي ويعرض ملف .env ومفتاح النشر
+  const rel = '/' + path.relative(ROOT, file).split(path.sep).join('/');
+  const allowed = file.startsWith(ROOT + path.sep) && ALLOWED.some(r => r.test(rel)) && !p.includes('\0');
   if (!allowed || !fs.existsSync(file) || !fs.statSync(file).isFile()) {
     return send(req, res, 404, 'الصفحة غير موجودة', 'text/plain; charset=utf-8');
   }
