@@ -181,3 +181,6 @@ select.select{font-family:inherit;cursor:pointer;max-width:100%}
 .cmpb .c i,.cmpb .lg .c{background:#1F5FAD}
 @media (max-width:640px){.cmpb .r{grid-template-columns:1fr;gap:6px}}
 .cmpb .b.na i{display:none}
+/* مركز تميز العلوم والابتكار: قائمة الأبحاث */
+.sice-y{margin:16px 0 8px;font-size:14.5px;color:var(--head)}
+.sice-refs{margin:0;padding-inline-start:22px;display:grid;gap:8px;font-size:13px;line-height:1.65;color:var(--text);text-align:left}
