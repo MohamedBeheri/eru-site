@@ -17,9 +17,9 @@ const PER=4;
 const NAV=[['home','الرئيسية','home'],['faculties','الكليات','building'],['research','البحث العلمي','flask'],['reports','تقارير الجامعة','file',1]];
 const REP=[['annual','التقرير السنوي لكلية طب الفم والأسنان','معتمد وفق معايير الاعتماد المؤسسي','award'],['research','تقرير الأبحاث العلمية 2026','326 بحثاً منشوراً','flask'],['digital','التحول الرقمي وميكنة الجامعة','البوابات وقواعد البيانات','monitor'],['admission','التنسيق والقبول 2026/2027','3,937 مقبول في 8 كليات','users'],['grants','المنح والدعم الطلابي','19.7 مليون جنيه منح وتخفيضات','award'],['partners','الشراكات والتعاون الدولي','69 اتفاقية وبروتوكول','globe'],['infra','الوضع الحالي للبنية التحتية','المنشآت والكافيهات وإضافات 2026','building'],['hr','الموارد البشرية','هيئة التدريس والجهاز الإداري','users'],['activities','الأنشطة الطلابية','ملفات الفصل التاسع','award'],['marketing','التسويق والتواصل الاجتماعي','منشورات الحسابات الرسمية 2026','chart'],['qa','مركز ضمان الجودة','أعمال يناير – أكتوبر 2026','shield'],['sice','مركز تميز العلوم والابتكار','يناير 2025 – نوفمبر 2026','flask'],['future','المشروعات المستقبلية','8 مشروعات للتوسع','rocket'],['reports','كل التقارير والملفات','عرض موحد لكل التقارير','folder']];
 const SEQ=[['annual','التقرير السنوي للكلية'],['admission','التنسيق والقبول'],['grants','المنح والدعم الطلابي'],['research','البحث العلمي'],['partners','الشراكات والتعاون'],['digital','التحول الرقمي'],['infra','البنية التحتية'],['cafes','الكافيهات والخدمات'],['hr','الموارد البشرية'],['activities','الأنشطة الطلابية'],['marketing','التسويق'],['qa','ضمان الجودة'],['sice','مركز تميز العلوم والابتكار'],['future','المشروعات المستقبلية']];
-const navOf=p=>p.startsWith('faculty-')?'faculties':({annual:'reports',digital:'reports',infra:'reports',future:'reports',partners:'reports',admission:'reports',grants:'reports',hr:'reports',activities:'reports',marketing:'reports',qa:'reports',sice:'reports',cafes:'reports',search:'home'}[p]||p);
+const navOf=p=>p.startsWith('faculty-')?'faculties':({users:'home',annual:'reports',digital:'reports',infra:'reports',future:'reports',partners:'reports',admission:'reports',grants:'reports',hr:'reports',activities:'reports',marketing:'reports',qa:'reports',sice:'reports',cafes:'reports',search:'home'}[p]||p);
 const header=a=>`
-<div class="topbar"><div class="container"><a href="#home">${I('globe')}الجامعة المصرية الروسية · مدينة بدر</a><span class="sp"></span><button class="tlink hide-t" data-act="help">${I('info')}دليل الاستخدام</button><button class="tlink" data-act="pdf">${I('download')}تحميل الصفحة PDF</button></div></div>
+<div class="topbar"><div class="container"><a href="#home">${I('globe')}الجامعة المصرية الروسية · مدينة بدر</a><span class="sp"></span><button class="tlink hide-t" data-act="help">${I('info')}دليل الاستخدام</button><button class="tlink" data-act="pdf">${I('download')}تحميل الصفحة PDF</button><span class="ubar"><span class="who hide-t">${I('users')}${esc(AU().user.full_name||AU().user.username||'')}</span>${AU().isAdmin?`<a class="tlink" href="#users">المستخدمون</a>`:''}<button class="tlink" data-act="logout">تسجيل الخروج</button></span></div></div>
 <header class="hdr"><div class="container">
  <a class="brand" href="#home" aria-label="الرئيسية"><img src="assets/img/logo.png" alt="شعار الجامعة المصرية الروسية"><span><b>الجامعة المصرية الروسية</b><small>الدليل الرقمي والتقرير السنوي 2025/2026</small></span></a>
  <nav class="mainnav" aria-label="القائمة الرئيسية">${NAV.map(n=>n[3]?`<a href="#reports" class="${n[0]===a?'on':''}" data-act="mega" aria-haspopup="true" aria-expanded="false" aria-controls="mega">${n[1]}<svg class="ic cv" viewBox="0 0 24 24" aria-hidden="true"><path d="${P.chevd}"/></svg></a>`:`<a href="#${n[0]}" class="${n[0]===a?'on':''}">${n[1]}</a>`).join('')}</nav>
@@ -80,7 +80,7 @@ PG.home=()=>`
 <div class="container lift"><div class="stats">
  ${[['building','8','كليات بالجامعة'],['users',facData().sum,`طالب مقيّد في ${facData().n} كليات · ${ENR_YEAR}`],['flask','293','بحث على Scopus في 2026 (أولي)','يُستكمل الحصر في يوليو 2027',''],['cup','25','منفذ خدمة داخل الحرم']].map(stat).join('')}
 </div>${homeDuo()}</div>
-${window.ERU_DASH?ERU_DASH():''}
+${window.ERU_DASH?ERU_DASH():''}${AU().isAdmin?`<div class="container"><a class="card pnb" href="#users" style="margin-top:16px"><span class="tile">${I('users','lg')}</span><span><small>لوحة الإدارة</small><b>إدارة المستخدمين وصلاحيات الدخول</b></span>${I('chev','lg')}</a></div>`:''}
 <section class="sec"><div class="container">
  <div class="sec-h"><div><h2>أقسام الموقع</h2><p>كل قسم بمصادره وملفاته الأصلية</p></div></div>
  <div class="areas">
@@ -607,6 +607,29 @@ ${nt(`حُذف من القائمة بندان مكرران حرفيًا (31 و32
  </div>
 </div>`};
 
+/* ---------- المستخدمون (للمديرين) ---------- */
+const AU=()=>window.ERU_AUTH||{user:{},isAdmin:false};
+const fmtD=t=>t?new Date(t).toLocaleString('en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+PG.users=()=>{if(!AU().isAdmin)return pageHead(['المستخدمون'],'المستخدمون','هذه الصفحة متاحة لمديري الموقع فقط.',[],false)+`<div class="container"><div class="card card-b">${fempty('ليست لديك صلاحية إدارة المستخدمين.')}</div></div>`;
+ return pageHead(['لوحة الأداء','المستخدمون'],'إدارة المستخدمين','الحسابات المسموح لها بالاطلاع على محتوى الدليل. المدير يضيف المستخدمين ويعدّل صلاحياتهم، والمستخدم العادي يطّلع على المحتوى فقط.',[['users','حسابات الدخول']],false)+`
+<div class="container"><div class="stack">
+ ${card('إضافة مستخدم جديد','اسم المستخدم بالحروف الإنجليزية الصغيرة والأرقام، وكلمة المرور 10 أحرف على الأقل',`<form class="u-form" data-form="u-add" autocomplete="off">
+  <label>اسم المستخدم<input name="username" dir="ltr" required pattern="[a-z0-9._\\-]{3,32}" autocapitalize="none" spellcheck="false" placeholder="ahmed.ali"></label>
+  <label>الاسم الكامل<input name="full_name" placeholder="أ. أحمد علي"></label>
+  <label>كلمة المرور<input name="password" type="text" dir="ltr" required minlength="10" autocomplete="new-password"></label>
+  <label>الصلاحية<select name="role"><option value="viewer">مستخدم (اطلاع فقط)</option><option value="admin">مدير (يدير المستخدمين)</option></select></label>
+  <button class="btn btn-primary" type="submit">${I('check')}إضافة المستخدم</button>
+ </form>`)}
+ ${card('الحسابات الحالية','',`<div id="ulist"><p class="src-l">${I('info')}<span>جارٍ التحميل…</span></p></div>`)}
+</div></div>`};
+const loadUsers=async()=>{const box=document.getElementById('ulist');if(!box)return;
+ try{const r=await AU().admin('list');const me=r.me;
+  box.innerHTML=`<div class="tbl-w"><table class="ac-tb u-tb"><thead><tr><th>المستخدم</th><th>الصلاحية</th><th>الحالة</th><th>آخر دخول</th><th>إجراءات</th></tr></thead><tbody>${r.users.map(u=>`<tr class="${u.active?'':'u-off'}"><th><b dir="ltr">${esc(u.username)}</b>${u.full_name?`<br><small class="cap">${esc(u.full_name)}</small>`:''}${u.id===me?' <span class="badge gray">أنت</span>':''}</th>
+<td><span class="badge ${u.role==='admin'?'gold':'gray'}">${u.role==='admin'?'مدير':'مستخدم'}</span></td><td><span class="badge ${u.active?'ok':'burg'}">${u.active?'نشط':'معطّل'}</span></td><td><span class="num" dir="ltr">${fmtD(u.last_login)}</span></td>
+<td><div class="acts">${u.id===me?`<button class="btn btn-secondary" data-act="u-pw" data-v="${u.id}" data-n="${esc(u.username)}">تغيير كلمة المرور</button>`:`<button class="btn btn-secondary" data-act="u-role" data-v="${u.id}" data-r="${u.role==='admin'?'viewer':'admin'}">${u.role==='admin'?'جعله مستخدمًا':'جعله مديرًا'}</button><button class="btn btn-secondary" data-act="u-act" data-v="${u.id}" data-a="${u.active?0:1}">${u.active?'تعطيل':'تفعيل'}</button><button class="btn btn-secondary" data-act="u-pw" data-v="${u.id}" data-n="${esc(u.username)}">كلمة مرور جديدة</button><button class="btn btn-secondary" data-act="u-del" data-v="${u.id}" data-n="${esc(u.username)}">حذف</button>`}</div></td></tr>`).join('')}</tbody></table></div>`}
+ catch(e){box.innerHTML=`<p class="src-l">${I('info')}<span>${esc(e.message)}</span></p>`}};
+const uDo=async(action,body,okMsg)=>{try{await AU().admin(action,body);toast('ok',okMsg,'');closeModal();loadUsers();return true}catch(e){toast('er','لم تتم العملية',esc(e.message));return false}};
+
 /* ---------- خريطة فصول التقرير ---------- */
 const chapterMap=()=>`<section class="card card-b chm" aria-label="فصول التقرير السنوي"><div class="card-h"><div><h3>فصول التقرير السنوي</h3><p>كل فصل في مجلد ERU LINK files وصفحته في الموقع</p></div><span class="badge">${N(CHAPTERS.filter(c=>c[2]).length)} من ${N(CHAPTERS.length)} لها صفحة في الموقع</span></div>
 <div class="chm-g">${CHAPTERS.map(c=>c[2]?`<a class="chm-i" href="#${c[2]}"><small>${c[0]}</small><b>${c[1]}</b><span>${c[3]?`${N(c[3])} ${c[3]===1?'ملف':c[3]===2?'ملفان':'ملفات'}`:'من الحسابات الرسمية'}${I('chev')}</span></a>`:`<div class="chm-i off"><small>${c[0]}</small><b>${c[1]}</b><span>لا توجد ملفات في المجلد حتى الآن</span></div>`).join('')}</div></section>`;
@@ -769,6 +792,7 @@ const render=()=>{const raw=decodeURIComponent((location.hash||'#home').slice(1)
  if(flags.includes('menu'))setMenu(true);
  if(flags.includes('pdf'))setTimeout(savePDF,700);
 
+ if(pg==='users')loadUsers();
  if(pg==='research'){renderPubs();const inp=document.getElementById('pq');let tm;inp.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{S.rq=inp.value;S.page=1;renderPubs()},150)})}
  if(pg==='marketing'){renderMk();const q=document.getElementById('mkq');let tm;q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{MS.q=q.value;MS.n=MK_PER;renderMk()},150)});document.querySelectorAll('[data-mk]').forEach(s=>s.addEventListener('change',()=>{MS[s.dataset.mk]=s.value;MS.n=MK_PER;renderMk()}))}
  if(pg==='activities'){renderActs();const q=document.getElementById('actq'),k=document.getElementById('actk');let tm;q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{AS.q=q.value;AS.n=ACT_PER;renderActs()},150)});k.addEventListener('change',()=>{AS.k=k.value;AS.n=ACT_PER;renderActs()})}
@@ -816,8 +840,18 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');
   case 'help':e.preventDefault();setMenu(false);modal('دليل الاستخدام',HELP);break;
   case 'search-open':setMenu(false);modal('البحث في الموقع',SEARCH_M);break;
   case 'mclose':closeModal();break;
+  case 'logout':e.preventDefault();AU().signOut&&AU().signOut();break;
+  case 'u-role':uDo('update',{id:v,role:a.dataset.r},'تم تعديل الصلاحية');break;
+  case 'u-act':uDo('update',{id:v,active:a.dataset.a==='1'},a.dataset.a==='1'?'تم تفعيل الحساب':'تم تعطيل الحساب');break;
+  case 'u-del':modal('حذف المستخدم',`<p>سيُحذف الحساب <b dir="ltr">${a.dataset.n}</b> نهائيًا ولن يتمكن صاحبه من الدخول. لا يمكن التراجع عن هذه العملية.</p><div class="acts" style="display:flex;gap:8px;margin-top:14px"><button class="btn btn-primary" data-act="u-del-ok" data-v="${v}">تأكيد الحذف</button><button class="btn btn-secondary" data-act="mclose">إلغاء</button></div>`);break;
+  case 'u-del-ok':uDo('delete',{id:v},'تم حذف المستخدم');break;
+  case 'u-pw':modal('كلمة مرور جديدة',`<form data-form="u-pw" data-v="${v}" class="u-form" style="grid-template-columns:1fr"><p style="margin:0">الحساب: <b dir="ltr">${a.dataset.n}</b></p><label>كلمة المرور الجديدة (10 أحرف على الأقل)<input name="password" dir="ltr" required minlength="10" autocomplete="new-password"></label><button class="btn btn-primary" type="submit">حفظ كلمة المرور</button></form>`);break;
  }});
-document.addEventListener('submit',e=>{const f=e.target.closest('[data-form=search]');if(!f)return;e.preventDefault();const q=f.q.value.trim();if(!q){toast('er','اكتب كلمة للبحث','مثال: الصيدلة، Scopus، كافيه');return}closeModal();location.hash='#search?q='+encodeURIComponent(q)});
+document.addEventListener('submit',e=>{const uf=e.target.closest('[data-form=u-add],[data-form=u-pw]');if(uf){e.preventDefault();const b=uf.querySelector('button[type=submit]');b.disabled=true;
+ const done=()=>{b.disabled=false};
+ if(uf.dataset.form==='u-add'){const d=Object.fromEntries(new FormData(uf));d.username=d.username.trim().toLowerCase();uDo('create',d,`تمت إضافة المستخدم ${d.username}`).then(ok=>{done();if(ok)uf.reset()})}
+ else uDo('reset',{id:uf.dataset.v,password:uf.password.value},'تم تغيير كلمة المرور').then(done);return}
+ const f=e.target.closest('[data-form=search]');if(!f)return;e.preventDefault();const q=f.q.value.trim();if(!q){toast('er','اكتب كلمة للبحث','مثال: الصيدلة، Scopus، كافيه');return}closeModal();location.hash='#search?q='+encodeURIComponent(q)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal();setMega(false);setFiles(false);setMenu(false);document.querySelectorAll('.dd.open').forEach(d=>d.classList.remove('open'))}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();modal('البحث في الموقع',SEARCH_M)}});
 window.addEventListener('hashchange',()=>window.ERU_MOTION?ERU_MOTION.transition(render):render());
 render();

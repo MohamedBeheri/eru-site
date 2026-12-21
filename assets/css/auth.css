@@ -1,0 +1,34 @@
+/* صفحة تسجيل الدخول */
+body.auth-on{background:linear-gradient(160deg,var(--navy) 0%,var(--navy-700) 55%,#0d1b2f 100%);min-height:100vh}
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px}
+.auth-box{width:100%;max-width:420px;padding:32px 28px;display:grid;gap:10px;text-align:center}
+.auth-box img{margin:0 auto 4px}
+.auth-box h1{font-size:22px;color:var(--head);margin:0}
+.auth-sub{margin:0 0 8px;color:var(--mute);font-size:14px;line-height:1.7}
+.auth-l{text-align:right;font-size:14px;font-weight:600;color:var(--head);margin-top:6px}
+.auth-box .field{min-width:0;width:100%;position:relative}
+.auth-box .field input{flex:1;border:0;outline:0;font:500 16px Inter,var(--f);background:transparent;color:var(--text);min-width:0;height:100%}
+.auth-box .field:focus-within{border-color:var(--navy);box-shadow:0 0 0 3px var(--navy-100)}
+.auth-eye{border:0;background:none;color:var(--mute);cursor:pointer;padding:4px;display:flex}
+.auth-go{margin-top:14px;width:100%}
+.auth-go:disabled{opacity:.7;cursor:wait}
+.auth-msg{border-radius:10px;padding:10px 12px;font-size:14px;text-align:right;line-height:1.6}
+.auth-msg.er{background:var(--burg-50);color:var(--burg)}
+.auth-msg.ok{background:var(--ok-50);color:var(--ok)}
+.auth-help{margin:6px 0 0;font-size:13px;color:var(--mute)}
+.auth-load{display:grid;justify-items:center;gap:14px;color:#fff;font-size:16px}
+.auth-load img{animation:authp 1.4s ease-in-out infinite}
+@keyframes authp{50%{opacity:.45}}
+.auth-fatal{padding:40px 24px;text-align:center;font-size:16px;color:var(--burg)}
+/* شريط المستخدم وصفحة المستخدمين */
+.ubar{display:flex;align-items:center;gap:6px}
+.ubar .who{font-size:13px;opacity:.9}
+.u-tb td,.u-tb th{vertical-align:middle}
+.u-tb .acts{display:flex;gap:6px;flex-wrap:wrap}
+.u-tb .btn{height:34px;padding:0 10px;font-size:13px}
+.u-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+.u-form label{display:grid;gap:6px;font-size:13.5px;font-weight:600;color:var(--head)}
+.u-form input,.u-form select{height:44px;border:1px solid var(--line2);border-radius:10px;padding:0 12px;font:500 15px var(--f);background:#fff;color:var(--text);min-width:0}
+.u-form input[dir=ltr]{font-family:Inter,var(--f)}
+.u-off{opacity:.55}
+@media (prefers-reduced-motion:reduce){.auth-load img{animation:none}}

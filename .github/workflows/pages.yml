@@ -1,0 +1,29 @@
+# نشر واجهة الموقع العامة فقط على GitHub Pages: صفحة الدخول وملفات التنسيق والشعار.
+# البيانات وسكربتات الواجهة (data/ و assets/js ما عدا auth.js) مش بتتنشر هنا؛
+# بتترفع على Supabase بـ "npm run sync" والموقع بيحمّلها بعد تسجيل الدخول.
+name: Pages (public shell only)
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: true }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build public shell
+        run: |
+          mkdir -p _site/assets/js
+          cp index.html _site/
+          cp -r assets/css assets/img _site/assets/
+          [ -d assets/fonts ] && cp -r assets/fonts _site/assets/ || true
+          cp assets/js/auth.js _site/assets/js/
+          touch _site/.nojekyll
+          find _site -type f | sort
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - id: d
+        uses: actions/deploy-pages@v4
