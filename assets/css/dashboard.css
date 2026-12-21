@@ -110,3 +110,8 @@
   .mt-b i,.gb i,.sg i{transform:none!important}
 }
 @media print{.dn .seg{stroke-dasharray:var(--len) 100!important}.mt-b i,.gb i,.sg i{transform:none!important}}
+/* مقارنة الطلاب المقيدين بين العامين: عرض كامل وعمودان */
+.enr-kp{margin-top:16px}
+.enr-kp .gw{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 40px}
+.enr-kp .glg{grid-column:1/-1}
+@media (max-width:760px){.enr-kp .gw{grid-template-columns:1fr}}

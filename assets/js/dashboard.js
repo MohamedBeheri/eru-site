@@ -69,6 +69,9 @@
       .sort((x, y) => (y.b - y.a) / y.a - (x.b - x.a) / x.a);
 
     // مراحل المشروعات المستقبلية (من تقرير المشروعات المستقبلية — نفس تصنيف صفحة المشروعات)
+    // أعداد الطلاب المقيدين: العام السابق مقابل الحالي (للكليات اللي ليها إحصائيتا العامين)
+    const enrCmp = typeof ENR_PREV === 'undefined' ? [] : FAC.filter(f => ENR_PREV[f[0]] && ENR[f[0]])
+      .map(f => ({ key: f[0], name: f[1], a: enrTotalP(f[0]), b: enrTotal(f[0]) })).sort((x, y) => (y.b - y.a) / y.a - (x.b - x.a) / x.a);
     const stages = [
       { name: 'جارٍ التنفيذ', v: 3, c: '#1F5FAD' },
       { name: 'تصميم وتخطيط', v: 3, c: '#84B9F3' },
@@ -93,7 +96,7 @@
     const rest = withStu.slice(TOP);
     if (rest.length) stuSlices.push({ name: `كليات أخرى (${rest.length})`, v: rest.reduce((s, f) => s + f.students, 0), other: true, detail: rest.map(f => `${f.name}: ${fmt(f.students)}`).join(' · ') });
     scSlices.forEach(x => { if (!x.other) x.color = colorOf[x.name] || OTHER; });
-    return { withStu, totalStu, stuSlices, scSlices, sc26, sc25, pass, growth, stages, coverage };
+    return { withStu, totalStu, stuSlices, scSlices, sc26, sc25, pass, growth, enrCmp, stages, coverage };
   }
 
   /* ---------- دائرة (Donut) ---------- */
@@ -171,6 +174,22 @@
     return out.join('');
   }
 
+  // أعداد الطلاب المقيدين بين العامين الجامعيين
+  function enrCard(d) {
+    if (!d.enrCmp.length) return '';
+      const mx = Math.max(...d.enrCmp.flatMap(g => [g.a, g.b])), sa = d.enrCmp.reduce((t, g) => t + g.a, 0), sb = d.enrCmp.reduce((t, g) => t + g.b, 0);
+      return `<div class="card card-b kp enr-kp">
+      <div class="kp-h"><span class="tile">${I('users')}</span><div><h3>الطلاب المقيدون بين العامين</h3><p>${ENR_PREV_YEAR} مقابل ${ENR_YEAR} · ${d.enrCmp.length} كليات</p></div></div>
+      <div class="kp-v"><b class="kv">${fmt(sb)}</b><span>طالب في ${ENR_YEAR} مقابل ${fmt(sa)}</span>${delta(sa, sb, `عن ${ENR_PREV_YEAR}`)}</div>
+      <div class="gw dviz" style="margin-top:16px">${d.enrCmp.map(g => `<div class="gr" data-tip="${esc(`كلية ${g.name}: ${fmt(g.a)} ← ${fmt(g.b)} طالب`)}">
+          <div class="gr-h"><span><a href="#faculty-${g.key}">كلية ${g.name}</a></span>${delta(g.a, g.b)}</div>
+          <div class="gb"><i class="a" style="--w:${(g.a / mx * 100).toFixed(1)}%"></i><b>${N(fmt(g.a))}</b></div>
+          <div class="gb"><i class="b" style="--w:${(g.b / mx * 100).toFixed(1)}%"></i><b>${N(fmt(g.b))}</b></div></div>`).join('')}
+        <div class="glg"><span><i class="a"></i>${N(ENR_PREV_YEAR)}</span><span><i class="b"></i>${N(ENR_YEAR)}</span></div></div>
+      <p class="src">المصدر: إحصائيات إدارة شئون الطلاب والخريجين لكل كلية · <a href="#faculties">الكليات</a></p></div>`;
+    }
+
+
   function coverage(d) {
     return `<div class="card card-b cov">
       <div class="card-h"><div><h3>${I('check')}اكتمال بيانات الدليل</h3><p>نسبة ما غطته ملفات المجلد من محتوى الدليل حتى الآن</p></div></div>
@@ -193,6 +212,7 @@
           source: 'أبحاث كليات الجامعة في منصة Scopus لعامي 25-26', link: ['#research', 'البحث العلمي'] })}
       </div>
       <div class="kpis">${kpis(d)}</div>
+      ${enrCard(d)}
       ${coverage(d)}
     </div></section>`;
   };
