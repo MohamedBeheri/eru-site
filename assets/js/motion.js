@@ -2,9 +2,8 @@
  * motion.js — طبقة الحركة للموقع (JavaScript خالص، من غير مكتبات)
  *
  * بتشتغل بعد كل مرة app.js يرسم صفحة (الحدث eru:render) وبتضيف:
- *  1. خلفية "شبكة بحثية" متحركة (Canvas) في الواجهة ورؤوس الصفحات
- *  2. ظهور العناوين كلمة كلمة
- *  3. الختم الأكاديمي المتحرك في الواجهة
+ *  1. افتتاح الموقع (شعار واسم وأرقام الدليل) بظهور تدريجي
+ *  2. صور الهيرو المتبدلة بـ fade
  *  4. ظهور الكروت بالتتابع عند النزول (IntersectionObserver)
  *  5. عدّادات للأرقام، ورسوم بيانية بتنمو لما تظهر
  *  6. شريط تقدّم القراءة، وزر الرجوع لأعلى، وتأثير الموجة في الأزرار
@@ -17,99 +16,6 @@
   const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
   const reduced = () => mq.matches;
   const hasIO = 'IntersectionObserver' in window;
-
-  /* ---------------------------------------------------------------------
-   * 1) شبكة بحثية متحركة: نقاط بتتحرك ببطء وبتتوصل بخطوط لما تقرب
-   * ------------------------------------------------------------------- */
-  const nets = new Set();
-  class ResearchNet {
-    constructor(host, opts = {}) {
-      this.host = host;
-      this.density = opts.density || 15000;          // بكسل² لكل نقطة
-      this.link = opts.link || 130;                  // أقصى مسافة للتوصيل
-      this.c = document.createElement('canvas');
-      this.c.className = 'mx-net';
-      this.c.setAttribute('aria-hidden', 'true');
-      host.prepend(this.c);
-      this.ctx = this.c.getContext('2d');
-      this.mouse = { x: -1e4, y: -1e4 };
-      this.visible = true;
-      this.resize();
-      this.ro = new ResizeObserver(() => this.resize());
-      this.ro.observe(host);
-      host.addEventListener('pointermove', e => {
-        const r = this.c.getBoundingClientRect();
-        this.mouse.x = e.clientX - r.left; this.mouse.y = e.clientY - r.top;
-      });
-      host.addEventListener('pointerleave', () => { this.mouse.x = this.mouse.y = -1e4; });
-      if (hasIO) {
-        this.io = new IntersectionObserver(([en]) => { this.visible = en.isIntersecting; if (this.visible) this.kick(); });
-        this.io.observe(host);
-      }
-      nets.add(this);
-      this.kick();
-    }
-    resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = this.host.clientWidth, h = this.host.clientHeight;
-      if (!w || !h) return;
-      this.w = w; this.h = h;
-      this.c.width = w * dpr; this.c.height = h * dpr;
-      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = Math.max(18, Math.min(90, Math.round((w * h) / this.density)));
-      this.pts = Array.from({ length: n }, (_, i) => ({
-        x: Math.random() * w, y: Math.random() * h,
-        vx: (Math.random() - .5) * .28, vy: (Math.random() - .5) * .28,
-        r: Math.random() * 1.6 + .8,
-        gold: i % 7 === 0                              // نقطة ذهبية كل 7 نقاط
-      }));
-      if (reduced()) this.draw();                      // صورة ثابتة من غير حركة
-    }
-    kick() { if (!this.raf && !reduced()) this.raf = requestAnimationFrame(t => this.loop(t)); }
-    loop() {
-      this.raf = 0;
-      if (!this.c.isConnected) return this.destroy(); // الصفحة اتغيرت
-      if (!this.visible || document.hidden) return;
-      this.step(); this.draw();
-      this.raf = requestAnimationFrame(t => this.loop(t));
-    }
-    step() {
-      for (const p of this.pts) {
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < 0 || p.x > this.w) p.vx *= -1;
-        if (p.y < 0 || p.y > this.h) p.vy *= -1;
-        // النقاط بتنجذب بخفة ناحية الماوس
-        const dx = this.mouse.x - p.x, dy = this.mouse.y - p.y, d = Math.hypot(dx, dy);
-        if (d < 180 && d > 1) { p.x += dx / d * .25; p.y += dy / d * .25; }
-      }
-    }
-    draw() {
-      const { ctx, pts, link } = this;
-      if (!pts) return;
-      ctx.clearRect(0, 0, this.w, this.h);
-      for (let i = 0; i < pts.length; i++) {
-        const a = pts[i];
-        for (let j = i + 1; j < pts.length; j++) {
-          const b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (d < link) {
-            ctx.strokeStyle = `rgba(213,224,238,${(1 - d / link) * .22})`;
-            ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-          }
-        }
-        const dm = Math.hypot(a.x - this.mouse.x, a.y - this.mouse.y);
-        if (dm < 180) {
-          ctx.strokeStyle = `rgba(229,72,77,${(1 - dm / 180) * .55})`;
-          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(this.mouse.x, this.mouse.y); ctx.stroke();
-        }
-      }
-      for (const p of pts) {
-        ctx.fillStyle = p.gold ? 'rgba(228,185,107,.9)' : 'rgba(255,255,255,.55)';
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.gold ? p.r + .8 : p.r, 0, Math.PI * 2); ctx.fill();
-      }
-    }
-    destroy() { cancelAnimationFrame(this.raf); this.ro.disconnect(); this.io && this.io.disconnect(); nets.delete(this); }
-  }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) nets.forEach(n => n.kick()); });
 
   /* ---------------------------------------------------------------------
    * 4 + 5) الظهور عند النزول، العدّادات، والرسوم البيانية
@@ -315,28 +221,23 @@
     try { sessionStorage.setItem('eru-intro', '1'); } catch (_) {}
     introOn = true;
     document.documentElement.classList.add('ix-on');
-    const ring = (r, cls, extra = '') => `<circle class="${cls}" cx="120" cy="120" r="${r}" pathLength="100" ${extra}/>`;
     const el = document.createElement('div');
     el.className = 'ix';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', 'افتتاح الموقع');
     el.innerHTML = `<div class="ix-in">
-        <div class="ix-logo"><svg viewBox="0 0 240 240" aria-hidden="true">${ring(114, 'o1')}${ring(100, 'o2', 'stroke-dasharray="1 3"')}${ring(86, 'o3')}
-          <g class="orb"><circle cx="234" cy="120" r="4"/><circle cx="6" cy="120" r="2.5"/></g></svg>
-          <span class="ix-core"><img src="assets/img/logo.png" alt=""></span></div>
+        <span class="ix-core"><img src="assets/img/logo.png" alt=""></span>
         <p class="ix-ey">العام الجامعي 2025/2026</p>
-        <h2 class="ix-t">${'الجامعة المصرية الروسية'.split(' ').map((w, i) => `<span style="--i:${i}">${w}</span>`).join(' ')}</h2>
+        <h2 class="ix-t">الجامعة المصرية الروسية</h2>
         <p class="ix-s">الدليل الرقمي والتقرير السنوي</p>
         <ul class="ix-ax">${introAxes().map((a, i) => `<li style="--i:${i}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IX_ICON[a[0]]}"/></svg><b class="ix-n">${a[1]}</b><span>${a[2]}</span></li>`).join('')}</ul>
-        <div class="ix-bar" aria-hidden="true"><i></i></div>
       </div>
       <button type="button" class="ix-skip">تخطّي الافتتاح</button>`;
     document.body.append(el);
-    const net = new ResearchNet(el, { density: 11000, link: 140 });
     const skip = el.querySelector('.ix-skip');
     skip.focus({ preventScroll: true });
     // العدّادات بتبدأ لما المحور يظهر
-    el.querySelectorAll('.ix-n').forEach((n, i) => setTimeout(() => countUp(n), 1900 + i * 140));
+    el.querySelectorAll('.ix-n').forEach(n => setTimeout(() => countUp(n), 700));
     let done = false;
     const close = () => {
       if (done) return; done = true;
@@ -346,12 +247,12 @@
       document.removeEventListener('keydown', onKey);
       introOn = false;
       if (pending) { pending = false; enhance(); onScroll(); }
-      setTimeout(() => { net.destroy(); el.remove(); }, 1000);
+      setTimeout(() => el.remove(), 800);
     };
     const onKey = e => { if (e.key === 'Escape' || e.key === 'Enter') close(); };
     skip.addEventListener('click', close);
     document.addEventListener('keydown', onKey);
-    const auto = setTimeout(close, 4800);
+    const auto = setTimeout(close, 3800);
   };
   window.ERU_MOTION.intro = () => intro(true);
   intro();

@@ -26,35 +26,25 @@
 
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // شبكة النقاط المتحركة في الخلفية (نسخة خفيفة من شبكة الافتتاح)
-  function net(host) {
-    const c = document.createElement('canvas'); c.className = 'auth-net'; c.setAttribute('aria-hidden', 'true'); host.prepend(c);
-    const ctx = c.getContext('2d'); let w = 0, h = 0, pts = [], mx = -1e4, my = -1e4;
-    const size = () => {
-      const d = Math.min(devicePixelRatio || 1, 2); w = host.clientWidth; h = host.clientHeight; if (!w || !h) return;
-      c.width = w * d; c.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
-      const n = Math.max(18, Math.min(80, Math.round(w * h / 12000)));
-      pts = Array.from({ length: n }, (_, i) => ({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - .5) * .28, vy: (Math.random() - .5) * .28, r: Math.random() * 1.6 + .8, g: i % 7 === 0 }));
+  // صور خلفية الدخول (مباني ولقطة عامة من فوق، من غير وشوش): [الملف، التعليق]
+  const PHOTOS = [['campus', 'حرم الجامعة بمدينة بدر'], ['pharmacy', 'كلية الصيدلة'], ['dentistry', 'كلية طب الفم والأسنان'], ['graduation', 'حفل التخرج 2026']];
+  const photos = () => `<div class="hero-sl">${PHOTOS.map((p, i) => `<img ${i ? 'data-src' : 'src'}="assets/img/hero/${p[0]}.jpg" alt="" class="${i ? '' : 'on'}">`).join('')}</div>
+ <div class="hero-ct"><span class="cap">${PHOTOS[0][1]}</span><button type="button" class="pp" aria-label="إيقاف تبديل الصور"></button></div>`;
+  // تبديل الصور بـ fade كل 5 ثواني (نفس شكل الهيرو في الرئيسية)
+  function slides(root) {
+    const imgs = [...root.querySelectorAll('.hero-sl img')], cap = root.querySelector('.hero-ct .cap'), pp = root.querySelector('.pp');
+    let cur = 0, paused = reduced();
+    const next = async () => {
+      const i = (cur + 1) % imgs.length, im = imgs[i];
+      if (im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; }
+      try { await im.decode(); } catch (_) { cur = i; return; }          // صورة ما اتحملتش: نعدّيها
+      if (paused || !root.isConnected) return;
+      cur = i; imgs.forEach((x, k) => x.classList.toggle('on', k === i)); cap.textContent = PHOTOS[i][1];
     };
-    const draw = () => {
-      ctx.clearRect(0, 0, w, h);
-      for (let i = 0; i < pts.length; i++) {
-        const a = pts[i];
-        for (let j = i + 1; j < pts.length; j++) { const b = pts[j], d = Math.hypot(a.x - b.x, a.y - b.y); if (d < 140) { ctx.strokeStyle = `rgba(213,224,238,${(1 - d / 140) * .22})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); } }
-        const dm = Math.hypot(a.x - mx, a.y - my);
-        if (dm < 170) { ctx.strokeStyle = `rgba(228,185,107,${(1 - dm / 170) * .45})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mx, my); ctx.stroke(); }
-      }
-      for (const p of pts) { ctx.fillStyle = p.g ? 'rgba(228,185,107,.9)' : 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.g ? p.r + .8 : p.r, 0, Math.PI * 2); ctx.fill(); }
-    };
-    const loop = () => {
-      if (!c.isConnected) return ro.disconnect();
-      if (!document.hidden) { for (const p of pts) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > w) p.vx *= -1; if (p.y < 0 || p.y > h) p.vy *= -1; } draw(); }
-      requestAnimationFrame(loop);
-    };
-    const ro = new ResizeObserver(() => { size(); draw(); }); ro.observe(host);
-    host.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
-    host.addEventListener('pointerleave', () => { mx = my = -1e4; });
-    size(); reduced() ? draw() : requestAnimationFrame(loop);
+    const paint = () => { pp.classList.toggle('off', paused); pp.setAttribute('aria-label', paused ? 'تشغيل تبديل الصور' : 'إيقاف تبديل الصور'); };
+    pp.onclick = () => { paused = !paused; paint(); };
+    const t = setInterval(() => { if (!root.isConnected) return clearInterval(t); if (!paused && !document.hidden) next(); }, 5000);
+    paint();
   }
 
   function loginView(msg = '', kind = 'er') {
@@ -63,16 +53,14 @@
     let seen = false; try { seen = sessionStorage.getItem('eru-intro') === '1'; } catch (_) {}
     const play = !seen && !msg && !reduced();
     try { sessionStorage.setItem('eru-intro', '1'); } catch (_) {}   // الافتتاح مرة واحدة في الجلسة
-    const ring = (r, cls, extra = '') => `<circle class="${cls}" cx="120" cy="120" r="${r}" pathLength="100" ${extra}/>`;
     app.innerHTML = `<main id="main" class="auth ${play ? 'intro' : 'ready'}">
- <div class="auth-stage">
+ ${photos()}
+ <div class="auth-stage"><div class="auth-col">
   <section class="auth-hero" aria-label="الجامعة المصرية الروسية">
-   <div class="ix-logo"><svg viewBox="0 0 240 240" aria-hidden="true">${ring(114, 'o1')}${ring(100, 'o2', 'stroke-dasharray="1 3"')}${ring(86, 'o3')}<g class="orb"><circle cx="234" cy="120" r="4"/><circle cx="6" cy="120" r="2.5"/></g></svg>
-    <span class="ix-core"><img src="assets/img/logo.png" alt="شعار الجامعة المصرية الروسية"></span></div>
-   <p class="ix-ey">العام الجامعي 2025/2026</p>
-   <h1 class="ix-t">${'الجامعة المصرية الروسية'.split(' ').map((w, i) => `<span style="--i:${i}">${w}</span>`).join(' ')}</h1>
-   <p class="ix-s">الدليل الرقمي والتقرير السنوي</p>
-   <div class="ix-bar" aria-hidden="true"><i></i></div>
+   <span class="auth-logo"><img src="assets/img/logo.png" alt="شعار الجامعة المصرية الروسية"></span>
+   <div><p class="auth-ey">العام الجامعي 2025/2026</p>
+   <h1>الجامعة المصرية الروسية</h1>
+   <p class="auth-s">الدليل الرقمي والتقرير السنوي</p></div>
   </section>
   <form class="auth-box" data-auth novalidate>
    <h2>تسجيل الدخول</h2>
@@ -85,28 +73,20 @@
    <button class="btn auth-go" type="submit">تسجيل الدخول</button>
    <p class="auth-help">لإنشاء حساب أو استعادة كلمة المرور تواصل مع مدير الموقع.</p>
   </form>
- </div>
- <button type="button" class="ix-skip auth-skip" data-skip>تخطّي الافتتاح</button>
+ </div></div>
 </main>`;
-    const root = app.querySelector('.auth'), hero = root.querySelector('.auth-hero'), f = app.querySelector('[data-auth]');
-    net(root);
+    const root = app.querySelector('.auth'), stage = root.querySelector('.auth-stage'), f = app.querySelector('[data-auth]');
 
-    // الانتقال من الافتتاح لصفحة الدخول: الشعار والعنوان بيتحركوا لمكانهم (FLIP) والنموذج يظهر
+    // الافتتاح: الشعار والاسم في النص، وبعدين fade لصفحة الدخول (أي ضغطة بتعدّيه)
     let readyDone = !play, timer;
     const ready = () => {
       if (readyDone) return; readyDone = true; clearTimeout(timer);
-      document.removeEventListener('keydown', onKey);
-      const a = hero.getBoundingClientRect();
-      root.classList.replace('intro', 'ready');
-      const b = hero.getBoundingClientRect();
-      const sc = a.width / b.width;
-      hero.animate([{ transform: `translate(${a.left + a.width / 2 - (b.left + b.width / 2)}px,${a.top + a.height / 2 - (b.top + b.height / 2)}px) scale(${sc})` }, { transform: 'none' }],
-        { duration: 900, easing: 'cubic-bezier(.65,0,.35,1)' });
-      setTimeout(() => f.u.focus({ preventScroll: true }), 700);
+      document.removeEventListener('keydown', ready); root.removeEventListener('pointerdown', ready);
+      stage.classList.add('out');
+      setTimeout(() => { root.classList.replace('intro', 'ready'); stage.classList.remove('out'); slides(root); f.u.focus({ preventScroll: true }); }, 450);
     };
-    const onKey = e => { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); ready(); } };
-    if (play) { timer = setTimeout(ready, 3600); document.addEventListener('keydown', onKey); root.querySelector('[data-skip]').onclick = ready; root.querySelector('[data-skip]').focus({ preventScroll: true }); }
-    else f.u.focus({ preventScroll: true });
+    if (play) { timer = setTimeout(ready, 2200); document.addEventListener('keydown', ready); root.addEventListener('pointerdown', ready); }
+    else { slides(root); f.u.focus({ preventScroll: true }); }
 
     f.querySelector('[data-eye]').onclick = () => { const p = f.p; p.type = p.type === 'password' ? 'text' : 'password'; };
     f.onsubmit = async e => {
@@ -133,8 +113,7 @@
 
   function loadingView() {
     document.body.classList.add('auth-on');
-    app.innerHTML = '<main id="main" class="auth ready"><div class="auth-load" role="status"><span class="ix-core"><img src="assets/img/logo.png" alt=""></span><span>جارٍ تحميل الدليل…</span></div></main>';
-    net(app.querySelector('.auth'));
+    app.innerHTML = '<main id="main" class="auth ready"><div class="auth-load" role="status"><span class="auth-logo"><img src="assets/img/logo.png" alt=""></span><span>جارٍ تحميل الدليل…</span></div></main>';
   }
 
   function runScripts(files) {
