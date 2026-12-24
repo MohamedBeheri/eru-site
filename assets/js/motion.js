@@ -2,7 +2,7 @@
  * motion.js — طبقة الحركة للموقع (JavaScript خالص، من غير مكتبات)
  *
  * بتشتغل بعد كل مرة app.js يرسم صفحة (الحدث eru:render) وبتضيف:
- *  1. افتتاح الموقع (شعار واسم وأرقام الدليل) بظهور تدريجي
+ *  1. رابط إعادة مشاهدة الافتتاحية (الافتتاحية في auth.js)
  *  2. صور الهيرو المتبدلة بـ fade
  *  4. ظهور الكروت بالتتابع عند النزول (IntersectionObserver)
  *  5. عدّادات للأرقام، ورسوم بيانية بتنمو لما تظهر
@@ -190,86 +190,18 @@
     }
   };
 
-  /* ---------------------------------------------------------------------
-   * 8) افتتاح الموقع: بيظهر أول مرة في الجلسة، ويعرض محاور الدليل وأرقامها
-   * ------------------------------------------------------------------- */
-  let introOn = false, pending = false;
-  const IX_ICON = {
-    building: 'M3 21h18 M5 21V8l7-4 7 4v13 M9 21v-4h6v4 M9 10h.01 M15 10h.01 M9 14h.01 M15 14h.01',
-    users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M22 21v-2a4 4 0 0 0-3-3.9 M16 3.1a4 4 0 0 1 0 7.8',
-    flask: 'M9 3h6 M10 3v6L4.5 18.5A2 2 0 0 0 6.2 21.5h11.6a2 2 0 0 0 1.7-3L14 9V3 M7 15h10',
-    chart: 'M4 20V10 M10 20V4 M16 20v-7 M22 20H2',
-    file: 'M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z M14 3v5h5 M9 13h6 M9 17h6',
-    rocket: 'M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2 M14 4c3-1 6-1 6-1s0 3-1 6l-7 7-4-4z M9 11H6l-2 2 3 1 M13 15v3l-2 2-1-3',
-    globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M3 12h18 M12 3c2.5 3 2.5 15 0 18 M12 3c-2.5 3-2.5 15 0 18'
-  };
-  const introAxes = () => {
-    // بيانات data/*.js (متاحة كمتغيرات عامة)
-    const fac = typeof FAC !== 'undefined' ? FAC : [], pubs = typeof PUBS !== 'undefined' ? PUBS : [], sc = typeof SC !== 'undefined' ? SC : [];
-    const stu = fac.reduce((s, f) => s + (f[3] == null ? 0 : Number(String(f[3]).replace(/,/g, ''))), 0);
-    const sc26 = sc.reduce((s, r) => s + (r[2] || 0), 0);
-    return [
-      ['building', fac.length, 'كليات'], ['users', stu.toLocaleString('en-US'), 'طالب'],
-      ['flask', pubs.length, 'بحث منشور 2026'], ['chart', sc26, 'بحث على Scopus'],
-      ['file', 14, 'تقريرًا'], ['globe', typeof PARTNERS !== 'undefined' ? PARTNERS.length : 0, 'اتفاقية تعاون']
-    ];
-  };
-  const intro = (force = false) => {
-    if (introOn) return;
-    let seen = false; try { seen = sessionStorage.getItem('eru-intro') === '1'; } catch (_) {}
-    if (!force && (seen || reduced())) return;
-    try { sessionStorage.setItem('eru-intro', '1'); } catch (_) {}
-    introOn = true;
-    document.documentElement.classList.add('ix-on');
-    const el = document.createElement('div');
-    el.className = 'ix';
-    el.setAttribute('role', 'dialog');
-    el.setAttribute('aria-label', 'افتتاح الموقع');
-    el.innerHTML = `<div class="ix-in">
-        <span class="ix-core"><img src="assets/img/logo.png" alt=""></span>
-        <p class="ix-ey">العام الجامعي 2025/2026</p>
-        <h2 class="ix-t">الجامعة المصرية الروسية</h2>
-        <p class="ix-s">الدليل الرقمي والتقرير السنوي</p>
-        <ul class="ix-ax">${introAxes().map((a, i) => `<li style="--i:${i}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IX_ICON[a[0]]}"/></svg><b class="ix-n">${a[1]}</b><span>${a[2]}</span></li>`).join('')}</ul>
-      </div>
-      <button type="button" class="ix-skip">تخطّي الافتتاح</button>`;
-    document.body.append(el);
-    const skip = el.querySelector('.ix-skip');
-    skip.focus({ preventScroll: true });
-    // العدّادات بتبدأ لما المحور يظهر
-    el.querySelectorAll('.ix-n').forEach(n => setTimeout(() => countUp(n), 700));
-    let done = false;
-    const close = () => {
-      if (done) return; done = true;
-      clearTimeout(auto);
-      el.classList.add('out');
-      document.documentElement.classList.remove('ix-on');
-      document.removeEventListener('keydown', onKey);
-      introOn = false;
-      if (pending) { pending = false; enhance(); onScroll(); }
-      setTimeout(() => el.remove(), 800);
-    };
-    const onKey = e => { if (e.key === 'Escape' || e.key === 'Enter') close(); };
-    skip.addEventListener('click', close);
-    document.addEventListener('keydown', onKey);
-    const auto = setTimeout(close, 3800);
-  };
-  window.ERU_MOTION.intro = () => intro(true);
-  intro();
-
   // رابط "مشاهدة الافتتاح" في آخر الصفحة
   const replayLink = () => {
     const bot = document.querySelector('.footer .bot .container');
-    if (!bot || bot.querySelector('.ix-replay')) return;
+    if (!bot || !window.ERU_OPENING || bot.querySelector('.ix-replay')) return;   // الافتتاحية نفسها في auth.js
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'ix-replay'; b.textContent = '▶ مشاهدة الافتتاح';
-    b.addEventListener('click', () => { window.scrollTo(0, 0); intro(true); });
+    b.addEventListener('click', () => { window.ERU_OPENING(); });
     bot.append(b);
   };
 
   document.addEventListener('eru:render', () => {
     replayLink();
-    if (introOn) { pending = true; return; }   // الحركة تبدأ بعد ما الافتتاح يخلص
     enhance();
     const app = document.getElementById('main');
     if (app) { mo.disconnect(); mo.observe(app, { childList: true, subtree: true }); }

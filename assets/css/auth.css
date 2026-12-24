@@ -1,11 +1,8 @@
-/* صفحة تسجيل الدخول: افتتاح قصير ثم نموذج الدخول، بنفس أسلوب الهيرو (الصور .hero-sl و.hero-ct من main.css) */
+/* صفحة تسجيل الدخول بنفس أسلوب الهيرو (الصور .hero-sl و.hero-ct من main.css) */
 body.auth-on{background:var(--navy);min-height:100vh}
 .auth{position:relative;min-height:100vh;min-height:100dvh;display:grid;align-items:center;overflow:hidden;color:#fff;background:var(--navy)}
-.auth .hero-sl,.auth .hero-ct{transition:opacity 1.2s ease-in-out}
-.auth.intro .hero-sl,.auth.intro .hero-ct{opacity:0;pointer-events:none}
-.auth.intro .hero-ct{visibility:hidden}
 .auth-stage{position:relative;width:100%;max-width:1280px;margin:0 auto;padding:40px clamp(16px,3vw,32px);transition:opacity .45s ease}
-.auth-stage.out,.auth.leaving .auth-stage{opacity:0}
+.auth.leaving .auth-stage{opacity:0}
 .auth-col{width:100%;max-width:420px;display:grid;gap:28px}
 .auth-hero{display:flex;align-items:center;gap:18px}
 .auth-logo{flex:none;width:92px;aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-items:center}
@@ -13,16 +10,9 @@ body.auth-on{background:var(--navy);min-height:100vh}
 .auth-ey{margin:0;color:var(--gold);font-weight:600;font-size:14px}
 .auth-hero h1{margin:2px 0;color:#fff;font-size:27px;line-height:1.35}
 .auth-s{margin:0;color:#D3DCE8;font-size:15.5px}
-/* الافتتاح: الشعار والاسم في نص الشاشة */
-.auth.intro .auth-col{max-width:none;justify-items:center}
-.auth.intro .auth-hero{flex-direction:column;text-align:center;gap:22px;animation:auth-in .9s ease both}
-.auth.intro .auth-logo{width:148px}
-.auth.intro .auth-hero h1{font-size:clamp(28px,4.4vw,46px)}
-.auth.intro .auth-s{font-size:18px}
 @keyframes auth-in{from{opacity:0}}
 
-.auth-box{display:none;gap:8px}
-.auth.ready .auth-box{display:grid}
+.auth-box{display:grid;gap:8px}
 .auth-box h2{margin:0;font-size:21px;color:#fff}
 .auth-sub{margin:0 0 4px;color:#D3DCE8;font-size:14.5px;line-height:1.7}
 .auth-l{font-size:14px;font-weight:600;color:#fff;margin-top:6px}
@@ -43,23 +33,63 @@ body.auth-on{background:var(--navy);min-height:100vh}
 .auth-fatal{padding:40px 24px;text-align:center;font-size:16px;color:var(--burg)}
 
 @media (max-width:1100px){
-  .auth.ready{align-items:start}
-  .auth.ready .auth-stage{padding-block:300px 40px}
-  .auth.ready .auth-col{margin-inline:auto;max-width:460px}
-  .auth.ready .auth-load{padding-top:0}
-  .auth.ready:has(.auth-load){align-items:center}
+  .auth{align-items:start}
+  .auth .auth-stage{padding-block:300px 40px}
+  .auth .auth-col{margin-inline:auto;max-width:460px}
+  .auth .auth-load{padding-top:0}
+  .auth:has(.auth-load){align-items:center}
 }
 @media (max-width:640px){
-  .auth.ready .auth-stage{padding-block:176px 28px}
-  .auth.ready .auth-col{gap:18px}
-  .auth.ready .hero-sl{height:220px}
-  .auth.ready .hero-ct{top:124px}
-  .auth.ready .auth-logo{width:72px}
-  .auth.ready .auth-hero{gap:14px}
-  .auth.ready .auth-hero h1{font-size:22px}
+  .auth .auth-stage{padding-block:176px 28px}
+  .auth .auth-col{gap:18px}
+  .auth .hero-sl{height:220px}
+  .auth .hero-ct{top:124px}
+  .auth .auth-logo{width:72px}
+  .auth .auth-hero{gap:14px}
+  .auth .auth-hero h1{font-size:22px}
   .auth-ey{font-size:13px}.auth-s{font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){.auth *,.auth{animation:none!important;transition:none!important}}
+
+/* الافتتاحية: الشعار 3D والأرقام مع التعليق الصوتي */
+html.op-on{overflow:hidden}
+.op{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;color:#fff;background:var(--navy);transition:opacity .7s ease}
+.op.out{opacity:0;pointer-events:none}
+.op-in{display:grid;justify-items:center;text-align:center;width:100%;max-width:1000px;padding:16px 20px 72px}
+.op-logo{position:relative;width:min(400px,44vh,84vw);aspect-ratio:1;display:grid;place-items:center}
+.op-logo canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.op-logo .auth-logo{width:62%;opacity:0;transition:opacity .5s ease}
+.op.gate .auth-logo,.op.flat .auth-logo{opacity:1}
+.op.run:not(.flat) canvas{opacity:1}
+.op.run:not(.flat) .auth-logo{transition:none}
+.op-t{opacity:0;transition:opacity .8s ease}
+.op.gate .op-t,.op.s1 .op-t{opacity:1}
+.op.run:not(.s1) .op-t{transition-duration:.2s}
+.op-h{margin:4px 0;font-size:clamp(27px,4.2vw,44px);line-height:1.35;font-weight:700}
+.op-b{display:grid;width:100%;margin-top:clamp(16px,3.4vh,34px)}
+.op-b>*{grid-area:1/1}
+.op ul{list-style:none;margin:0;padding:clamp(14px,2.6vh,26px) 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border-top:1px solid transparent;transition:border-color .8s ease}
+.op.s1 ul{border-color:#ffffff26}
+.op li{opacity:0;transition:opacity .5s ease}
+.op li.on{opacity:1}
+.op li b{display:block;font:700 clamp(26px,3.4vw,40px)/1.25 Inter,var(--f);color:var(--gold);font-variant-numeric:tabular-nums}
+.op li span{font-size:15px;color:#D3DCE8}
+.op-go{display:grid;place-items:start center;padding-top:8px;opacity:0;visibility:hidden;transition:opacity .4s}
+.op.gate .op-go{opacity:1;visibility:visible}
+.op-go .btn{height:52px;min-width:190px;font-size:17px;color:#fff;background:var(--burg)}
+.op-go .btn:hover{filter:brightness(1.12)}
+.op-x,.op-s{position:absolute;bottom:22px;height:42px;border:1px solid #ffffff40;border-radius:10px;background:transparent;color:#fff;font:500 14px var(--f);cursor:pointer;display:grid;place-items:center}
+.op-x:hover,.op-s:hover{background:#ffffff1a}
+.op-x{left:24px;padding:0 16px}.op-s{right:24px;width:42px}
+.op:focus{outline:0}
+.op :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media (max-width:640px){
+  .op-logo{width:min(300px,38vh,80vw)}
+  .op ul{grid-template-columns:1fr 1fr;gap:14px 10px}
+  .op-x{left:16px}.op-s{right:16px}
+}
+@media (max-height:560px){.op-logo{width:min(200px,36vh)}.op-h{font-size:24px}.op li b{font-size:22px}.op-in{padding-bottom:64px}}
+@media (prefers-reduced-motion:reduce){.op,.op *{transition:none!important}}
 
 /* شريط المستخدم وصفحة المستخدمين */
 .ubar{display:flex;align-items:center;gap:6px}

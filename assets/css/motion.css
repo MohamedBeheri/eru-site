@@ -29,7 +29,7 @@ body.mx-scrolled .hdr{box-shadow:0 8px 24px -12px #18315340;background:#ffffffeb
   background:var(--gold);transform:scaleX(0);transform-origin:right;transition:transform .35s var(--ease-out)}
 .mainnav a:hover::after,.mainnav a.on::after{transform:scaleX(1)}
 
-/* الهيرو ورؤوس الصفحات ثابتة عن قصد (شكل رسمي). الحركات دي بتستخدمها شاشة الافتتاح وباقي الموقع */
+/* الهيرو ورؤوس الصفحات ثابتة عن قصد (شكل رسمي). الحركات دي بيستخدمها باقي الموقع */
 @keyframes mx-fade-up{from{opacity:0;transform:translateY(18px)}}
 @keyframes mx-pulse{0%,100%{opacity:.6;transform:scale(.95)}50%{opacity:1;transform:scale(1.08)}}
 
@@ -145,37 +145,6 @@ body.menu-open .mnav>*{animation:mx-fade-up .4s var(--ease-out) both}
 }
 @media print{.mx-progress,.mx-top{display:none!important}.mx-rv{opacity:1!important;transform:none!important}}
 
-/* ==========================================================================
-   افتتاح الموقع (Intro)
-   كحلي سادة: الشعار واسم الجامعة وأرقام الدليل بظهور تدريجي، وبعدين fade للموقع.
-   ========================================================================== */
-html.ix-on{overflow:hidden}
-.ix{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;color:#fff;background:var(--navy);transition:opacity .7s ease}
-.ix.out{opacity:0;pointer-events:none}
-.ix-in{position:relative;display:grid;justify-items:center;text-align:center;padding:24px;max-width:980px;width:100%}
-
-.ix-core{width:128px;aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-items:center;animation:mx-fade-in-plain .8s ease both}
-.ix-core img{width:74%;height:auto}
-.ix-ey{margin-top:24px;color:var(--gold);font-weight:600;font-size:14px;animation:mx-fade-in-plain .8s .15s ease both}
-.ix-t{margin:8px 0 0;color:#fff;font-size:clamp(28px,4.4vw,46px);line-height:1.3;font-weight:700;animation:mx-fade-in-plain .8s .15s ease both}
-.ix-s{margin-top:6px;color:#D3DCE8;font-size:clamp(15px,2vw,18px);animation:mx-fade-in-plain .8s .15s ease both}
-
-.ix-ax{list-style:none;margin:36px 0 0;padding:28px 0 0;border-top:1px solid #ffffff26;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;width:100%;animation:mx-fade-in-plain .8s .6s ease both}
-.ix-ax li{display:grid;justify-items:center;gap:4px;padding:0 8px}
-.ix-ax .ic{width:22px;height:22px;color:var(--gold)}
-.ix-ax b{font:700 22px/1.2 Inter;color:#fff}
-.ix-ax span{font-size:12.5px;color:#C9D4E3;line-height:1.4}
-.ix-skip{position:absolute;left:24px;bottom:24px;padding:9px 16px;border-radius:999px;border:1px solid #ffffff40;color:#fff;font-size:13.5px;
-  background:#ffffff10;transition:background-color .2s}
-.ix-skip:hover{background:#ffffff26}
-
+/* رابط «مشاهدة الافتتاح» (الافتتاحية نفسها في auth.css) */
 .ix-replay{color:inherit;font-size:13px;opacity:.85;text-decoration:underline;text-underline-offset:3px}
 .ix-replay:hover{opacity:1}
-
-@media (max-width:900px){.ix-ax{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:520px){
-  .ix-core{width:108px}.ix-ey{margin-top:18px}
-  .ix-ax{gap:18px 8px;margin-top:26px;padding-top:22px}.ix-ax li{padding:0 4px}.ix-ax b{font-size:18px}.ix-ax span{font-size:11.5px}
-  .ix-skip{left:50%;transform:translateX(-50%);bottom:18px}
-}
-@media (prefers-reduced-motion:reduce){.ix{display:none}}
