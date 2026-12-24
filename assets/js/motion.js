@@ -168,9 +168,42 @@
     ['.card.rows', ':scope > .row', 'mx-left'],
   ];
 
+  /* ---------------------------------------------------------------------
+   * 2) صور الهيرو: تبديل تلقائي بـ fade كل 5 ثواني، مع نقط وزرار إيقاف
+   * ------------------------------------------------------------------- */
+  const heroSlider = hero => {
+    const box = hero && hero.querySelector('.hero-sl');
+    if (!box || box.dataset.on) return;
+    box.dataset.on = '1';
+    const imgs = [...box.querySelectorAll('img')], ct = hero.querySelector('.hero-ct');
+    const dots = [...ct.querySelectorAll('.dots button')], cap = ct.querySelector('.cap'), pp = ct.querySelector('.pp');
+    let cur = 0, want = 0, timer = 0, paused = reduced();
+    const load = i => { const im = imgs[i]; if (im.dataset.src) { im.src = im.dataset.src; delete im.dataset.src; } return im.decode ? im.decode().catch(() => {}) : Promise.resolve(); };
+    const show = async i => {
+      want = i; await load(i);
+      if (want !== i || !box.isConnected) return;       // المستخدم اختار صورة تانية أو الصفحة اتغيرت
+      cur = i;
+      imgs.forEach((im, k) => { im.classList.toggle('on', k === i); k === i ? im.removeAttribute('aria-hidden') : im.setAttribute('aria-hidden', 'true'); });
+      dots.forEach((d, k) => { d.classList.toggle('on', k === i); k === i ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'); });
+      cap.textContent = imgs[i].alt;
+      load((i + 1) % imgs.length);
+    };
+    const run = () => {
+      clearInterval(timer);
+      pp.classList.toggle('off', paused);
+      pp.setAttribute('aria-label', paused ? 'تشغيل تبديل الصور' : 'إيقاف تبديل الصور');
+      if (!paused) timer = setInterval(() => { if (!box.isConnected) return clearInterval(timer); if (!document.hidden) show((cur + 1) % imgs.length); }, 5000);
+    };
+    dots.forEach((d, i) => d.addEventListener('click', () => { show(i); run(); }));
+    pp.addEventListener('click', () => { paused = !paused; run(); });
+    load(1); run();
+  };
+
   const enhance = () => {
     const main = document.getElementById('main');
     if (!main) return;
+
+    heroSlider(main.querySelector('.hero'));
 
     // المجموعات اللي ليها ترتيب واضح
     REVEAL.forEach(([g, item, kind]) => main.querySelectorAll(g).forEach(grp =>

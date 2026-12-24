@@ -57,7 +57,7 @@ FILES.ranking = [['ranksImg', 'مجلد التصنيف العربي للجامع
 FILES.research = FILES.research.concat(FILES.ranking);
 FILES.reports = FILES.reports.concat([['ranksImg', 'مجلد التصنيف العربي للجامعات'], ['aru', 'مجلد التصنيف العربي للجامعات']]);
 FILES.aru = FILES.ranking.slice(1);
-CHAPTERS.push(['مجلد إضافي', 'التصنيف العربي والدولي للجامعة', 'ranking', 2]);
+CHAPTERS.push(['مجلد إضافي', 'تصنيفات الجامعة', 'ranking', 2]);
 
 /* التصنيف العام · جدول «موقف الجامعة في أبرز التصنيفات» (مكتب رئيس الجامعة)
  * [التصنيف، world|arab، الإصدار، من، إلى (نفس الرقم = مركز محدد، null = فئة مفتوحة +)، الإجمالي، الوحدة، ملاحظة] */
