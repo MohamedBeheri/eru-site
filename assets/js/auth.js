@@ -50,7 +50,7 @@
   /* ---------------------------------------------------------------------
    * الافتتاحية: الشعار بيترسم 3D والأرقام بتظهر مع التعليق الصوتي، وبعدها:
    *   مستخدم مسجّل دخوله وحسابه نشط ← التقرير على طول · غير كده ← صفحة الدخول
-   * مرة واحدة في الجلسة، وفيها تخطٍّ وكتم للصوت. المتصفحات بتمنع الصوت قبل أول ضغطة، علشان كده فيه زر «ابدأ».
+   * مرة واحدة في الجلسة، وفيها تخطٍّ وكتم للصوت. بتبدأ لوحدها؛ ولو المتصفح مانع الصوت قبل أول ضغطة، بيشتغل من نفس اللحظة مع أول لمسة أو ضغطة.
    * الأرقام دي ظاهرة قبل الدخول ومنطوقة في assets/audio/intro.mp3؛ npm run check بيتأكد إنها مطابقة للبيانات.
    * ------------------------------------------------------------------- */
   const NUMS = [[8, 'كليات', 4.6], [13226, 'طالب مقيّد', 5.85], [326, 'بحثًا منشورًا في 2026', 8.2], [69, 'اتفاقية تعاون', 11]], END = 13.3;
@@ -63,15 +63,15 @@
     el.className = 'op'; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'افتتاحية الجامعة المصرية الروسية');
     el.innerHTML = `<div class="op-in"><div class="op-logo"><span class="auth-logo"><img src="assets/img/logo.png" alt="شعار الجامعة المصرية الروسية"></span><canvas aria-hidden="true"></canvas></div>
   <div class="op-t"><p class="auth-ey">العام الجامعي 2025/2026</p><p class="op-h">الجامعة المصرية الروسية</p><p class="auth-s">الدليل الرقمي والتقرير السنوي</p></div>
-  <div class="op-b"><ul>${NUMS.map(n => `<li><b data-n="${n[0]}">${n[0].toLocaleString('en-US')}</b><span>${n[1]}</span></li>`).join('')}</ul>
-  <div class="op-go"><button type="button" class="btn" data-go>ابدأ العرض</button></div></div></div>
+  <div class="op-b"><ul>${NUMS.map(n => `<li><b data-n="${n[0]}">${n[0].toLocaleString('en-US')}</b><span>${n[1]}</span></li>`).join('')}</ul></div></div>
   <button type="button" class="op-x" data-skip>${replay ? 'إغلاق' : signedIn ? 'فتح التقرير مباشرة' : 'الدخول مباشرة'}</button>
   <button type="button" class="op-s" data-snd></button>`;
     document.body.append(el); document.documentElement.classList.add('op-on');
     const q = x => el.querySelector(x), lis = [...el.querySelectorAll('li')], snd = q('[data-snd]'), skip = q('[data-skip]');
     let muted = store('eru-sound') === 'off', ctx, buf, src, gain, d3, t = 0, last = 0, run = false, finish;
     const done = new Promise(r => { finish = r; });
-    const label = () => { snd.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${SPK[muted ? 'off' : 'on']}"/></svg>`; snd.setAttribute('aria-label', muted ? 'تشغيل الصوت' : 'كتم الصوت'); };
+    const blocked = () => !muted && ctx && ctx.state !== 'running';
+    const label = () => { const b = blocked(), off = muted || b; snd.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${SPK[off ? 'off' : 'on']}"/></svg>${b ? '<span>اضغط لتشغيل الصوت</span>' : ''}`; snd.setAttribute('aria-label', off ? 'تشغيل الصوت' : 'كتم الصوت'); };
     const quiet = () => { if (src) { try { src.stop(); } catch (_) {} src = null; } };
     const sound = () => { quiet(); if (muted || !run || !buf || !ctx || t >= buf.duration) return;
       const go = () => { if (muted || !run || src) return; src = ctx.createBufferSource(); src.buffer = buf; src.connect(gain); src.start(0, t); };
@@ -85,12 +85,16 @@
       NUMS.forEach((n, i) => { const k = Math.min(1, Math.max(0, (t - n[2]) / 1.1)), b = lis[i].firstChild; lis[i].classList.toggle('on', k > 0); if (k > 0) b.textContent = Math.round(n[0] * (1 - (1 - k) ** 3)).toLocaleString('en-US'); });
       t >= END ? finish() : requestAnimationFrame(frame);
     };
-    const play = () => { if (run) return; el.classList.remove('gate'); el.classList.add('run'); el.classList.toggle('flat', !d3); run = true; last = performance.now(); sound(); requestAnimationFrame(frame); el.focus({ preventScroll: true }); };
+    const play = () => { if (run) return; el.classList.add('run'); el.classList.toggle('flat', !d3); run = true; last = performance.now(); sound(); requestAnimationFrame(frame); el.focus({ preventScroll: true }); };
     const vis = () => { if (!run) return; if (document.hidden) quiet(); else { last = performance.now(); sound(); } };
-    const key = e => { if (e.key === 'Escape') finish(); if (e.key === 'Enter' && e.target === el && el.classList.contains('gate')) { e.preventDefault(); q('[data-go]').click(); } if (e.key === 'Tab') { const f = [...el.querySelectorAll('button')].filter(b => b.offsetParent), i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); } };
+    const key = e => { if (e.key === 'Escape') finish(); if (e.key === 'Tab') { const f = [...el.querySelectorAll('button')].filter(b => b.offsetParent), i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); } };
     label(); skip.onclick = finish; document.addEventListener('keydown', key); document.addEventListener('visibilitychange', vis);
-    snd.onclick = () => { muted = !muted; store('eru-sound', muted ? 'off' : 'on'); label(); sound(); };
-    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); gain = ctx.createGain(); gain.connect(ctx.destination); } catch (_) {}
+    // أول لمسة أو ضغطة في أي مكان بتفك منع الصوت
+    let freed = 0;
+    const free = () => { if (blocked()) { freed = Date.now(); ctx.resume().catch(() => {}); } };
+    ['pointerdown', 'pointerup', 'keydown'].forEach(n => el.addEventListener(n, free, true));
+    snd.onclick = () => { if (Date.now() - freed < 800) return; muted = !muted; store('eru-sound', muted ? 'off' : 'on'); label(); sound(); };
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)(); gain = ctx.createGain(); gain.connect(ctx.destination); ctx.onstatechange = () => { label(); if (run && !src) sound(); }; } catch (_) {}
     el.focus({ preventScroll: true });
 
     // المجسّم والصوت بيتحمّلوا مع بعض؛ لو واحد فشل أو اتأخر بنكمّل من غيره (الشعار الثابت موجود)
@@ -101,14 +105,7 @@
     const wait = (p, ms) => Promise.race([p, done, new Promise(r => setTimeout(r, ms))]);
     const ready = wait(Promise.all([p3, pa]), 7000);
     let over = false; done.then(() => { over = true; });
-    if (muted || replay || !ctx) { await ready; if (!over) play(); }
-    else {
-      await wait(Promise.all([ready, new Promise(r => setTimeout(r, 150))]), 1200);
-      if (!over) {
-        if (ctx.state === 'running') { await ready; if (!over) play(); }
-        else { el.classList.add('gate'); const go = q('[data-go]'); go.onclick = async () => { ctx.resume().catch(() => {}); go.disabled = true; go.textContent = 'لحظات…'; await ready; if (!over) play(); }; }
-      }
-    }
+    await ready; if (!over) { label(); play(); }
     await done;
     run = false; dead = true; playing = false;
     document.removeEventListener('keydown', key); document.removeEventListener('visibilitychange', vis); document.documentElement.classList.remove('op-on');
