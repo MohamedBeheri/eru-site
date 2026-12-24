@@ -47,15 +47,15 @@ window.ERU_BOT = (() => {
   /* ---------- الشخصية ---------- */
   // رسم الشخصية في auth.js لأنها بتظهر في الافتتاحية وصفحة الدخول قبل تحميل الملف ده
   const EERU = window.ERU_EERU, robot = id => EERU ? EERU.svg(id) : '';
-  const IC = { x: 'M6 6l12 12M18 6L6 18', send: 'M20 12H5M11 6l-6 6 6 6', doc: 'M7 3h7l4 4v14H7zM14 3v4h4', redo: 'M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5' };
+  const IC = { x: 'M6 6l12 12M18 6L6 18', send: 'M20 12H5M11 6l-6 6 6 6', doc: 'M7 3h7l4 4v14H7zM14 3v4h4', redo: 'M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5', guide: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z' };
   const ic = n => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 
   const root = document.createElement('div'); root.className = 'ast'; root.dir = 'rtl';
   root.innerHTML = `<p class="ast-hint" hidden><button type="button" class="ast-hint-x" aria-label="إخفاء">${ic('x')}</button><span><em>هل تبحث عن رقم أو معلومة؟ </em><b>اسأل <bdi>Eeru</bdi></b></span></p>
  <button type="button" class="ast-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="ast-panel" aria-label="اسأل Eeru، مساعد التقرير">${robot('ra')}</button>
  <section class="ast-panel" id="ast-panel" role="dialog" aria-labelledby="ast-t" hidden>
-  <header><span class="ast-face">${robot('rb')}</span><div><h2 id="ast-t"><bdi>Eeru</bdi></h2><p>مساعد التقرير السنوي 2025/2026</p></div>
-   <button type="button" data-a="new" aria-label="محادثة جديدة" title="محادثة جديدة">${ic('redo')}</button><button type="button" data-a="close" aria-label="إغلاق" title="إغلاق">${ic('x')}</button></header>
+  <header><span class="ast-face">${robot('rb')}</span><div><h2 id="ast-t"><bdi>Eeru</bdi></h2><p>مساعد التقرير السنوي</p></div>
+   <button type="button" data-tour="hub" aria-label="دليلك إلى الموقع" title="دليلك إلى الموقع">${ic('guide')}</button><button type="button" data-a="new" aria-label="محادثة جديدة" title="محادثة جديدة">${ic('redo')}</button><button type="button" data-a="close" aria-label="إغلاق" title="إغلاق">${ic('x')}</button></header>
   <div class="ast-log" role="log" aria-live="polite" tabindex="0" aria-label="المحادثة"></div>
   <form><label class="ast-sr" for="ast-q">اكتب سؤالك</label><input id="ast-q" type="text" maxlength="300" autocomplete="off" enterkeyhint="send" placeholder="اسأل عن أي رقم في التقرير"><button type="submit" aria-label="إرسال">${ic('send')}</button></form>
   <p class="ast-foot">يجيب من بيانات هذا التقرير فقط، ولا تُرسل أسئلتك إلى أي جهة.</p></section>`;
@@ -68,6 +68,8 @@ window.ERU_BOT = (() => {
   /* ---------- عرض الإجابة ---------- */
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const chips = a => a && a.length ? `<div class="ast-chips">${a.map(q => `<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>` : '';
+  // أزرار تفتح الجولة أو شرح الصفحة (tour.js)
+  const acts = a => { const T = window.ERU_TOUR; a = T ? a.filter(x => x[0] !== 'page' || T.can(route())) : []; return a.length ? `<div class="ast-acts">${a.map(x => `<button type="button" data-tour="${x[0]}"${x[2] ? ` data-v="${x[2]}"` : ''}>${esc(x[1])}</button>`).join('')}</div>` : ''; };
   const isNum = v => /^[−+\d.,%/ –-]+$/.test(String(v));
   const view = o => {
     let h = ''; const mx = o.bars && Math.max(...o.bars.map(r => r[1]), 1e-9);
@@ -79,6 +81,7 @@ window.ERU_BOT = (() => {
     if (o.more) h += `<p class="ast-more">وهناك ${o.more} أخرى في الصفحة.</p>`;
     if (o.tags) h += `<div class="ast-tags">${o.tags.map(t => `<span dir="auto">${esc(t)}</span>`).join('')}</div>`;
     if (o.note) h += `<p class="ast-note">${esc(o.note)}</p>`;
+    if (o.act) h += acts(o.act);
     if (o.also) h += `<hr>${view(o.also)}`;
     if (o.src && o.src.length) h += `<div class="ast-src">${[...new Set(o.src)].slice(0, 3).map(r => `<a href="#${r}">${ic('doc')}<span>${esc(K.pageName(r))}</span></a>`).join('')}</div>`;
     return h;
@@ -91,7 +94,7 @@ window.ERU_BOT = (() => {
     const P = { admission: ['كم عدد المتقدمين والمقبولين؟', 'أي كلية لها أعلى نسبة قبول؟', 'ما مواعيد التنسيق؟'], grants: ['ما أنواع المنح؟', 'أي كلية حصلت على أعلى قيمة منح؟'], research: ['كم بحثًا على Scopus في 2026؟', 'ما أعلى الأبحاث استشهادًا؟'], hr: ['كم عدد أعضاء هيئة التدريس؟', 'أي كلية بها أكبر عدد من المعيدين؟', 'كم عدد الموظفين الإداريين؟'], ranking: ['ما ترتيب الجامعة في THE؟', 'ما موقع الجامعة عربيًا؟'], aru: ['ما الترتيب المصري للجامعة؟', 'ما محاور التصنيف العربي؟'], partners: ['ما الاتفاقيات الدولية؟', 'ما أحدث الاتفاقيات؟'], activities: ['ما أبرز جوائز الطلاب؟', 'أي شهر كان الأكثر نشاطًا؟'], marketing: ['كم عدد متابعي فيسبوك؟', 'ما أعلى المنشورات في الإعجابات؟'], cafes: ['كم منفذًا داخل الحرم؟'] };
     return n ? [`كم عدد طلاب ${n}؟`, `ما تخصصات ${n}؟`, `كم عدد أعضاء هيئة التدريس في ${n}؟`, `ما جوائز ${n}؟`] : [...(P[r] || []), ...K.start].slice(0, 5);
   };
-  const hello = () => { log.innerHTML = ''; ctx = null; push('bot', `<p>أهلًا بك، أنا <b><bdi>Eeru</bdi></b>. اسألني عن أي رقم أو معلومة في التقرير: الطلاب، والقبول، والمنح، والأبحاث، والتصنيفات، والموارد البشرية، وغيرها.</p>${chips(starters())}`); };
+  const hello = () => { log.innerHTML = ''; ctx = null; push('bot', `<p>أهلًا بك، أنا <b><bdi>Eeru</bdi></b>. اسألني عن أي رقم أو معلومة في التقرير: الطلاب، والقبول، والمنح، والأبحاث، والتصنيفات، والموارد البشرية، وغيرها.</p>${acts([['page', 'اشرح لي هذه الصفحة'], ['hub', 'عرّفني على الموقع']])}${chips(starters())}`); };
   const send = q => {
     q = q.trim(); if (!q || busy) return; inp.value = ''; log.querySelectorAll('.ast-chips').forEach(e => e.remove());
     const me = push('me', ''); me.textContent = q; const w = push('bot wait', '<i></i><i></i><i></i><span class="ast-sr">يبحث في التقرير</span>'); down(me); mood('think');
@@ -110,12 +113,13 @@ window.ERU_BOT = (() => {
   $('.ast-hint-x').addEventListener('click', hideHint); hint.querySelector('span').addEventListener('click', open);
   $('form').addEventListener('submit', e => { e.preventDefault(); send(inp.value); });
   panel.addEventListener('click', e => {
-    const q = e.target.closest('[data-q]'), a = e.target.closest('[data-a]'), l = e.target.closest('a[href^="#"]');
+    const q = e.target.closest('[data-q]'), a = e.target.closest('[data-a]'), l = e.target.closest('a[href^="#"]'), g = e.target.closest('[data-tour]');
+    if (g) { const T = window.ERU_TOUR; close(false); if (T) g.dataset.tour === 'stop' ? T.tour(g.dataset.v) : T[g.dataset.tour](); return; }
     if (q) { send(q.dataset.q); if (matchMedia('(hover:hover)').matches) inp.focus(); } else if (a) { if (a.dataset.a === 'close') close(); else { clearTimeout(busy); busy = 0; hello(); mood('happy'); inp.focus(); } } else if (l && innerWidth <= 640) close(false);
   });
   root.addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen) { e.stopPropagation(); close(); } });
   mood('idle');
   let seen = 0; try { seen = sessionStorage.getItem('eru-ast'); } catch (e) { /* تصفح خاص */ }
-  if (!seen) setTimeout(() => { if (!isOpen) hint.hidden = false; setTimeout(hideHint, 9000); }, 3500);
+  if (!seen) setTimeout(() => { if (!isOpen && !(window.ERU_TOUR && window.ERU_TOUR.first)) hint.hidden = false; setTimeout(hideHint, 9000); }, 3500);
   return { open, close, extract, prepare };
 })();

@@ -1,0 +1,72 @@
+/* جولة Eeru: الإضاءة على الهدف، والكارت، ودليل الموقع (الكود في assets/js/tour.js) */
+.tr{position:fixed;inset:0;z-index:90;font-family:Inter,Cairo,sans-serif;color:var(--text);pointer-events:none}
+.tr[hidden],.tr-note[hidden]{display:none}
+.tr button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.tr-shut{position:absolute;inset:0;pointer-events:auto}
+.tr-hole{position:absolute;left:0;top:0;border-radius:14px;box-shadow:0 0 0 3px var(--gold),0 0 0 8px rgba(228,185,107,.28),0 0 0 200vmax rgba(14,31,54,.66);animation:tr-fade .35s}
+.tr.mid .tr-hole{box-shadow:0 0 0 200vmax rgba(14,31,54,.72)}
+.tr-go{position:absolute;left:0;top:0;display:flex;align-items:flex-end;gap:14px;will-change:transform;pointer-events:none}
+.tr .tr-e{position:relative;left:auto;bottom:auto;width:112px;flex:none;transition:opacity .25s,scale .45s cubic-bezier(.3,1.6,.5,1)}
+.tr .tr-e svg{filter:drop-shadow(0 10px 14px rgba(11,24,43,.5))}
+.tr.seat .tr-e{opacity:0;scale:.3}
+.tr-card{position:relative;width:372px;box-sizing:border-box;background:#fff;border-radius:20px;padding:18px 20px 18px;box-shadow:0 20px 50px rgba(11,24,43,.35);pointer-events:auto;outline:0;transition:opacity .2s}
+.tr-card::before{content:"";position:absolute;right:-7px;bottom:38px;width:16px;height:16px;background:#fff;border-radius:3px;transform:rotate(45deg)}
+.tr.seat .tr-card::before{display:none}
+.tr.hop .tr-card{opacity:.55}
+.tr :focus-visible,.tr-note :focus-visible{outline:3px solid var(--gold);outline-offset:2px}.tr .tr-card:focus-visible{outline:0}
+.tr-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-6px 0 2px;font-size:13px;color:var(--mute)}
+.tr .tr-x{width:36px;height:36px;margin-inline-end:-8px;border-radius:10px;display:grid;place-items:center;color:var(--mute);flex:none}
+.tr .tr-x:hover{background:var(--navy-50);color:var(--navy)}.tr-x svg{width:18px;height:18px}
+.tr-card h2{margin:0 0 4px;font-size:19px;line-height:1.5;font-weight:700;color:var(--head)}
+.tr-card p{margin:0;font-size:15px;line-height:1.85}
+.tr-card kbd{font:600 12px Inter;background:var(--bg);border:1px solid var(--line2);border-radius:6px;padding:2px 7px}
+.tr-card .tr-ask{display:flex;align-items:center;gap:8px;margin-top:12px;padding:9px 12px;border-radius:12px;background:#FBF3E2;color:#6B4A10;font-size:14.5px;font-weight:600;line-height:1.6}
+.tr-ask svg{width:20px;height:20px;flex:none}.tr-card .tr-ask.ok{background:#E6F4EC;color:#14633A}
+.tr-bar{display:flex;gap:5px;margin:16px 0 14px}.tr-bar i{flex:1;height:4px;border-radius:2px;background:var(--navy-50);transition:background .3s}.tr-bar .on{background:var(--gold)}
+.tr-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tr .tr-main,.tr .tr-sub{min-height:44px;padding:0 20px;border-radius:12px;font-size:15px;font-weight:600}
+.tr .tr-main{background:var(--burg);color:#fff}.tr .tr-main:hover{filter:brightness(1.1)}
+.tr .tr-sub{border:1px solid #C5D2E1;color:var(--navy)}.tr .tr-sub:hover{background:var(--navy-50)}
+.tr .tr-lnk{margin-inline-start:auto;min-height:44px;font-size:13.5px;color:var(--mute)}.tr .tr-lnk:hover{color:var(--navy);text-decoration:underline}
+.tr-main.beat{animation:tr-beat .9s ease-in-out 3}
+@keyframes tr-beat{50%{box-shadow:0 0 0 7px rgba(165,42,67,.2)}}
+@keyframes tr-fade{from{opacity:0}}
+
+/* في نص الشاشة: الدعوة والختام والدليل */
+.tr.mid .tr-e{width:172px}.tr.mid .tr-card{width:430px;padding:26px 28px}
+.tr.mid .tr-card h2{font-size:25px}.tr.mid .tr-card>p{font-size:16px}.tr.mid .tr-act{margin-top:20px}
+.tr.mid.hub .tr-e{width:140px}.tr.hub .tr-card{width:min(640px,calc(100vw - 200px));max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);overflow-y:auto;overscroll-behavior:contain}
+.tr.hub .tr-card::before{display:none}
+.tr.hub .tr-x{position:absolute;left:16px;top:16px;margin:0}
+.tr.hub .tr-act{margin-top:16px}
+.tr-pro{height:6px;border-radius:3px;background:var(--navy-50);margin-top:12px;overflow:hidden}.tr-pro i{display:block;height:100%;border-radius:3px;background:var(--gold)}
+.tr-card h3{margin:22px 0 8px;font-size:15px;font-weight:700;color:var(--head)}
+.tr-card ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
+.tr li button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 8px;border-radius:10px;text-align:right;font-size:14.5px;line-height:1.5;color:var(--navy)}
+.tr li button:hover{background:var(--navy-50)}
+.tr li i{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid #C5D2E1;box-sizing:border-box;display:grid;place-items:center}
+.tr li .ok i{background:var(--navy);border-color:var(--navy);color:#fff}.tr li i svg{width:13px;height:13px;stroke-width:3}
+.tr li small{display:block;font-size:12.5px;color:var(--mute)}
+
+/* فقاعة جنب زر Eeru */
+.tr-note{position:fixed;right:110px;bottom:36px;z-index:40;display:flex;align-items:center;gap:10px;max-width:min(440px,calc(100vw - 140px));background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh-lg);padding:8px 14px;font:500 14px/1.6 Inter,Cairo,sans-serif;color:var(--text);animation:ast-up .4s var(--ease-out)}
+.tr-note button{font:inherit;border:0;background:none;cursor:pointer;min-height:36px}
+.tr-note .tr-yes{font-weight:700;color:#fff;background:var(--burg);border-radius:10px;padding:0 14px;white-space:nowrap}
+.tr-note .tr-no{width:28px;padding:0;display:grid;place-items:center;color:var(--mute);flex:none}.tr-no svg{width:15px;height:15px}
+
+/* أثناء الجولة Eeru واقف جنب الكارت، فزره بيختفي لحد ما يرجع */
+.tr-on .ast:not(.open) .ast-btn{scale:0}.tr-on.tr-seat .ast:not(.open) .ast-btn{scale:1}
+.tr-on .ast-hint,.tr-on .mx-top{visibility:hidden}
+
+@media (max-width:760px){
+ .tr-go,.tr.mid .tr-go{flex-direction:column;align-items:flex-start;gap:0;width:100vw}
+ .tr .tr-e,.tr.mid.hub .tr-e{width:70px;margin:0 22px -9px 0;z-index:1}.tr.mid .tr-e{width:124px}
+ .tr .tr-card,.tr.mid .tr-card,.tr.hub .tr-card{width:calc(100vw - 24px);margin:0 12px}
+ .tr-card::before{display:none}.tr-card{padding:14px 16px}.tr.mid .tr-card{padding:22px 20px}
+ .tr-card h2{font-size:17.5px}.tr-card p{font-size:14.5px;line-height:1.75}.tr-bar{margin:12px 0}
+ .tr.hub .tr-card{max-height:calc(100vh - 104px);max-height:calc(100dvh - 104px)}.tr.hub .tr-card ul{grid-template-columns:1fr}
+ .tr-note{right:84px;bottom:88px;max-width:calc(100vw - 100px);font-size:13px;padding:6px 10px;gap:6px}
+ .tr-note .tr-yes{padding:0 10px}
+}
+@media (prefers-reduced-motion:reduce){.tr *,.tr-note{animation:none!important;transition:none!important}}
+@media print{.tr,.tr-note{display:none!important}}

@@ -708,7 +708,7 @@ PG.search=q=>{const t=q.trim().toLowerCase();const idx=[...NAV.map(n=>[n[1],'ق�
 const toast=(kind,title,sub)=>{const t=document.createElement('div');t.className='toast '+(kind==='ok'?'ok':'er');t.innerHTML=`<span class="s">${I(kind==='ok'?'check':'alert')}</span><span><b>${title}</b><small>${sub}</small></span><button class="tx" aria-label="إغلاق">${I('x')}</button>`;t.querySelector('.tx').onclick=()=>t.remove();document.getElementById('toasts').append(t);setTimeout(()=>t.remove(),5000)};
 const closeModal=()=>document.querySelectorAll('.mdl').forEach(m=>m.remove());
 const modal=(title,body)=>{closeModal();const m=document.createElement('div');m.className='mdl';m.innerHTML=`<div class="mdl-b card" role="dialog" aria-modal="true" aria-label="${title}"><div class="card-h"><h3>${title}</h3><button class="iconbtn" data-act="mclose" aria-label="إغلاق">${I('x')}</button></div>${body}</div>`;m.addEventListener('click',e=>{if(e.target===m)closeModal()});document.body.append(m);(m.querySelector('input')||m.querySelector('button')).focus()};
-const HELP=`<div class="list2">${['القائمة العلوية تنقلك بين الأقسام، وسهم "تقارير الجامعة" يفتح قائمة التقارير ويغلقها.','زر "ملفات الصفحة" يعرض الملفات الأصلية الخاصة بالصفحة الحالية فقط، مع "فتح" و"تحميل".','في التقارير الطويلة، استخدم قائمة "في هذا التقرير" للانتقال إلى أي جزء، ويفتحها السهم ويغلقها.','أسفل كل تقرير وكل كلية سهمان للانتقال للسابق والتالي.','اضغط Ctrl + K في أي وقت للبحث في الموقع.'].map(t=>`<div>${I('check')}<span>${t}</span></div>`).join('')}</div>`;
+const HELP=`<div class="list2">${['القائمة العلوية تنقلك بين الأقسام، وسهم "تقارير الجامعة" يفتح قائمة التقارير ويغلقها.','زر "ملفات الصفحة" يعرض الملفات الأصلية الخاصة بالصفحة الحالية فقط، مع "فتح" و"تحميل".','في التقارير الطويلة، استخدم قائمة "في هذا التقرير" للانتقال إلى أي جزء، ويفتحها السهم ويغلقها.','أسفل كل تقرير وكل كلية سهمان للانتقال للسابق والتالي.','اضغط Ctrl + K في أي وقت للبحث في الموقع.'].map(t=>`<div>${I('check')}<span>${t}</span></div>`).join('')}</div><div class="acts" style="margin-top:16px"><button class="btn btn-accent" data-act="tour">جولة في الموقع مع <bdi>Eeru</bdi></button></div>`;
 const SEARCH_M=`<form data-form="search" role="search" style="display:flex;gap:8px"><label class="field" style="min-width:0">${I('search')}<input name="q" type="search" placeholder="ابحث عن كلية، تقرير، بحث، أو كافيه…" aria-label="بحث"></label><button class="btn btn-accent" type="submit">بحث</button></form>`;
 
 /* ---------- filters ---------- */
@@ -906,6 +906,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-act]');
    if(innerWidth<900)document.getElementById('facchart').scrollIntoView({behavior:'smooth',block:'start'});break}
   case 'tab':S.tab=+v;document.querySelectorAll('[data-act=tab]').forEach(t=>{t.classList.toggle('on',t===a);t.setAttribute('aria-selected',t===a)});document.getElementById('tabp').innerHTML=S.tabs[S.tab][1]();break;
   case 'pdf':e.preventDefault();savePDF();break;
+  case 'tour':closeModal();if(window.ERU_TOUR)ERU_TOUR.hub();break;
   case 'help':e.preventDefault();setMenu(false);modal('دليل الاستخدام',HELP);break;
   case 'search-open':setMenu(false);modal('البحث في الموقع',SEARCH_M);break;
   case 'mclose':closeModal();break;

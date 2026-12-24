@@ -27,7 +27,7 @@
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------------------------------------------------------------------
-   * Eeru: شخصية المساعد. بتظهر في الافتتاحية، تقول «باي باي»، وتنط لمكانها تحت على اليمين:
+   * Eeru: شخصية المساعد. بتظهر في الافتتاحية، ترحب بالزائر، وتنط لمكانها تحت على اليمين:
    *   قبل الدخول ← زر صغير (.hr-dock) في نفس مكان المساعد · بعد الدخول ← assistant.js بيستلم المكان (adopt)
    * طول الافتتاحية الكلاس hr-fly على html بيخفي زر المساعد لحد ما Eeru يوصل.
    * ------------------------------------------------------------------- */
@@ -85,7 +85,7 @@ ${full ? '<g class="b-legs"><ellipse cx="39.5" cy="92.5" rx="7.5" ry="4.2" fill=
     an.onfinish = end; setTimeout(end, 2600);
   }
   // assistant.js بينادي adopt أول ما زر المساعد يتعمل: true = Eeru موجود أو في الطريق، فمفيش حركة ظهور تانية
-  window.ERU_EERU = { svg: eeru, adopt: () => { const was = staged || flying || !!document.querySelector('.hr-dock'); if (!flying) dropDock(); return was; } };
+  window.ERU_EERU = { svg: eeru, hop, wave, adopt: () => { const was = staged || flying || !!document.querySelector('.hr-dock'); if (!flying) dropDock(); return was; } };
 
   // صور خلفية الدخول (مباني ولقطة عامة من فوق، من غير وشوش): [الملف، التعليق]
   const PHOTOS = [['campus', 'حرم الجامعة بمدينة بدر'], ['pharmacy', 'كلية الصيدلة'], ['dentistry', 'كلية طب الفم والأسنان'], ['graduation', 'حفل التخرج 2026']];
@@ -116,7 +116,7 @@ ${full ? '<g class="b-legs"><ellipse cx="39.5" cy="92.5" rx="7.5" ry="4.2" fill=
    * الأرقام دي ظاهرة قبل الدخول ومنطوقة في assets/audio/intro.mp3؛ npm run check بيتأكد إنها مطابقة للبيانات.
    * ------------------------------------------------------------------- */
   const NUMS = [[8, 'كليات', 5.05], [13226, 'طالب مقيّد', 6.6], [326, 'بحثًا منشورًا في 2026', 9.1], [69, 'اتفاقية تعاون', 12.1]], END = 17.1;
-  const TITLE = 2.4, MOVE = 4.5, SHOTS = [[MOVE, 1], [6.45, 3], [8.95, 2], [11.9, 0]], HI = 5.9, BYE = 14.9;   // HI/BYE: ظهور Eeru ووداعه · [الثانية، رقم الصورة في PHOTOS]
+  const TITLE = 2.4, MOVE = 4.5, SHOTS = [[MOVE, 1], [6.45, 3], [8.95, 2], [11.9, 0]], HI = 5.9, WEL = 14.9;   // HI/WEL: ظهور Eeru وترحيبه · [الثانية، رقم الصورة في PHOTOS]
   const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (_) { return null; } };
   const SPK = { on: 'M11 5 6 9H3v6h3l5 4z M15.5 8.5a5 5 0 0 1 0 7 M18.5 5.5a9 9 0 0 1 0 13', off: 'M11 5 6 9H3v6h3l5 4z M16 9.5l5 5 M21 9.5l-5 5' };
   let playing = false;
@@ -143,7 +143,7 @@ ${full ? '<g class="b-legs"><ellipse cx="39.5" cy="92.5" rx="7.5" ry="4.2" fill=
   <div class="op-c"><button type="button" data-snd></button><button type="button" data-skip>${replay ? 'إغلاق' : signedIn ? 'فتح التقرير' : 'تخطي المقدمة'}</button></div>`;
     document.body.append(el); HR.add('op-on', 'hr-fly'); staged = true;
     const q = x => el.querySelector(x), lis = [...el.querySelectorAll('li')], snd = q('[data-snd]'), skip = q('[data-skip]');
-    const her = q('.hr'), hsv = her.querySelector('svg'); let step = -1, bye = false, chat = 0, byeBuf, byeSrc;
+    const her = q('.hr'), hsv = her.querySelector('svg'); let step = -1, wel = false, chat = 0, welBuf, welSrc;
     let muted = store('eru-sound') === 'off', ctx, buf, src, gain, d3, t = 0, last = 0, run = false, finish;
     const done = new Promise(r => { finish = r; });
     const blocked = () => !muted && ctx && ctx.state !== 'running';
@@ -155,9 +155,9 @@ ${full ? '<g class="b-legs"><ellipse cx="39.5" cy="92.5" rx="7.5" ry="4.2" fill=
       logo.style.transform = `translate(${(x - L / 2).toFixed(1)}px,${(cy - L / 2).toFixed(1)}px) scale(${k.toFixed(4)})`; q('.op-t').style.top = (y + L / 2) + 'px'; };
     place(); addEventListener('resize', place);
     const label = () => { const b = blocked(), off = muted || b; snd.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${SPK[off ? 'off' : 'on']}"/></svg>${b ? '<span>اضغط لتشغيل الصوت</span>' : ''}`; snd.setAttribute('aria-label', off ? 'تشغيل الصوت' : 'كتم الصوت'); };
-    her.querySelector('button').onclick = () => { hop(hsv, 22); if (!bye) { wave(her); say(her, CHAT[chat++ % CHAT.length], 2400); } };
-    const sayBye = () => { if (byeSrc || muted || !byeBuf || !ctx || ctx.state !== 'running') return; byeSrc = ctx.createBufferSource(); byeSrc.buffer = byeBuf; byeSrc.connect(gain); byeSrc.start(); };
-    const quiet = () => { if (byeSrc) { try { byeSrc.stop(); } catch (_) {} } if (src) { try { src.stop(); } catch (_) {} src = null; } };
+    her.querySelector('button').onclick = () => { hop(hsv, 22); if (!wel) { wave(her); say(her, CHAT[chat++ % CHAT.length], 2400); } };
+    const sayWel = () => { if (welSrc || muted || !welBuf || !ctx || ctx.state !== 'running') return; welSrc = ctx.createBufferSource(); welSrc.buffer = welBuf; welSrc.connect(gain); welSrc.start(); };
+    const quiet = () => { if (welSrc) { try { welSrc.stop(); } catch (_) {} } if (src) { try { src.stop(); } catch (_) {} src = null; } };
     const sound = () => { quiet(); if (muted || !run || !buf || !ctx || t >= buf.duration) return;
       const go = () => { if (muted || !run || src) return; src = ctx.createBufferSource(); src.buffer = buf; src.connect(gain); src.start(0, t); };
       ctx.state === 'running' ? go() : ctx.resume().then(go, () => {}); };
@@ -174,8 +174,8 @@ ${full ? '<g class="b-legs"><ellipse cx="39.5" cy="92.5" rx="7.5" ry="4.2" fill=
       NUMS.forEach((n, i) => { const k = Math.min(1, Math.max(0, (t - n[2]) / 1.1)), b = lis[i].firstChild; lis[i].classList.toggle('on', k > 0); lis[i].classList.toggle('now', k > 0 && !(NUMS[i + 1] && t > NUMS[i + 1][2])); if (k > 0) b.textContent = Math.round(n[0] * (1 - (1 - k) ** 3)).toLocaleString('en-US'); });
       if (t > HI && her.hidden) { her.hidden = false; say(her, HELLO, 2600); wave(her); }
       let st = -1; NUMS.forEach((n, i) => { if (t > n[2] + .9) st = i; });
-      if (st !== step) { step = st; if (st > 0 && !bye) hop(hsv, 9); }          // نطّة صغيرة مع كل رقم
-      if (t > BYE && !bye) { bye = true; her.classList.add('bye'); say(her, 'باي باي!'); hop(hsv, 12); sayBye(); }
+      if (st !== step) { step = st; if (st > 0 && !wel) hop(hsv, 9); }          // نطّة صغيرة مع كل رقم
+      if (t > WEL && !wel) { wel = true; her.classList.add('wel'); say(her, 'أهلًا ومرحبًا بكم!'); hop(hsv, 12); sayWel(); }
       t >= END ? finish() : requestAnimationFrame(frame);
     };
     const play = () => { if (run) return; el.classList.add('run'); el.classList.toggle('flat', !d3); run = true; last = performance.now(); sound(); requestAnimationFrame(frame); el.focus({ preventScroll: true }); };
@@ -195,7 +195,7 @@ ${full ? '<g class="b-legs"><ellipse cx="39.5" cy="92.5" rx="7.5" ry="4.2" fill=
     let dead = false;
     const p3 = lib.then(() => window.ERU_INTRO3D(q('canvas'), 'assets/img/logo-text.png')).then(k => { if (dead || run) return k.dispose(); d3 = k; k.seek(0); }).catch(() => {});
     const pa = ctx ? fetch('assets/audio/intro.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))).then(b => { buf = b; if (run) sound(); }).catch(() => {}) : null;
-    if (ctx) fetch('assets/audio/eeru-bye.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))).then(b => { byeBuf = b; }).catch(() => {});
+    if (ctx) fetch('assets/audio/eeru-welcome.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => ctx.decodeAudioData(b, ok, no))).then(b => { welBuf = b; }).catch(() => {});
     const wait = (p, ms) => Promise.race([p, done, new Promise(r => setTimeout(r, ms))]);
     const ready = wait(Promise.all([p3, pa]), 7000);
     let over = false; done.then(() => { over = true; });
