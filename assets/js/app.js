@@ -615,6 +615,7 @@ ${nt(`حُذف من القائمة بندان مكرران حرفيًا (31 و32
 
 /* ---------- التصنيف العربي للجامعات (ARU) · البيانات في data/ranking.js ---------- */
 const f2=v=>Number(v).toFixed(2),aruPct=(v,m)=>f2(v/m*100)+'%',aruRank=y=>y[3]===y[4]?String(y[3]):`${y[3]}–${y[4]}`;
+const rkFiles=a=>`<div class="rk-files">${a.map(k=>`<div class="fileitem"><span class="ft ${D[k][1]}">${FT[D[k][1]]}</span><div><b>${D[k][0]}</b><small>${FT[D[k][1]]} · ${N(D[k][2])}</small></div><div class="a">${drvBtns(k)}</div></div>`).join('')}</div>`;
 const drvBtns=k=>`<a class="btn btn-primary" href="${view(D[k][3])}" target="_blank" rel="noopener">${I('eye')}فتح على Google Drive</a><a class="btn btn-secondary" href="${dl(D[k][3])}" target="_blank" rel="noopener" data-act="dl" data-name="${esc(D[k][0])}" data-size="${D[k][2]}">${I('download')}تحميل</a>`;
 const aruTeaser=()=>{const y=ARU_YRS.at(-1),w=RANKS[0];return `<div class="card card-b rk rk-tz"><span class="tile">${I('trophy','lg')}</span><div><h3>التصنيف العربي والدولي للجامعة</h3><p>موقف الجامعة في ${nf(RANKS.length)} تصنيفًا عالميًا وعربيًا، منها الفئة ${N(rkVal(w))} في تصنيف ${N('THE')} العالمي ${N(w[2])}، و${N(f2(y[6]))} درجة من ${N('1000')} في التصنيف العربي للجامعات ${N(y[0])}.</p></div><a class="btn btn-primary" href="#ranking">عرض التصنيفات ${I('chev')}</a></div>`};
 /* التصنيف العام: كل التصنيفات العالمية والعربية */
@@ -629,8 +630,9 @@ PG.ranking=()=>{const G=['world','arab'].map(k=>RANKS.filter(r=>r[1]===k)),y=ARU
  <div class="stats">${[['trophy',nf(RANKS.length),`تصنيفًا: ${nf(G[0].length)} عالمية و${nf(G[1].length)} عربية`],st('globe','Times Higher Education (THE WUR)','الفئة في تصنيف THE العالمي 2027','إدراج للمرة الأولى'),st('award','THE Arab University Rankings','الفئة في تصنيف THE العربي 2027'),st('building','UI GreenMetric World University Rankings','المركز في تصنيف GreenMetric 2026 للجامعات الخضراء')].map(stat).join('')}</div>
  ${list(G[0],'g-1','التصنيفات العالمية',`${nf(G[0].length)} تصنيفات · موقع الجامعة بين إجمالي المؤسسات المدرجة في كل تصنيف`,nt('تختلف منهجيات التصنيفات ومعاييرها وأعداد المؤسسات المدرجة فيها، ولذلك يُقرأ موقع الجامعة داخل كل تصنيف على حدة، ولا تصح المقارنة المباشرة بين تصنيف وآخر.'))}
  ${list(G[1],'g-2','التصنيفات العربية',`${nf(G[1].length)} تصنيفات · موقع الجامعة بين الجامعات العربية المدرجة`,nt(`نتيجة تصنيف اتحاد الجامعات العربية وفق إصدار ${N(y[0])}، وكانت الجامعة في المركز ${N(aruRank(p))} من ${nf(p[1])} جامعة في إصدار ${N(p[0])}. <a class="link" href="#aru">عرض التحليل التفصيلي</a>`))}
+ ${card('الملفات الأصلية','محفوظة على Google Drive في مجلد التصنيف داخل ERU LINK files',rkFiles(['ranksImg','aru']),'','g-3')}
  <a class="card pnb" href="#aru"><img src="assets/img/aru.png" alt="شعار التصنيف العربي للجامعات" width="90" height="72"><span><small>التحليل الاستراتيجي 2023 – 2026</small><b>أداء الجامعة في التصنيف العربي للجامعات (ARU)</b></span>${I('chev','lg')}</a>
- <p class="src-l">${I('file')}<span>المصدر: جدول موقف الجامعة في أبرز التصنيفات، مكتب رئيس الجامعة؛ ونتيجة تصنيف اتحاد الجامعات العربية من تقرير التحليل الاستراتيجي (ARU).</span></p>
+ <p class="src-l">${I('file')}<span>المصدر: جدول موقف الجامعة في أبرز التصنيفات، مكتب رئيس الجامعة؛ أما نتيجة تصنيف اتحاد الجامعات العربية فمحدّثة إلى إصدار 2026 من تقرير التحليل الاستراتيجي (ARU)، ويعرض الجدول الأصلي نتيجة إصدار 2025.</span></p>
  ${pn('ranking')}
 </div></div>`};
 PG.aru=()=>{const Y=ARU_YRS,y=Y.at(-1),p=Y.at(-2),A=ARU_AX,gain=y[6]-p[6],best=[...A].sort((a,b)=>b[5]/b[1]-a[5]/a[1])[0],mx=Math.max(...Y.map(r=>r[6]));
@@ -658,7 +660,7 @@ ${nt('يشير التقرير إلى أن ارتفاع الدرجة وحده ل�
   ${card('الأولويات والإجراءات المقترحة','ترتيب الأولويات وفق حجم الفجوة في كل محور ووزنه النسبي',`<ol class="rk-pri">${ARU_PRI.map((x,i)=>`<li><span class="n">${i+1}</span><b>${x[0]}</b><span class="badge ${x[2]}">${x[1]}</span><span class="v">${N(x[3])}</span></li>`).join('')}</ol><div class="tbl-w"><table class="ac-tb rk-act"><thead><tr><th>المجال</th><th>الإجراءات المقترحة</th></tr></thead><tbody>${ARU_ACT.map(x=>`<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join('')}</tbody></table></div>`,'','r-6')}
   ${card('المستهدفات المقترحة للإصدار القادم','نتيجة 2026 مقارنة بالنطاق المستهدف لكل محور',`<div class="rk-tg">${[...A.map(a=>[a[0],a[1],a[5]]),['الإجمالي',1000,y[6]]].map((a,i)=>{const g=ARU_TGT[i];return `<div class="r${i===4?' tot':''}" data-tip="${a[0]}: ${f2(a[2])} في 2026، والمستهدف ${g[0]}–${g[1]}"><span class="l">${a[0]}</span><span class="t"><i style="width:${(a[2]/a[1]*100).toFixed(1)}%"></i><u style="right:${(g[0]/a[1]*100).toFixed(1)}%;width:${((g[1]-g[0])/a[1]*100).toFixed(1)}%"></u></span><span class="v">${N(f2(a[2]))}</span><span class="g">${N(g[0]+'–'+g[1])}</span></div>`}).join('')}<div class="lgd"><span><i></i>نتيجة ${N('2026')}</span><span><u></u>النطاق المستهدف</span></div></div>${nt('مستهدفات تخطيطية مقترحة في التقرير، تُراجع بعد الاطلاع على التوزيع الفعلي لدرجات الجامعات المنافسة، وتُربط بخطة تحسين كل مؤشر على حدة.')}`,'','r-7')}
   ${card('التوصية المؤسسية','«الجامعة المصرية الروسية نحو التميز والتنافسية في التصنيف العربي للجامعات» · خطة تطوير الأداء المؤسسي 2027–2029',`<div class="list2">${ARU_PLAN.map(x=>`<div>${I('check')}<span>${x}</span></div>`).join('')}</div>`,'','r-8')}
-  ${card('الملفات الأصلية','محفوظة على Google Drive في مجلد التصنيف داخل ERU LINK files',`<div class="rk-files">${['aru','aruImg'].map(k=>`<div class="fileitem"><span class="ft ${D[k][1]}">${FT[D[k][1]]}</span><div><b>${D[k][0]}</b><small>${FT[D[k][1]]} · ${N(D[k][2])}</small></div><div class="a">${drvBtns(k)}</div></div>`).join('')}</div>`,'','r-9')}
+  ${card('الملفات الأصلية','محفوظة على Google Drive في مجلد التصنيف داخل ERU LINK files',rkFiles(['aru','aruImg']),'','r-9')}
   ${srcLine('aru')}
   ${pn('aru')}
  </div>
@@ -739,7 +741,7 @@ const buildPrint=()=>{const raw=decodeURIComponent((location.hash||'#home').slic
  t.querySelectorAll('.stat .v').forEach(v=>v.textContent.trim().length>8&&v.classList.add('lg'));
  if(pg==='activities'){const box=t.querySelector('#actlist');if(box)box.innerHTML=[26,25].map(p=>`<h4 class="act-m">${ACT_PERIOD[p][0]}</h4>${actTable(ACT_PERIOD[p][1])}${actSrc(ACT_PERIOD[p][2])}`).join('')}
  if(pg==='marketing'){const box=t.querySelector('#mklist');if(box)box.innerHTML=mkTable(MKT,true)}
- t.querySelectorAll('.acts,.tabs,select,.chips,.toolbar,.pn,.snav,.fempty,.pager,.crumbs,[data-act=fav],.popular,form,.search,input,.ix-replay,.areas,.btn,button').forEach(e=>e.remove());
+ t.querySelectorAll('#g-3,.acts,.tabs,select,.chips,.toolbar,.pn,.snav,.fempty,.pager,.crumbs,[data-act=fav],.popular,form,.search,input,.ix-replay,.areas,.btn,button').forEach(e=>e.remove());
  t.querySelectorAll('details').forEach(d=>{const b=document.createElement('div'),s=d.querySelector(':scope>summary');b.className='p-det';if(s){const h=document.createElement('h4');h.innerHTML=s.innerHTML;b.append(h);s.remove()}b.append(...d.childNodes);d.replaceWith(b)});
  /* html2canvas بيلزق الكلمات الإنجليزية في السطر العربي، فبنربط العبارة القصيرة بمسافات غير منقسمة */
  {const w=document.createTreeWalker(t,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(n.parentElement.closest('.p-pubs,.mk-full'))continue;const v=n.nodeValue.replace(/[A-Za-z][A-Za-z0-9&.:+'’–-]*(?: (?:&|–|-|[A-Za-z0-9][A-Za-z0-9&.:+'’–-]*))+/g,m=>m.length<=44?m.replace(/ /g,'\u00a0'):m);if(v!==n.nodeValue)n.nodeValue=v}}

@@ -161,5 +161,5 @@
 .pdfdoc .rk-all .ax{margin-inline:268px 164px;font-size:9.5px}
 .pdfdoc a.pnb{display:none!important}
 .pdfdoc .rk-all .nm b{font-size:12px}
-.pdfdoc .rk-gen .link,.pdfdoc .rk .src-l .link{display:none}
+.pdfdoc .src-l a.link[href="#aru"]{display:none}
 .pdfdoc .card.stat .v.lg{font-size:21px;white-space:nowrap}

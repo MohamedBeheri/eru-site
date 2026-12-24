@@ -47,15 +47,16 @@ const ARU_PLAN = [
   'إعداد تقرير سنوي يقارن النتائج الفعلية بالمستهدفات ويقيس العائد من كل مبادرة',
   'ربط خطط التطوير والموارد المخصصة للكليات بمساهمتها في تحقيق مستهدفات التصنيف'
 ];
-/* الملفان الأصليان على درايف (مجلد التصنيف داخل ERU LINK files) */
+/* الملفات الأصلية على درايف (مجلد التصنيف داخل ERU LINK files) */
 Object.assign(D, {
   aru: ['التحليل الاستراتيجي لأداء الجامعة المصرية الروسية في التصنيف العربي للجامعات', 'pdf', '726 KB', '1vFIiyWzUeV9VaVq9kzaxCmjNqeAnflLH'],
-  aruImg: ['نتائج الجامعة المنشورة في إصدارات التصنيف العربي 2023 – 2026', 'img', '132 KB', '1vZfESHwpRBE4t3N8QVvNudX2qHHRhN5Z']
+  aruImg: ['نتائج الجامعة المنشورة في إصدارات التصنيف العربي 2023 – 2026', 'img', '132 KB', '1vZfESHwpRBE4t3N8QVvNudX2qHHRhN5Z'],
+  ranksImg: ['جدول موقف الجامعة في أبرز التصنيفات العالمية والعربية', 'img', '97 KB', '1Ink0QTzQwL6yRtk-ZCWJh9Buum9G_Zbw']
 });
-FILES.ranking = [['aru', 'مجلد التصنيف العربي للجامعات'], ['aruImg', 'مجلد التصنيف العربي للجامعات']];
+FILES.ranking = [['ranksImg', 'مجلد التصنيف العربي للجامعات'], ['aru', 'مجلد التصنيف العربي للجامعات'], ['aruImg', 'مجلد التصنيف العربي للجامعات']];
 FILES.research = FILES.research.concat(FILES.ranking);
-FILES.reports = FILES.reports.concat([['aru', 'مجلد التصنيف العربي للجامعات']]);
-FILES.aru = FILES.ranking;
+FILES.reports = FILES.reports.concat([['ranksImg', 'مجلد التصنيف العربي للجامعات'], ['aru', 'مجلد التصنيف العربي للجامعات']]);
+FILES.aru = FILES.ranking.slice(1);
 CHAPTERS.push(['مجلد إضافي', 'التصنيف العربي والدولي للجامعة', 'ranking', 2]);
 
 /* التصنيف العام · جدول «موقف الجامعة في أبرز التصنيفات» (مكتب رئيس الجامعة)
