@@ -29,70 +29,13 @@ body.mx-scrolled .hdr{box-shadow:0 8px 24px -12px #18315340;background:#ffffffeb
   background:var(--gold);transform:scaleX(0);transform-origin:right;transition:transform .35s var(--ease-out)}
 .mainnav a:hover::after,.mainnav a.on::after{transform:scaleX(1)}
 
-/* ---------- الواجهة (Hero) ---------- */
-.hero canvas.mx-net,.ph canvas.mx-net{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.9}
-.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(115deg,transparent 30%,#ffffff0a 45%,transparent 60%);
-  background-size:250% 100%;animation:mx-sheen 9s var(--ease-io) infinite}
-@keyframes mx-sheen{0%{background-position:120% 0}60%,100%{background-position:-120% 0}}
-
-/* الكلمات تظهر واحدة وراء الأخرى (بالكلمة، مش بالحرف، علشان الحروف العربية تفضل متصلة) */
-.mx-w{display:inline-block;opacity:0;transform:translateY(.45em);filter:blur(6px);
-  animation:mx-word .9s var(--ease-out) forwards;animation-delay:calc(var(--i)*55ms + 120ms)}
+/* الهيرو ورؤوس الصفحات ثابتة عن قصد (شكل رسمي). الحركات دي بتستخدمها شاشة الافتتاح وباقي الموقع */
 @keyframes mx-word{to{opacity:1;transform:none;filter:none}}
-
-.hero .eyebrow{animation:mx-fade-up .8s var(--ease-out) both}
-.hero .eyebrow::before{transform-origin:right;animation:mx-line 1s .2s var(--ease-out) both}
-.hero p,.hero .bigsearch,.hero .popular{animation:mx-fade-up .9s var(--ease-out) both}
-.hero p{animation-delay:.45s}.hero .bigsearch{animation-delay:.6s}.hero .popular{animation-delay:.75s}
 @keyframes mx-line{from{transform:scaleX(0)}}
 @keyframes mx-fade-up{from{opacity:0;transform:translateY(18px)}}
-
-.hero .bigsearch{transition:box-shadow .35s var(--ease-out),transform .35s var(--ease-out)}
-.hero .bigsearch:focus-within{transform:translateY(-2px);box-shadow:0 0 0 4px #E4B96B55,0 18px 40px -16px #0008}
-.hero .popular .t{transition:background-color .25s,transform .25s var(--ease-out)}
-.hero .popular .t:hover{transform:translateY(-2px)}
-
-/* الختم الأكاديمي المتحرك على يسار الواجهة */
-.mx-seal{position:relative;width:min(360px,100%);aspect-ratio:1;justify-self:center;
-  animation:mx-fade-in 1.2s .3s var(--ease-out) both}
-.mx-seal svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.mx-seal .r1{animation:mx-spin 60s linear infinite;transform-origin:50% 50%}
-.mx-seal .r2{animation:mx-spin 90s linear infinite reverse;transform-origin:50% 50%}
-.mx-seal .r3{animation:mx-spin 24s linear infinite;transform-origin:50% 50%}
-.mx-seal .draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:mx-draw 2.4s .4s var(--ease-io) forwards}
-.mx-seal .core{position:absolute;inset:27%;border-radius:50%;background:#fff;display:grid;place-items:center;
-  box-shadow:0 0 0 8px #ffffff14,0 24px 60px -12px #000a;animation:mx-float 7s var(--ease-io) infinite}
-.mx-seal .core img{width:70%;height:auto}
-.mx-seal .glow{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,#E4B96B40,transparent 65%);
-  animation:mx-pulse 5s var(--ease-io) infinite}
-.mx-seal .chip{position:absolute;display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:12px;
-  background:#ffffff14;border:1px solid #ffffff26;color:#fff;font-size:13px;white-space:nowrap;
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 10px 30px -12px #0008;
-  animation:mx-float 6s var(--ease-io) infinite}
-.mx-seal .chip b{font:700 16px Inter;color:var(--gold)}
-.mx-seal .chip.c1{top:6%;left:-4%;animation-delay:-1s}
-.mx-seal .chip.c2{bottom:12%;left:-10%;animation-delay:-3s}
-.mx-seal .chip.c3{top:42%;right:-8%;animation-delay:-4.5s}
 @keyframes mx-spin{to{transform:rotate(360deg)}}
-@keyframes mx-draw{to{stroke-dashoffset:0}}
-@keyframes mx-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @keyframes mx-pulse{0%,100%{opacity:.6;transform:scale(.95)}50%{opacity:1;transform:scale(1.08)}}
 @keyframes mx-fade-in{from{opacity:0;transform:scale(.92)}}
-
-@media (min-width:1101px){
-  .hero .container{grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr)}
-}
-@media (max-width:1100px){.mx-seal{display:none}}
-
-/* ---------- رأس الصفحات الداخلية ---------- */
-.ph h1{animation:mx-fade-up .8s var(--ease-out) both}
-.ph p{animation:mx-fade-up .8s .12s var(--ease-out) both}
-.ph .meta span{animation:mx-fade-up .7s var(--ease-out) both}
-.ph .meta span:nth-child(1){animation-delay:.22s}.ph .meta span:nth-child(2){animation-delay:.3s}
-.ph .meta span:nth-child(3){animation-delay:.38s}.ph .meta span:nth-child(4){animation-delay:.46s}
-.ph .crumbs,.ph .acts{animation:mx-fade-in .8s var(--ease-out) both}
-.ph::after{transform-origin:right;animation:mx-line 1.2s .15s var(--ease-io) both}
 
 /* ---------- الظهور عند النزول (Scroll reveal) ---------- */
 .mx-rv{opacity:0;transform:translateY(26px);
@@ -204,7 +147,7 @@ body.menu-open .mnav>*{animation:mx-fade-up .4s var(--ease-out) both}
   .mx-progress{display:none}
   ::view-transition-old(root),::view-transition-new(root){animation:none!important}
 }
-@media print{.mx-progress,.mx-top,.mx-seal,canvas.mx-net{display:none!important}.mx-rv{opacity:1!important;transform:none!important}}
+@media print{.mx-progress,.mx-top,canvas.mx-net{display:none!important}.mx-rv{opacity:1!important;transform:none!important}}
 
 /* ==========================================================================
    افتتاح الموقع (Intro)

@@ -112,43 +112,6 @@
   document.addEventListener('visibilitychange', () => { if (!document.hidden) nets.forEach(n => n.kick()); });
 
   /* ---------------------------------------------------------------------
-   * 2) العنوان يظهر كلمة كلمة
-   * ------------------------------------------------------------------- */
-  const splitWords = el => {
-    if (!el || el.dataset.mxSplit) return;
-    el.dataset.mxSplit = '1';
-    el.setAttribute('aria-label', el.textContent.trim());
-    el.innerHTML = el.textContent.trim().split(/\s+/)
-      .map((w, i) => `<span class="mx-w" aria-hidden="true" style="--i:${i}">${w.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}</span>`).join(' ');
-  };
-
-  /* ---------------------------------------------------------------------
-   * 3) الختم الأكاديمي في الواجهة
-   * ------------------------------------------------------------------- */
-  const seal = chips => {
-    const ticks = Array.from({ length: 60 }, (_, i) => {
-      const a = i * 6 * Math.PI / 180, r1 = 182, r2 = i % 5 ? 188 : 194;
-      return `<line x1="${200 + r1 * Math.cos(a)}" y1="${200 + r1 * Math.sin(a)}" x2="${200 + r2 * Math.cos(a)}" y2="${200 + r2 * Math.sin(a)}"/>`;
-    }).join('');
-    return `<div class="mx-seal" aria-hidden="true">
-      <div class="glow"></div>
-      <svg viewBox="0 0 400 400">
-        <defs><path id="mx-tp" d="M200,200 m-150,0 a150,150 0 1,1 300,0 a150,150 0 1,1 -300,0"/></defs>
-        <circle class="draw" cx="200" cy="200" r="198" fill="none" stroke="#E4B96B" stroke-opacity=".55" stroke-width="1.2" style="--len:1245"/>
-        <g class="r1" stroke="#ffffff55" stroke-width="1.2">${ticks}</g>
-        <g class="r2"><circle cx="200" cy="200" r="168" fill="none" stroke="#ffffff30" stroke-width="1" stroke-dasharray="2 8"/>
-          <text font-family="Inter" font-size="11.5" font-weight="600" letter-spacing="4.2" fill="#ffffffa0">
-            <textPath href="#mx-tp">EGYPTIAN RUSSIAN UNIVERSITY · DIGITAL GUIDE · ANNUAL REPORT 2025/2026 ·</textPath></text></g>
-        <g class="r3"><circle cx="200" cy="200" r="128" fill="none" stroke="#E4B96B" stroke-opacity=".35" stroke-width="1"/>
-          <circle cx="328" cy="200" r="5" fill="#E4B96B"/><circle cx="72" cy="200" r="3.5" fill="#fff" fill-opacity=".8"/>
-          <circle cx="200" cy="72" r="2.5" fill="#E4B96B" fill-opacity=".7"/></g>
-      </svg>
-      <div class="core"><img src="assets/img/logo.png" alt=""></div>
-      ${chips.map((c, i) => `<div class="chip c${i + 1}"><b>${c[0]}</b><span>${c[1]}</span></div>`).join('')}
-    </div>`;
-  };
-
-  /* ---------------------------------------------------------------------
    * 4 + 5) الظهور عند النزول، العدّادات، والرسوم البيانية
    * ------------------------------------------------------------------- */
   const countUp = el => {
@@ -208,18 +171,6 @@
   const enhance = () => {
     const main = document.getElementById('main');
     if (!main) return;
-
-    // الواجهة ورؤوس الصفحات
-    const hero = main.querySelector('.hero');
-    if (hero) {
-      splitWords(hero.querySelector('h1'));
-      const st = [...main.querySelectorAll('.stats .stat')].map(s => [s.querySelector('.v')?.textContent.trim(), s.querySelector('.l')?.textContent.trim()]);
-      const chips = [st[2] && [st[2][0], 'بحث على Scopus 2026'], st[0] && [st[0][0], 'كليات'], st[1] && [st[1][0], 'طالب']].filter(Boolean);
-      hero.querySelector('.container').insertAdjacentHTML('beforeend', seal(chips));
-      new ResearchNet(hero, { density: 13000 });
-    }
-    const ph = main.querySelector('.ph');
-    if (ph) new ResearchNet(ph, { density: 22000, link: 110 });
 
     // المجموعات اللي ليها ترتيب واضح
     REVEAL.forEach(([g, item, kind]) => main.querySelectorAll(g).forEach(grp =>
