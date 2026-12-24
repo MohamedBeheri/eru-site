@@ -1,8 +1,8 @@
-// صوت الافتتاحية: موسيقى مولّدة بالكامل + التعليق. node tools/intro/audio.mjs <فولدر مقاطع v0..v4 (wav 44.1k mono)> out.wav
+// صوت الافتتاحية: موسيقى مولّدة بالكامل + التعليق. node tools/intro/audio.mjs ../eru-video/assets/vo/intro out.wav (المقاطع v0..v4 بصيغة wav 44.1k mono)
 // الأزمنة لازم تفضل مطابقة لـ NUMS في assets/js/auth.js
 import fs from 'node:fs';
-const [dir, outF] = process.argv.slice(2), SR = 44100, DUR = 13.6, N = SR * DUR | 0, TAU = 6.283185;
-export const AT = { v0: 2.55, v1: 4.7, v2: 5.95, v3: 8.3, v4: 11.1 };
+const [dir, outF] = process.argv.slice(2), SR = 44100, DUR = 15.6, N = SR * DUR | 0, TAU = 6.283185;
+export const AT = { v0: 2.5, v1: 5.1, v2: 6.6, v3: 9.1, v4: 12.1 };
 const F = () => [new Float32Array(N), new Float32Array(N)], mu = F(), wet = F(), vo = new Float32Array(N);
 let sd = 7; const rnd = () => { sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const f = m => 440 * 2 ** ((m - 69) / 12), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -14,15 +14,15 @@ const harp = (m, t0, g, p = .5) => { const P = Math.round(SR / f(m)), z = new Fl
 const bell = (m, t0, g, p = .5) => { const w = TAU * f(m), q = t0 * SR | 0; for (let i = 0; i < SR * 2.6; i++) { const t = i / SR; put(q + i, g * cl(t / .003) * (Math.sin(w * t) * Math.exp(-t * 1.9) + .3 * Math.sin(2.76 * w * t) * Math.exp(-t * 4)), p, .7); } };
 const boom = (t0, g) => { let ph = 0; const q = t0 * SR | 0; for (let i = 0; i < SR * 2; i++) { const t = i / SR; ph += TAU * (42 + 34 * Math.exp(-t * 9)) / SR; put(q + i, Math.sin(ph) * Math.exp(-t * 2.3) * g * cl(t / .006), .5, .2); } };
 const air = (t0, d, g) => { let a = 0, b = 0; const q = t0 * SR | 0, n = d * SR | 0; for (let i = 0; i < n; i++) { const u = i / n, e = Math.sin(Math.PI * u ** 1.6) ** 2; a += (.03 + .1 * e) * ((rnd() * 2 - 1) - a); b += .02 * (a - b); put(q + i, (a - b) * e * g, .25 + .5 * u, .5); } };
-[[0, 2.5, [38, 50, 57, 62, 66]], [2.5, 2.2, [43, 50, 59, 62, 67]], [4.7, 3.5, [47, 54, 59, 62, 66]], [8.2, 2.8, [43, 50, 55, 59, 62]], [11, 1.4, [45, 52, 57, 61, 64]], [12.3, .4, [38, 50, 57, 62, 66]]].forEach(([t, d, c]) => c.forEach((m, i) => pad(m, t, d, i ? .016 : .03, .25 + .12 * i)));
+[[0, 2.5, [38, 50, 57, 62, 66]], [2.5, 2.5, [43, 50, 59, 62, 67]], [5, 4, [47, 54, 59, 62, 66]], [9, 3, [43, 50, 55, 59, 62]], [12, 2, [45, 52, 57, 61, 64]], [14, .6, [38, 50, 57, 62, 66]]].forEach(([t, d, c]) => c.forEach((m, i) => pad(m, t, d, i ? .016 : .03, .25 + .12 * i)));
 [62, 66, 69, 74, 78, 81].forEach((m, i) => harp(m, .2 + i * .2, .2, .25 + i * .1));        // ستة أشعة للنجمة
 air(.9, 1.5, .5); [69, 74, 78].forEach((m, i) => harp(m, 1.5 + i * .13, .16, .35 + i * .15)); // حروف ERU
 boom(2.35, .3); bell(86, 2.38, .05); bell(74, 2.38, .05);
 [['v1', 74, 81], ['v2', 78, 83], ['v3', 79, 86], ['v4', 81, 88]].forEach(([k, a, b], i) => { harp(a, AT[k] - .1, .24, .7 - i * .13); harp(b, AT[k] + .02, .14, .7 - i * .13); bell(b, AT[k] - .1, .022, .6 - i * .1); });
-[62, 66, 69, 74, 78].forEach((m, i) => harp(m, 12.35 + i * .07, .16, .3 + i * .1)); bell(86, 12.4, .03);
+[62, 66, 69, 74, 78].forEach((m, i) => harp(m, 14.35 + i * .07, .16, .3 + i * .1)); bell(86, 14.4, .03);
 const ends = {};
 for (const k in AT) { const b = fs.readFileSync(`${dir}/${k}.wav`), n = (b.length - 44) / 2, x = new Float32Array(n); let a = 0, z = n; for (let i = 0; i < n; i++) x[i] = b.readInt16LE(44 + i * 2) / 32768;
-  while (Math.abs(x[a]) < .012) a++; while (Math.abs(x[z - 1]) < .008) z--; a = Math.max(0, a - 900); z = Math.min(n, z + 3000);
+  while (Math.abs(x[a]) < .008) a++; while (Math.abs(x[z - 1]) < .005) z--; a = Math.max(0, a - 900); z = Math.min(n, z + 3000);
   let e = 0, c = 0; for (let i = a; i < z; i++) if (Math.abs(x[i]) > .02) { e += x[i] * x[i]; c++; } const g = .15 / Math.sqrt(e / c), q = AT[k] * SR | 0;
   for (let i = a; i < z; i++) vo[q + i - a] += x[i] * g * cl((i - a) / 300) * cl((z - i) / 2500); ends[k] = +(AT[k] + (z - a) / SR).toFixed(2); }
 const rev = (x, ds) => { const o = new Float32Array(N); for (const d of ds) { const b = new Float32Array(d); let p = 0, l = 0; for (let i = 0; i < N; i++) { const y = b[p]; l += .35 * (y - l); b[p] = x[i] + l * .8; p = (p + 1) % d; o[i] += y * .2; } } return o; };
