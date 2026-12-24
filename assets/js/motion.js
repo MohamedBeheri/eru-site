@@ -7,7 +7,7 @@
  *  4. ظهور الكروت بالتتابع عند النزول (IntersectionObserver)
  *  5. عدّادات للأرقام، ورسوم بيانية بتنمو لما تظهر
  *  6. شريط تقدّم القراءة، وزر الرجوع لأعلى، وتأثير الموجة في الأزرار
- *  7. انتقال ناعم بين الصفحات (View Transitions API) لو المتصفح بيدعمه
+ *  7. كل الصفحات بتظهر بـ fade (View Transitions API، أو حركة CSS لو المتصفح مش بيدعمه)
  * لو المستخدم مفعّل "تقليل الحركة"، كل ده بيتلغي والمحتوى يظهر على طول.
  * ========================================================================== */
 (() => {
@@ -52,10 +52,10 @@
     }
   }, { threshold: [0, .12], rootMargin: '0px 0px -6% 0px' }) : null;
 
-  const reveal = (el, d = 0, kind = '') => {
+  const reveal = (el, d = 0) => {
     if (el.classList.contains('mx-rv') || el.closest('.mx-rv')) return;  // ما نحركش نفس العنصر مرتين
     if (reduced() || !revealIO) { el.classList.add('mx-in'); return; }
-    el.classList.add('mx-rv'); if (kind) el.classList.add(kind);
+    el.classList.add('mx-rv');
     el.style.setProperty('--d', d);
     revealIO.observe(el);
   };
@@ -68,10 +68,10 @@
   });
 
   const REVEAL = [
-    // [المجموعة, العنصر, نوع الحركة]
-    ['.stats', ':scope > .card', 'mx-zoom'],
-    ['.areas', ':scope > .card', ''],
-    ['.card.rows', ':scope > .row', 'mx-left'],
+    // [المجموعة, العنصر]
+    ['.stats', ':scope > .card'],
+    ['.areas', ':scope > .card'],
+    ['.card.rows', ':scope > .row'],
   ];
 
   /* ---------------------------------------------------------------------
@@ -112,8 +112,8 @@
     heroSlider(main.querySelector('.hero'));
 
     // المجموعات اللي ليها ترتيب واضح
-    REVEAL.forEach(([g, item, kind]) => main.querySelectorAll(g).forEach(grp =>
-      grp.querySelectorAll(item).forEach((el, i) => reveal(el, Math.min(i, 6), kind))));
+    REVEAL.forEach(([g, item]) => main.querySelectorAll(g).forEach(grp =>
+      grp.querySelectorAll(item).forEach((el, i) => reveal(el, Math.min(i, 6)))));
 
     // باقي الكروت وعناوين الأقسام
     const loose = [...main.querySelectorAll('.sec-h, .card, .pn, .note, .callout')]
@@ -181,9 +181,12 @@
   /* ---------------------------------------------------------------------
    * 7) انتقال بين الصفحات — app.js بيستدعي ERU_MOTION.transition(render)
    * ------------------------------------------------------------------- */
+  // ظهور الصفحة بـ fade
+  const fadePage = () => { const m = document.getElementById('main'); if (!m || reduced()) return; m.classList.add('mx-page'); m.addEventListener('animationend', e => { if (e.target === m) m.classList.remove('mx-page'); }); };
+  document.addEventListener('eru:render', fadePage, { once: true });
   window.ERU_MOTION = {
     transition(fn) {
-      if (!document.startViewTransition || reduced()) return fn();
+      if (!document.startViewTransition || reduced()) { fn(); return fadePage(); }
       const vt = document.startViewTransition(fn);
       // لو المستخدم غيّر الصفحة بسرعة، الانتقال القديم بيتلغي — ده طبيعي ومش خطأ
       [vt.ready, vt.finished, vt.updateCallbackDone].forEach(p => p && p.catch(() => {}));

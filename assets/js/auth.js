@@ -48,29 +48,49 @@
   }
 
   /* ---------------------------------------------------------------------
-   * الافتتاحية: الشعار بيترسم 3D والأرقام بتظهر مع التعليق الصوتي، وبعدها:
+   * الافتتاحية: الشعار بيترسم 3D في النص، وبعدين بينزلق لمكانه في صفحة الدخول وصور الجامعة بتظهر مع الأرقام والتعليق الصوتي.
+   * آخر لقطة بنفس تصميم صفحة الدخول علشان التسليم يبقى من غير قطعة. وبعدها:
    *   مستخدم مسجّل دخوله وحسابه نشط ← التقرير على طول · غير كده ← صفحة الدخول
    * مرة واحدة في الجلسة، وفيها تخطٍّ وكتم للصوت. بتبدأ لوحدها؛ ولو المتصفح مانع الصوت قبل أول ضغطة، بيشتغل من نفس اللحظة مع أول لمسة أو ضغطة.
    * الأرقام دي ظاهرة قبل الدخول ومنطوقة في assets/audio/intro.mp3؛ npm run check بيتأكد إنها مطابقة للبيانات.
    * ------------------------------------------------------------------- */
   const NUMS = [[8, 'كليات', 5.05], [13226, 'طالب مقيّد', 6.6], [326, 'بحثًا منشورًا في 2026', 9.1], [69, 'اتفاقية تعاون', 12.1]], END = 15.2;
+  const TITLE = 2.4, MOVE = 4.5, SHOTS = [[MOVE, 1], [6.45, 3], [8.95, 2], [11.9, 0]];   // [الثانية، رقم الصورة في PHOTOS]
   const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch (_) { return null; } };
   const SPK = { on: 'M11 5 6 9H3v6h3l5 4z M15.5 8.5a5 5 0 0 1 0 7 M18.5 5.5a9 9 0 0 1 0 13', off: 'M11 5 6 9H3v6h3l5 4z M16 9.5l5 5 M21 9.5l-5 5' };
   let playing = false;
+  // رأس مشترك بين الافتتاحية وصفحة الدخول (نفس المكان بالظبط)
+  const header = tag => `<section class="auth-hero" aria-label="الجامعة المصرية الروسية">
+   <span class="auth-logo"><img src="assets/img/logo.png" alt="شعار الجامعة المصرية الروسية"></span>
+   <div><p class="auth-ey">العام الجامعي 2025/2026</p>
+   <${tag} class="auth-h">الجامعة المصرية الروسية</${tag}>
+   <p class="auth-s">الدليل الرقمي والتقرير السنوي</p></div>
+  </section>`;
   async function opening(signedIn, replay) {
     if (playing) return; playing = true;
     const el = document.createElement('div');
-    el.className = 'op'; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'افتتاحية الجامعة المصرية الروسية');
-    el.innerHTML = `<div class="op-in"><div class="op-logo"><span class="auth-logo"><img src="assets/img/logo.png" alt="شعار الجامعة المصرية الروسية"></span><canvas aria-hidden="true"></canvas></div>
-  <div class="op-t"><p class="auth-ey">العام الجامعي 2025/2026</p><p class="op-h">الجامعة المصرية الروسية</p><p class="auth-s">الدليل الرقمي والتقرير السنوي</p></div>
-  <div class="op-b"><ul>${NUMS.map(n => `<li><b data-n="${n[0]}">${n[0].toLocaleString('en-US')}</b><span>${n[1]}</span></li>`).join('')}</ul></div></div>
-  <button type="button" class="op-x" data-skip>${replay ? 'إغلاق' : signedIn ? 'فتح التقرير مباشرة' : 'الدخول مباشرة'}</button>
-  <button type="button" class="op-s" data-snd></button>`;
+    el.className = 'op auth'; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'افتتاحية الجامعة المصرية الروسية');
+    el.innerHTML = `<div class="hero-sl">${PHOTOS.map(p => `<img src="assets/img/hero/${p[0]}.jpg" alt="">`).join('')}</div>
+  <div class="hero-ct" aria-hidden="true"><span class="cap"></span></div>
+  <div class="auth-stage"><div class="auth-col">
+   ${header('p')}
+   <ul class="op-n">${NUMS.map(n => `<li><b>${n[0].toLocaleString('en-US')}</b><span>${n[1]}</span></li>`).join('')}</ul>
+  </div></div>
+  <div class="op-t" aria-hidden="true"><p class="op-h">الجامعة المصرية الروسية</p><p class="auth-s">الدليل الرقمي والتقرير السنوي</p></div>
+  <div class="op-logo" aria-hidden="true"><span class="auth-logo"><img src="assets/img/logo.png" alt=""></span><canvas></canvas></div>
+  <div class="op-c"><button type="button" data-snd></button><button type="button" data-skip>${replay ? 'إغلاق' : signedIn ? 'فتح التقرير' : 'تخطي المقدمة'}</button></div>`;
     document.body.append(el); document.documentElement.classList.add('op-on');
     const q = x => el.querySelector(x), lis = [...el.querySelectorAll('li')], snd = q('[data-snd]'), skip = q('[data-skip]');
     let muted = store('eru-sound') === 'off', ctx, buf, src, gain, d3, t = 0, last = 0, run = false, finish;
     const done = new Promise(r => { finish = r; });
     const blocked = () => !muted && ctx && ctx.state !== 'running';
+    // الشعار: كبير في النص، وبعد MOVE فوق مكان الشعار الصغير بالظبط (وش القرص = 81% من مساحة الرسم)
+    const logo = q('.op-logo'), spot = q('.auth-hero .auth-logo'), imgs = [...el.querySelectorAll('.hero-sl img')], cap = q('.cap');
+    let moved = false, shot = -1;
+    const place = () => { const W = el.clientWidth, H = el.clientHeight, L = logo.offsetWidth, r = spot.getBoundingClientRect(), y = H * .42;
+      const [x, cy, k] = moved ? [r.left + r.width / 2, r.top + r.height / 2, r.width / (.81 * L)] : [W / 2, y, 1];
+      logo.style.transform = `translate(${(x - L / 2).toFixed(1)}px,${(cy - L / 2).toFixed(1)}px) scale(${k.toFixed(4)})`; q('.op-t').style.top = (y + L / 2) + 'px'; };
+    place(); addEventListener('resize', place);
     const label = () => { const b = blocked(), off = muted || b; snd.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${SPK[off ? 'off' : 'on']}"/></svg>${b ? '<span>اضغط لتشغيل الصوت</span>' : ''}`; snd.setAttribute('aria-label', off ? 'تشغيل الصوت' : 'كتم الصوت'); };
     const quiet = () => { if (src) { try { src.stop(); } catch (_) {} src = null; } };
     const sound = () => { quiet(); if (muted || !run || !buf || !ctx || t >= buf.duration) return;
@@ -80,9 +100,13 @@
       if (!run) return;
       t += Math.min(.25, Math.max(0, (now - last) / 1000)); last = now;
       if (src && ctx.state !== 'running') quiet();
-      if (d3) d3.seek(t);
-      el.classList.toggle('s1', t > 2.4);
-      NUMS.forEach((n, i) => { const k = Math.min(1, Math.max(0, (t - n[2]) / 1.1)), b = lis[i].firstChild; lis[i].classList.toggle('on', k > 0); if (k > 0) b.textContent = Math.round(n[0] * (1 - (1 - k) ** 3)).toLocaleString('en-US'); });
+      if (d3 && t < MOVE + 2) d3.seek(t);
+      el.classList.toggle('s1', t > TITLE);
+      if (!moved && t > MOVE) { moved = true; el.classList.add('s2'); place(); }
+      if (t > MOVE + 1.25) el.classList.add('s3');
+      let i = -1; SHOTS.forEach((x, k) => { if (t > x[0]) i = k; });
+      if (i !== shot) { shot = i; imgs.forEach((im, k) => im.classList.toggle('on', k === SHOTS[i][1])); cap.textContent = PHOTOS[SHOTS[i][1]][1]; }
+      NUMS.forEach((n, i) => { const k = Math.min(1, Math.max(0, (t - n[2]) / 1.1)), b = lis[i].firstChild; lis[i].classList.toggle('on', k > 0); lis[i].classList.toggle('now', k > 0 && !(NUMS[i + 1] && t > NUMS[i + 1][2])); if (k > 0) b.textContent = Math.round(n[0] * (1 - (1 - k) ** 3)).toLocaleString('en-US'); });
       t >= END ? finish() : requestAnimationFrame(frame);
     };
     const play = () => { if (run) return; el.classList.add('run'); el.classList.toggle('flat', !d3); run = true; last = performance.now(); sound(); requestAnimationFrame(frame); el.focus({ preventScroll: true }); };
@@ -107,13 +131,13 @@
     let over = false; done.then(() => { over = true; });
     await ready; if (!over) { label(); play(); }
     await done;
-    run = false; dead = true; playing = false;
+    run = false; dead = true; playing = false; removeEventListener('resize', place);
     document.removeEventListener('keydown', key); document.removeEventListener('visibilitychange', vis); document.documentElement.classList.remove('op-on');
     if (src && ctx) { const g = gain.gain, n = ctx.currentTime; g.setValueAtTime(1, n); g.linearRampToValueAtTime(0, n + .5); }
-    el.classList.add('out');
-    setTimeout(() => { quiet(); if (ctx) ctx.close().catch(() => {}); if (d3) d3.dispose(); el.remove(); }, 750);
+    // بيرجّع دالة الخروج: اللي بعدها (الدخول أو التقرير) بيترسم تحتها الأول، وبعدين تختفي بـ fade
+    return () => { el.classList.add('out'); setTimeout(() => { quiet(); if (ctx) ctx.close().catch(() => {}); if (d3) d3.dispose(); el.remove(); }, 950); };
   }
-  window.ERU_OPENING = () => opening(true, true);        // رابط «مشاهدة الافتتاح» في آخر الصفحة
+  window.ERU_OPENING = async () => { const leave = await opening(true, true); if (leave) leave(); };        // رابط «مشاهدة الافتتاح» في آخر الصفحة
 
   function loginView(msg = '', kind = 'er') {
     document.body.classList.add('auth-on');
@@ -121,12 +145,7 @@
     app.innerHTML = `<main id="main" class="auth ready">
  ${photos()}
  <div class="auth-stage"><div class="auth-col">
-  <section class="auth-hero" aria-label="الجامعة المصرية الروسية">
-   <span class="auth-logo"><img src="assets/img/logo.png" alt="شعار الجامعة المصرية الروسية"></span>
-   <div><p class="auth-ey">العام الجامعي 2025/2026</p>
-   <h1>الجامعة المصرية الروسية</h1>
-   <p class="auth-s">الدليل الرقمي والتقرير السنوي</p></div>
-  </section>
+  ${header('h1')}
   <form class="auth-box" data-auth novalidate>
    <h2>تسجيل الدخول</h2>
    <p class="auth-sub">الاطلاع على محتوى الدليل متاح للمستخدمين المسجلين فقط.</p>
@@ -227,7 +246,11 @@
     if (!seen && !reduced()) {
       document.body.classList.add('auth-on');
       if (has) pre = fetchAll().catch(() => ({ error: true }));     // المحتوى بيتحمّل والافتتاحية شغالة
-      await opening(has);
+      const leave = await opening(has);
+      if (!has) { loginView(); return leave(); }
+      // التقرير بيترسم تحت آخر لقطة؛ لو الشبكة بطيئة بنكشف شاشة التحميل بعد ثانية ونص
+      await Promise.race([start(pre).catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
+      return leave();
     }
     has ? start(pre) : loginView();
   })();

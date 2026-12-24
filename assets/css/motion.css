@@ -34,14 +34,8 @@ body.mx-scrolled .hdr{box-shadow:0 8px 24px -12px #18315340;background:#ffffffeb
 @keyframes mx-pulse{0%,100%{opacity:.6;transform:scale(.95)}50%{opacity:1;transform:scale(1.08)}}
 
 /* ---------- الظهور عند النزول (Scroll reveal) ---------- */
-.mx-rv{opacity:0;transform:translateY(26px);
-  transition:opacity var(--dur) var(--ease-out),transform var(--dur) var(--ease-out);
-  transition-delay:calc(var(--d,0)*70ms)}
-.mx-rv.mx-in{opacity:1;transform:none}
-.mx-rv.mx-left{transform:translateX(26px)}
-.mx-rv.mx-left.mx-in{transform:none}
-.mx-rv.mx-zoom{transform:scale(.96)}
-.mx-rv.mx-zoom.mx-in{transform:none}
+.mx-rv{opacity:0;transition:opacity .9s ease;transition-delay:calc(var(--d,0)*80ms)}
+.mx-rv.mx-in{opacity:1}
 
 /* ---------- الكروت ---------- */
 .card.area,.card.stat,.card.pnb,.row,.fileitem{transition:transform .45s var(--ease-out),box-shadow .45s var(--ease-out),border-color .3s,opacity var(--dur) var(--ease-out)}
@@ -129,16 +123,18 @@ body.menu-open .mnav>*{animation:mx-fade-up .4s var(--ease-out) both}
 @media (max-width:640px){.mx-top{left:16px;bottom:140px;width:44px;height:44px}}
 
 /* ---------- انتقال الصفحات (View Transitions API) ---------- */
-::view-transition-old(root){animation:mx-vt-out .22s var(--ease-io) both}
-::view-transition-new(root){animation:mx-vt-in .45s var(--ease-out) both}
+::view-transition-old(root){animation:mx-vt-out .25s ease both}
+::view-transition-new(root){animation:mx-fade .65s ease .15s both}
+.mx-page{animation:mx-fade .8s ease both}       /* أول صفحة بعد الدخول، والمتصفحات من غير View Transitions */
 ::view-transition-group(mx-hdr){animation:none}
 .hdr{view-transition-name:mx-hdr}
-@keyframes mx-vt-out{to{opacity:0;transform:translateY(-8px)}}
-@keyframes mx-vt-in{from{opacity:0;transform:translateY(12px)}}
+@keyframes mx-vt-out{to{opacity:0}}
+@keyframes mx-fade{from{opacity:0}}
 
 /* ---------- احترام تفضيل "تقليل الحركة" ---------- */
 @media (prefers-reduced-motion:reduce){
   .mx-rv,.mx-w{opacity:1!important;transform:none!important;filter:none!important}
+  .mx-page{animation:none}
   .colbars i,.hbar .t i,.bl .t i{transform:none!important}
   .mx-progress{display:none}
   ::view-transition-old(root),::view-transition-new(root){animation:none!important}

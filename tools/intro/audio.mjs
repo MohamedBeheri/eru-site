@@ -2,6 +2,7 @@
 // الأزمنة لازم تفضل مطابقة لـ NUMS في assets/js/auth.js
 import fs from 'node:fs';
 const [dir, outF] = process.argv.slice(2), SR = 44100, DUR = 15.6, N = SR * DUR | 0, TAU = 6.283185;
+const MUSIC = .7;                                      // علوّ الموسيقى تحت التعليق
 export const AT = { v0: 2.5, v1: 5.1, v2: 6.6, v3: 9.1, v4: 12.1 };
 const F = () => [new Float32Array(N), new Float32Array(N)], mu = F(), wet = F(), vo = new Float32Array(N);
 let sd = 7; const rnd = () => { sd = sd + 0x6D2B79F5 | 0; let t = Math.imul(sd ^ sd >>> 15, 1 | sd); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -17,7 +18,7 @@ const air = (t0, d, g) => { let a = 0, b = 0; const q = t0 * SR | 0, n = d * SR 
 [[0, 2.5, [38, 50, 57, 62, 66]], [2.5, 2.5, [43, 50, 59, 62, 67]], [5, 4, [47, 54, 59, 62, 66]], [9, 3, [43, 50, 55, 59, 62]], [12, 2, [45, 52, 57, 61, 64]], [14, .6, [38, 50, 57, 62, 66]]].forEach(([t, d, c]) => c.forEach((m, i) => pad(m, t, d, i ? .016 : .03, .25 + .12 * i)));
 [62, 66, 69, 74, 78, 81].forEach((m, i) => harp(m, .2 + i * .2, .2, .25 + i * .1));        // ستة أشعة للنجمة
 air(.9, 1.5, .5); [69, 74, 78].forEach((m, i) => harp(m, 1.5 + i * .13, .16, .35 + i * .15)); // حروف ERU
-boom(2.35, .3); bell(86, 2.38, .05); bell(74, 2.38, .05);
+air(4.3, 1.3, .3); boom(2.35, .3); bell(86, 2.38, .05); bell(74, 2.38, .05);
 [['v1', 74, 81], ['v2', 78, 83], ['v3', 79, 86], ['v4', 81, 88]].forEach(([k, a, b], i) => { harp(a, AT[k] - .1, .24, .7 - i * .13); harp(b, AT[k] + .02, .14, .7 - i * .13); bell(b, AT[k] - .1, .022, .6 - i * .1); });
 [62, 66, 69, 74, 78].forEach((m, i) => harp(m, 14.35 + i * .07, .16, .3 + i * .1)); bell(86, 14.4, .03);
 const ends = {};
@@ -27,7 +28,7 @@ for (const k in AT) { const b = fs.readFileSync(`${dir}/${k}.wav`), n = (b.lengt
   for (let i = a; i < z; i++) vo[q + i - a] += x[i] * g * cl((i - a) / 300) * cl((z - i) / 2500); ends[k] = +(AT[k] + (z - a) / SR).toFixed(2); }
 const rev = (x, ds) => { const o = new Float32Array(N); for (const d of ds) { const b = new Float32Array(d); let p = 0, l = 0; for (let i = 0; i < N; i++) { const y = b[p]; l += .35 * (y - l); b[p] = x[i] + l * .8; p = (p + 1) % d; o[i] += y * .2; } } return o; };
 const W = [rev(wet[0], [1557, 1717, 1889, 2069]), rev(wet[1], [1597, 1753, 1931, 2111])], o = Buffer.alloc(44 + N * 4); let dk = 0, pk = 0; const Y = F();
-for (let i = 0; i < N; i++) { dk += (Math.abs(vo[Math.min(N - 1, i + 3000)]) > .015 ? .004 : .00006) * ((Math.abs(vo[Math.min(N - 1, i + 3000)]) > .015 ? 1 : 0) - dk); const g = (1 - .5 * dk) * cl((DUR - i / SR) / .9); for (const c of [0, 1]) { const v = Math.tanh((mu[c][i] + W[c][i] * .7) * g * 1.1 + vo[i] * 1.25); Y[c][i] = v; pk = Math.max(pk, Math.abs(v)); } }
+for (let i = 0; i < N; i++) { dk += (Math.abs(vo[Math.min(N - 1, i + 3000)]) > .015 ? .004 : .00006) * ((Math.abs(vo[Math.min(N - 1, i + 3000)]) > .015 ? 1 : 0) - dk); const g = MUSIC * (1 - .55 * dk) * cl((DUR - i / SR) / .9); for (const c of [0, 1]) { const v = Math.tanh((mu[c][i] + W[c][i] * .7) * g + vo[i] * 1.25); Y[c][i] = v; pk = Math.max(pk, Math.abs(v)); } }
 o.write('RIFF', 0); o.writeUInt32LE(36 + N * 4, 4); o.write('WAVEfmt ', 8); o.writeUInt32LE(16, 16); o.writeUInt16LE(1, 20); o.writeUInt16LE(2, 22); o.writeUInt32LE(SR, 24); o.writeUInt32LE(SR * 4, 28); o.writeUInt16LE(4, 32); o.writeUInt16LE(16, 34); o.write('data', 36); o.writeUInt32LE(N * 4, 40);
 for (let i = 0; i < N; i++) for (const c of [0, 1]) o.writeInt16LE(Math.round(Y[c][i] * .89 / pk * 32767), 44 + i * 4 + c * 2);
 fs.writeFileSync(outF, o); console.log('ends', ends, 'peak', pk.toFixed(2));

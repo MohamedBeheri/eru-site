@@ -129,8 +129,8 @@ a{color:inherit;text-decoration:none}
 .hero .eyebrow{color:var(--gold);font-weight:600;font-size:15px}
 .hero h1{color:#fff;font-size:clamp(28px,3.1vw,40px);line-height:1.35;margin:8px 0 12px}
 .hero-sl{position:absolute;inset-block:0;left:0;width:64%;-webkit-mask-image:linear-gradient(to right,#000 48%,#000c 62%,#0005 80%,transparent);mask-image:linear-gradient(to right,#000 48%,#000c 62%,#0005 80%,transparent)}
-.hero-sl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease-in-out}
-.hero-sl img.on{opacity:1}
+.hero-sl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity 1.6s ease-in-out,transform 0s 1.6s}
+.hero-sl img.on{opacity:1;transform:none;transition:opacity 1.6s ease-in-out,transform 6.5s ease-out}
 .hero-sl::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,#183153d9,#18315300 38%),#18315326}
 .hero-ct{position:absolute;z-index:2;bottom:18px;left:max(24px,calc((100% - var(--maxw,1216px))/2));display:flex;align-items:center;gap:14px;color:#fff;font-size:13.5px}
 .hero-ct .cap{color:#fff;font-size:13.5px;font-weight:500}
