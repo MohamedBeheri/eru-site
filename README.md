@@ -47,7 +47,8 @@ npm start
 | `#home` | الرئيسية |
 | `#faculties` | الكليات الثمانية |
 | `#faculty-ai` · `#faculty-pharmacy` · `#faculty-eng` · `#faculty-dent` · `#faculty-arts` · `#faculty-mgmt` · `#faculty-fine` · `#faculty-alsun` | صفحة كل كلية |
-| `#research` | البحث العلمي: Scopus وقائمة الـ 326 بحث |
+| `#research` | البحث العلمي والتصنيف العربي للجامعات: Scopus وقائمة الـ 326 بحث |
+| `#ranking` | التصنيف العربي للجامعات (ARU) 2023–2026، تبويب جوه صفحة البحث العلمي (`data/ranking.js`) |
 | `#reports` | كل تقارير الجامعة |
 | `#annual` | التقرير السنوي لكلية طب الفم والأسنان |
 | `#digital` | التحول الرقمي وميكنة الجامعة |

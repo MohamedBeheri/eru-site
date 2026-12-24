@@ -184,3 +184,62 @@ select.select{font-family:inherit;cursor:pointer;max-width:100%}
 /* مركز تميز العلوم والابتكار: قائمة الأبحاث */
 .sice-y{margin:16px 0 8px;font-size:14.5px;color:var(--head)}
 .sice-refs{margin:0;padding-inline-start:22px;display:grid;gap:8px;font-size:13px;line-height:1.65;color:var(--text);text-align:left}
+
+/* التصنيف العربي للجامعات */
+.rs-tabs{margin-bottom:0}.rs-tabs .ic{width:18px;height:18px}
+.rk-tz{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center}
+.rk-tz img,.rk-lg img{object-fit:contain}
+.rk-tz h3{margin:0 0 4px}.rk-tz p{margin:0;line-height:1.8;font-size:14.5px}
+.rk-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;padding:24px;border-top:4px solid var(--gold)}
+.rk-lg{display:grid;gap:16px;justify-items:center;padding-inline-end:28px;border-inline-end:1px solid var(--line)}
+.rk-hero h2{margin:10px 0 6px;font-size:22px;line-height:1.5;color:var(--head)}
+.rk-hero p{margin:0 0 8px;line-height:1.9}.rk-hero small{color:var(--mute);font-size:13px}
+.rk-btn{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.rk-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;margin-bottom:20px}
+.rk-h{margin:0 0 14px;font-size:14.5px;color:var(--head)}
+.rk-cols{height:190px;gap:12px}.rk-cols b{font-size:14px}
+.rk-pos{display:grid;gap:18px;padding-top:6px}
+.rk-pos .r{display:grid;grid-template-columns:42px minmax(0,1fr) 116px;gap:12px;align-items:center}
+.rk-pos .r>b{color:var(--head)}
+.rk-pos .t{position:relative;height:12px;border-radius:6px;background:var(--navy-50)}
+.rk-pos i{position:absolute;top:50%;transform:translateY(-50%)}
+.rk-pos i.pt{width:18px;height:18px;margin-right:-9px;border-radius:50%;background:#1F5FAD;border:3px solid #fff;box-shadow:0 0 0 1px #1F5FAD}
+.rk-pos i.band{height:18px;border-radius:6px;background:var(--gold);box-shadow:0 0 0 2px #fff}
+.rk-pos .v{font-weight:700;color:var(--head);font-size:14.5px;white-space:nowrap}.rk-pos .v small{font-weight:500;color:var(--mute);margin-inline-start:5px;font-size:12px}
+.rk-pos .ax{display:flex;justify-content:space-between;margin-inline:54px 128px;font-size:12px;color:var(--mute)}
+.rk-ax{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.rk-ax .a{border:1px solid var(--line);border-radius:12px;padding:16px}
+.rk-ax .h{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--head)}
+.rk-ax .s{font:700 26px/1.4 Inter;color:var(--navy);margin:6px 0 10px}.rk-ax .s small{font:500 13px var(--f);color:var(--mute);margin-inline-start:6px}
+.rk-ax .m,.rk-tg .t{position:relative;display:block;height:12px;border-radius:6px;background:var(--navy-50)}
+.rk-ax .m i,.rk-tg .t i{display:block;height:100%;border-radius:6px;background:#1F5FAD}
+.rk-ax .m u{position:absolute;top:-4px;width:4px;height:20px;margin-right:-2px;border-radius:2px;background:#E0A526;box-shadow:0 0 0 1.5px #fff}
+.rk-ax .k{display:flex;justify-content:space-between;margin-top:9px;font-size:13px;color:var(--mute)}.rk-ax .k b{color:var(--head)}
+.rk-cmp .r{grid-template-columns:170px minmax(0,1fr) 74px}.rk-cmp .l small{display:block;color:var(--mute);font-size:12px}.rk-cmp .b{grid-template-columns:minmax(0,1fr) 54px}.rk-cmp .badge{justify-content:center;font-size:12px;padding:0 6px}
+.rk-pri{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:8px}
+.rk-pri li{display:grid;grid-template-columns:32px minmax(0,1fr) auto 64px;gap:12px;align-items:center;padding:12px 14px;border-radius:12px;background:var(--bg)}
+.rk-pri .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:#fff;font:700 14px Inter}
+.rk-pri b{color:var(--head)}.rk-pri .v{font-weight:700;color:var(--navy);text-align:left}
+.rk-act td,.rk-act thead th:last-child{text-align:right;line-height:1.8}.rk-act tbody th{white-space:nowrap}
+.rk-tg{display:grid;gap:16px}
+.rk-tg .r{display:grid;grid-template-columns:170px minmax(0,1fr) 62px 74px;gap:12px;align-items:center;font-size:14px}
+.rk-tg .t u{position:absolute;top:-4px;height:20px;border-radius:5px;background:var(--gold-50);border:2px solid #E0A526;box-sizing:border-box}
+.rk-tg .v{font-weight:600;color:var(--head)}.rk-tg .g{font-weight:700;color:#7A5418}
+.rk-tg .tot{border-top:1px solid var(--line);padding-top:16px}.rk-tg .tot .l{font-weight:700;color:var(--head)}
+.rk-tg .lgd{display:flex;gap:20px;font-size:13px;color:var(--mute)}.rk-tg .lgd span{display:inline-flex;align-items:center;gap:7px}
+.rk-tg .lgd i{width:18px;height:10px;border-radius:4px;background:#1F5FAD}.rk-tg .lgd u{width:18px;height:14px;border-radius:4px;background:var(--gold-50);border:2px solid #E0A526}
+.rk-files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.rk-files .a{flex-wrap:wrap}
+@media (max-width:760px){.rk-tz,.rk-hero{grid-template-columns:1fr}.rk-tz{justify-items:start}.rk-lg{grid-auto-flow:column;justify-content:start;align-items:center;padding:0 0 16px;border:0;border-bottom:1px solid var(--line)}.rk-lg img{height:76px;width:auto}
+.rk-2,.rk-ax,.rk-files{grid-template-columns:1fr}.rk-hero h2{font-size:19px}
+.rk-cmp .r{grid-template-columns:minmax(0,1fr) auto}.rk-cmp .bb{grid-column:1/-1;grid-row:2}
+.rk-tg .r{grid-template-columns:minmax(0,1fr) auto auto}.rk-tg .t{grid-column:1/-1;grid-row:2}
+.rk-pri li{grid-template-columns:32px minmax(0,1fr) auto}.rk-pri li .badge{white-space:nowrap;grid-column:2/-1;grid-row:2;justify-self:start}.rk-pri .v{grid-column:3;grid-row:1}}
+/* الأرقام والنطاقات والإشارات من الشمال لليمين جوه النص العربي */
+.rk .num{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap}
+.stat .d>.num{font-family:Inter,var(--f)}
+.rk .stat .d>.num{direction:rtl;display:inline;white-space:normal}
+/* الاسم الطويل في القائمة العلوية: كامل على الشاشات الواسعة ومختصر على الأضيق */
+.mainnav a{white-space:nowrap}.mainnav .ns{display:none}
+.brand{flex:none}
+@media (min-width:1101px){.hdr .mainnav a{font-size:14px;padding:0 10px}.hdr .searchbtn{width:auto;flex:0 1 220px;min-width:0;white-space:nowrap}}
+@media (min-width:1101px) and (max-width:1179px){.mainnav .nl{display:none}.mainnav .ns{display:inline}}

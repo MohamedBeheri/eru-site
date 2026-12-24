@@ -154,8 +154,9 @@
   const countUp = el => {
     if (el.dataset.mxCount || reduced()) return;
     const txt = el.textContent.trim();
+    if (el.children.length && !el.matches('.stat .v')) return;   // نص جواه عناصر: العد كان بيلزق الأرقام في الكلام
     const m = txt.match(/^([\d,]+(?:\.\d+)?)(.*)$/);   // رقم في الأول، وبعده أي نص (زي %)
-    if (!m) return;
+    if (!m || /^[–-]\d/.test(m[2])) return;            // range (126–150): no counting
     el.dataset.mxCount = '1';
     const target = parseFloat(m[1].replace(/,/g, '')), comma = m[1].includes(','), dec = (m[1].split('.')[1] || '').length;
     const fmt = v => { let s = v.toFixed(dec); if (comma) s = Number(s).toLocaleString('en-US', { minimumFractionDigits: dec }); return s + m[2]; };
@@ -176,7 +177,7 @@
       if (!en.isIntersecting || (en.intersectionRatio < .12 && en.boundingClientRect.height < innerHeight * 2)) continue;
       const el = en.target;
       el.classList.add('mx-in');
-      el.querySelectorAll('.stat .v, .colbars b, .hbar .v, .kv').forEach(countUp);
+      el.querySelectorAll('.stat .v, .colbars b, .hbar .v, .kv, .kv b').forEach(countUp);
       if (el.matches('.stat')) el.querySelectorAll('.v').forEach(countUp);
       revealIO.unobserve(el);
     }
@@ -320,7 +321,7 @@
     return [
       ['building', fac.length, 'كليات'], ['users', stu.toLocaleString('en-US'), 'طالب'],
       ['flask', pubs.length, 'بحث منشور 2026'], ['chart', sc26, 'بحث على Scopus'],
-      ['file', 12, 'تقريراً معتمداً'], ['globe', typeof PARTNERS !== 'undefined' ? PARTNERS.length : 0, 'اتفاقية تعاون']
+      ['file', 14, 'تقريرًا'], ['globe', typeof PARTNERS !== 'undefined' ? PARTNERS.length : 0, 'اتفاقية تعاون']
     ];
   };
   const intro = (force = false) => {

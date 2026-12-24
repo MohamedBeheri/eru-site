@@ -11,7 +11,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..');
-const FILES = ['data/site-data.js', 'data/publications.js', 'data/partners.js', 'data/chapters.js', 'data/enrollment.js', 'data/activities.js', 'data/marketing.js', 'data/sice.js'];
+const FILES = ['data/site-data.js', 'data/publications.js', 'data/partners.js', 'data/chapters.js', 'data/enrollment.js', 'data/activities.js', 'data/marketing.js', 'data/sice.js', 'data/ranking.js'];
 const NAMES = ['D', 'FILES', 'FT', 'FAC', 'DLABS', 'AILABS', 'CAFES', 'CAFE_SHOPS', 'SC', 'PUBS', 'PARTNERS'];
 
 let cache = null;

@@ -152,3 +152,8 @@
 .pdfdoc .p-mk td:last-child{white-space:normal;overflow-wrap:anywhere;direction:ltr;font-size:10px}
 .pdfdoc .cmpb .b i{transition:none}
 .pdfdoc .cmpb .r{grid-template-columns:150px minmax(0,1fr);font-size:12px}
+.pdfdoc .cv-stat b{white-space:nowrap;unicode-bidi:plaintext}
+.pdfdoc .card.stat:nth-child(4n+1) .d{color:#cfe9d9!important}
+.pdfdoc .rk-cmp .r{grid-template-columns:150px minmax(0,1fr) 66px!important}
+.pdfdoc .rk-pos .ax{font-size:9.5px;white-space:nowrap}
+.pdfdoc .rk-hero{border-top:0!important}
