@@ -732,7 +732,7 @@ const setupSpy=()=>{if(spyOff)spyOff();spyOff=null;const links=[...document.quer
 const pdfDate=()=>new Date().toLocaleDateString('ar-EG-u-nu-latn',{year:'numeric',month:'long',day:'numeric'});
 const ORD=['أولًا','ثانيًا','ثالثًا','رابعًا','خامسًا','سادسًا','سابعًا','ثامنًا','تاسعًا','عاشرًا','حادي عشر','ثاني عشر'];
 const HEX=(n,cls='')=>`<span class="hx ${cls}"><svg viewBox="0 0 17.32 20"><polygon points="8.66,0 17.32,5 17.32,15 8.66,20 0,15 0,5"/></svg><b>${n}</b></span>`;
-const buildPrint=()=>{const raw=decodeURIComponent((location.hash||'#home').slice(1)).split('+')[0]||'home';let pg=raw,q='';
+const buildPrint=route=>{const raw=route||decodeURIComponent((location.hash||'#home').slice(1)).split('+')[0]||'home';let pg=raw,q='';
  if(pg.startsWith('search')){q=new URLSearchParams(pg.split('?')[1]||'').get('q')||'';pg='search'}
  const isFac=pg.startsWith('faculty-')&&facBy(pg.slice(8));if(!PG[pg]&&!isFac)pg='home';
  const keepTab=S.tab,keepTabs=S.tabs;
@@ -763,6 +763,9 @@ const buildPrint=()=>{const raw=decodeURIComponent((location.hash||'#home').slic
  /* الإجمالي في آخر الجدول بس (مش متكرر في كل صفحة) */
  t.querySelectorAll('table').forEach(tb=>{const f=tb.tFoot;if(!f)return;let b=tb.tBodies[tb.tBodies.length-1];if(!b){b=document.createElement('tbody');tb.append(b)}[...f.rows].forEach(r=>{r.classList.add('tf');b.append(r)});f.remove()});
  return {title,desc,kick,crumb,stats,html:t.innerHTML}};
+/* محتوى كل الصفحات للمساعد «مُرشد» (assistant.js): نفس نسخة الطباعة، من غير ما نغيّر فلاتر الصفحة المفتوحة */
+window.ERU_PAGES={routes:()=>['home','reports','faculties',...FAC.map(f=>'faculty-'+f[0]),'research',...SEQ.map(s=>s[0]).filter(k=>PG[k]&&k!=='research'),'ranking','aru','cafes'].filter((k,i,a)=>a.indexOf(k)===i),
+ html:k=>{const a={...AS},m={...MS};try{return buildPrint(k)}finally{Object.assign(AS,a);Object.assign(MS,m)}}};
 const PDF_LIBS=['https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];
 const loadJS=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 const hxp=(x,y)=>[[8.66,0],[17.32,5],[17.32,15],[8.66,20],[0,15],[0,5]].map(([a,b])=>`${(x+a).toFixed(2)},${(y+b).toFixed(2)}`).join(' ');

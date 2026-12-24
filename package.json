@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch-path=server server/index.js",
-    "check": "node --check server/index.js && node --check server/api.js && node --check server/data.js && node --check assets/js/app.js && node --check assets/js/motion.js && node --check assets/js/api-client.js && node --check assets/js/dashboard.js && node --check data/partners.js && node --check data/chapters.js && node --check data/enrollment.js && node --check data/activities.js && node --check data/marketing.js && node --check data/sice.js && node --check data/ranking.js && node --check assets/js/auth.js && node --check tools/sync.js && node tools/intro/check.js",
+    "check": "node --check server/index.js && node --check server/api.js && node --check server/data.js && node --check assets/js/app.js && node --check assets/js/motion.js && node --check assets/js/api-client.js && node --check assets/js/dashboard.js && node --check data/partners.js && node --check data/chapters.js && node --check data/enrollment.js && node --check data/activities.js && node --check data/marketing.js && node --check data/sice.js && node --check data/ranking.js && node --check assets/js/auth.js && node --check assets/js/assistant-kb.js && node --check assets/js/assistant.js && node tools/assistant/check.js && node --check tools/sync.js && node tools/intro/check.js",
     "sync": "node tools/sync.js",
     "first-admin": "node tools/sync.js first-admin",
     "intro": "NODE_PATH=../eru-video/node_modules ../eru-video/node_modules/.bin/esbuild tools/intro/main.js --bundle --minify --format=iife --legal-comments=eof --outfile=assets/js/intro3d.js"
