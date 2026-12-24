@@ -141,7 +141,7 @@
       <div class="kp-v"><b class="kv">${fmt(d.sc26)}</b><span>بحث في 2026 (أولي)</span>${delta(d.sc25, d.sc26, 'عن 2025')}</div>
       <div class="dviz">${meter('نسبة الوصول لمستوى 2025', d.sc26, d.sc25, `${N(pct(d.sc26 / d.sc25, 0))}`, `${fmt(d.sc26)} من ${fmt(d.sc25)} بحث (مستوى 2025)`)}</div>
       <p class="sc-note">${I('info')}<span>${typeof SC_NOTE !== 'undefined' ? SC_NOTE : ''}.</span></p>
-      <p class="src">المصدر: أبحاث كليات الجامعة في منصة Scopus · <a href="#research">البحث العلمي والتصنيف العربي للجامعات</a></p></div>`);
+      <p class="src">المصدر: أبحاث كليات الجامعة في منصة Scopus · <a href="#research">البحث العلمي والتصنيف العربي والدولي للجامعة</a></p></div>`);
 
     // 2) نسب النجاح
     if (d.pass) out.push(`<div class="card card-b kp">
@@ -209,7 +209,7 @@
           source: 'إحصائيات إدارة شئون الطلاب والخريجين لكل كلية', link: ['#faculties', 'الكليات'] })}
         ${donut({ id: 'dn-sc', title: 'أبحاث Scopus 2026 حسب الكلية', sub: `${fmt(d.sc26)} بحث منشور على Scopus في 2026 · أعداد أولية يُستكمل حصرها في يوليو 2027`,
           slices: d.scSlices, total: d.sc26, unit: 'بحث', centerLabel: 'بحث 2026',
-          source: 'أبحاث كليات الجامعة في منصة Scopus لعامي 25-26', link: ['#research', 'البحث العلمي والتصنيف العربي للجامعات'] })}
+          source: 'أبحاث كليات الجامعة في منصة Scopus لعامي 25-26', link: ['#research', 'البحث العلمي والتصنيف العربي والدولي للجامعة'] })}
       </div>
       <div class="kpis">${kpis(d)}</div>
       ${enrCard(d)}

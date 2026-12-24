@@ -55,4 +55,23 @@ Object.assign(D, {
 FILES.ranking = [['aru', 'مجلد التصنيف العربي للجامعات'], ['aruImg', 'مجلد التصنيف العربي للجامعات']];
 FILES.research = FILES.research.concat(FILES.ranking);
 FILES.reports = FILES.reports.concat([['aru', 'مجلد التصنيف العربي للجامعات']]);
-CHAPTERS.push(['مجلد إضافي', 'التصنيف العربي للجامعات', 'ranking', 2]);
+FILES.aru = FILES.ranking;
+CHAPTERS.push(['مجلد إضافي', 'التصنيف العربي والدولي للجامعة', 'ranking', 2]);
+
+/* التصنيف العام · جدول «موقف الجامعة في أبرز التصنيفات» (مكتب رئيس الجامعة)
+ * [التصنيف، world|arab، الإصدار، من، إلى (نفس الرقم = مركز محدد، null = فئة مفتوحة +)، الإجمالي، الوحدة، ملاحظة] */
+const RANKS = [
+  ['Times Higher Education (THE WUR)', 'world', 2027, 1601, 1800, 2297, 'جامعة', 'أُدرجت للمرة الأولى ضمن 40 جامعة مصرية'],
+  ['THE Arab University Rankings', 'arab', 2027, 151, 175, 268, 'جامعة عربية', ''],
+  ['THE Impact Rankings', 'world', 2025, 1501, null, 2526, 'جامعة', ''],
+  ['QS Arab Region University Rankings', 'arab', 2027, 301, null, 325, 'جامعة عربية', ''],
+  ['Round University Ranking (RUR)', 'world', 2026, 1106, 1106, 1313, 'جامعة', 'بإجمالي 30.9 نقطة'],
+  ['SCImago Institutions Rankings', 'world', 2026, 3575, 3575, 5491, 'مؤسسة', ''],
+  ['UI GreenMetric World University Rankings', 'world', 2026, 553, 553, 2016, 'جامعة', '6,800 نقطة، ضمن فئة الحرم الجامعي صغير المساحة'],
+  ['EduRank', 'world', 2026, 6901, 6901, 14131, 'جامعة', ''],
+  ['Webometrics', 'world', 2026, 5282, 5282, 32000, 'مؤسسة', ''],
+  ['uniRank', 'world', 2026, 9854, 9854, 14000, 'مؤسسة', ''],
+  ['UniRanks', 'world', 2027, 6634, 6634, 14291, 'مؤسسة', ''],
+  ['URAP', 'world', 2026, 2877, 2877, 3000, 'جامعة', ''],
+  ['Arab Ranking for Universities (AARU)', 'arab', null, 111, 111, 236, 'جامعة عربية', '']
+];

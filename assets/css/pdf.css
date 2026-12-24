@@ -157,3 +157,9 @@
 .pdfdoc .rk-cmp .r{grid-template-columns:150px minmax(0,1fr) 66px!important}
 .pdfdoc .rk-pos .ax{font-size:9.5px;white-space:nowrap}
 .pdfdoc .rk-hero{border-top:0!important}
+.pdfdoc .rk-all .r{grid-template-columns:254px minmax(0,1fr) 150px!important;gap:14px;padding:9px 0}
+.pdfdoc .rk-all .ax{margin-inline:268px 164px;font-size:9.5px}
+.pdfdoc a.pnb{display:none!important}
+.pdfdoc .rk-all .nm b{font-size:12px}
+.pdfdoc .rk-gen .link,.pdfdoc .rk .src-l .link{display:none}
+.pdfdoc .card.stat .v.lg{font-size:21px;white-space:nowrap}
