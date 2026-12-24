@@ -763,7 +763,7 @@ const buildPrint=route=>{const raw=route||decodeURIComponent((location.hash||'#h
  /* الإجمالي في آخر الجدول بس (مش متكرر في كل صفحة) */
  t.querySelectorAll('table').forEach(tb=>{const f=tb.tFoot;if(!f)return;let b=tb.tBodies[tb.tBodies.length-1];if(!b){b=document.createElement('tbody');tb.append(b)}[...f.rows].forEach(r=>{r.classList.add('tf');b.append(r)});f.remove()});
  return {title,desc,kick,crumb,stats,html:t.innerHTML}};
-/* محتوى كل الصفحات للمساعد «مُرشد» (assistant.js): نفس نسخة الطباعة، من غير ما نغيّر فلاتر الصفحة المفتوحة */
+/* محتوى كل الصفحات للمساعد Eeru (assistant.js): نفس نسخة الطباعة، من غير ما نغيّر فلاتر الصفحة المفتوحة */
 window.ERU_PAGES={routes:()=>['home','reports','faculties',...FAC.map(f=>'faculty-'+f[0]),'research',...SEQ.map(s=>s[0]).filter(k=>PG[k]&&k!=='research'),'ranking','aru','cafes'].filter((k,i,a)=>a.indexOf(k)===i),
  html:k=>{const a={...AS},m={...MS};try{return buildPrint(k)}finally{Object.assign(AS,a);Object.assign(MS,m)}}};
 const PDF_LIBS=['https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js','https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js'];

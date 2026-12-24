@@ -1,4 +1,4 @@
-/* اختبار المساعد «مُرشد» من غير متصفح: كل قيمة متوقعة محسوبة من ملفات data/ نفسها
+/* اختبار المساعد Eeru من غير متصفح: كل قيمة متوقعة محسوبة من ملفات data/ نفسها
  * التشغيل: node tools/assistant/check.js  (وبيشتغل مع npm run check) */
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const root = path.join(__dirname, '../..'), rd = f => fs.readFileSync(path.join(root, f), 'utf8');
@@ -17,6 +17,7 @@ t('كام واحد في علوم البيانات', D.enrRow(D.ENR.ai.rows.find(
 t('اجمالي المنح كام جنيه', sum(D.GR_TYPE, r => r[2])); t('كم بحثًا على سكوبس في 2026', sum(D.SC, r => r[2])); t('كام موظف في الجامعة', sum(D.HR_DEPT, r => r[1])); t('عدد الموظفين في إدارة الأمن', String(D.HR_DEPT.find(r => r[0].includes('الأمن'))[1]));
 t('كام اتفاقية عندنا', String(D.PARTNERS.length)); t('متابعين الفيس بوك', D.MKT_FOL.fb); t('كام كافيه في الجامعة', String(D.CAFES.length)); t('درجة الجامعة في التصنيف العربي', D.ARU_YRS.at(-1)[6].toFixed(2)); t('الترتيب المصري في ARU', String(D.ARU_YRS.at(-1)[5])); t('كام نشاط طلابي', String(D.ACT_STAT.total)); t('براءات الاختراع', String(D.SICE_PAT.length)); t('عدد الطلبه في الهندسهه', tot('eng'));
 ['كام المصاريف؟', 'رقم تليفون الجامعة', 'مرتبات الدكاترة', 'عدد طلاب جامعة القاهرة', 'مين رئيس الجامعة', 'كم عدد سكان مصر', 'اكتب لي قصيدة', 'الحد الأدنى للقبول', 'جدول الامتحانات'].forEach(q => t(q, null));
+t('مين Eeru', 'Eeru'); t('اسمك ايه', 'Eeru');
 /* كل سؤال مقترح لازم يكون له إجابة (اللي معتمد على نصوص الصفحات بيتجرب في المتصفح) */
 const kb = rd('assets/js/assistant-kb.js'), ui = rd('assets/js/assistant.js'), need = /المشروعات المستقبلية|كلية طب الأسنان\؟/;
 const chips = [...(kb.match(/const NEXT = \{[\s\S]*?\n  \};/)[0] + kb.match(/const START = .*/)[0] + ui.match(/const P = \{.*/)[0] + ui.match(/return n \? .*/)[0]).matchAll(/['`]([^'`]*؟)['`]/g)].map(m => m[1].replace(/\$\{[^}]*\}/g, 'كلية الهندسة'));
