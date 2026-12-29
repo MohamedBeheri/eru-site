@@ -262,3 +262,8 @@ select.select{font-family:inherit;cursor:pointer;max-width:100%}
 .rk-key{display:flex;gap:20px;margin-top:12px;font-size:13px;color:var(--mute)}.rk-key span{display:inline-flex;gap:8px;align-items:center}
 .rk-key i.pt{width:14px;height:14px;border-width:2px}.rk-key i.band{width:22px;height:12px;border-radius:4px;background:var(--gold)}
 @media (max-width:760px){.rk-all .r{grid-template-columns:1fr;gap:8px}.rk-all .t{margin-block:4px}.rk-all .ax{margin-inline:0}.rk-all .v{display:flex;gap:10px;align-items:baseline}}
+
+/* Top Scholar */
+.sch-tb{min-width:780px}.sch-tb td{vertical-align:middle}.sch-tb td.l{direction:ltr;text-align:left}.sch-tb td.l .link{font-weight:600}.sch-tb small{display:block;color:var(--mute);font-size:11.5px}.sch-tb thead small{display:inline;font-weight:500}.sch-tb .badge{white-space:nowrap}
+.pdfdoc .sch-tb{min-width:0}
+@media (max-width:480px){.rs-tabs .ic{display:none}.rs-tabs a{flex:1;justify-content:center;white-space:nowrap}}
