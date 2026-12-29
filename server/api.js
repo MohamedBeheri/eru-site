@@ -95,7 +95,7 @@ const routes = [
   }],
 
   ['/api/search', url => {
-    const { FAC, CAFES, CAFE_SHOPS, PUBS, PARTNERS, RANKS } = data.get();
+    const { FAC, CAFES, CAFE_SHOPS, PUBS, PARTNERS, RANKS, SCHOLARS } = data.get();
     const q = url.searchParams.get('q') || '';
     const t = norm(q);
     if (!t) return { q, total: 0, results: [] };
@@ -107,6 +107,7 @@ const routes = [
       ['المشروعات المستقبلية', 'تقرير', '/#future'], ['الشراكات والتعاون الدولي', 'تقرير', '/#partners'], ['التنسيق والقبول 2026/2027', 'تقرير', '/#admission'], ['المنح الدراسية والدعم الطلابي', 'تقرير', '/#grants'],
       ['الموارد البشرية', 'تقرير', '/#hr'], ['الأنشطة الطلابية', 'تقرير', '/#activities'], ['التسويق والتواصل الاجتماعي', 'تقرير', '/#marketing'], ['مركز تميز العلوم والابتكار', 'تقرير', '/#sice'], ['مركز ضمان الجودة', 'تقرير', '/#qa'], ['تصنيفات الجامعة', 'تقرير', '/#ranking'], ['التصنيف العربي للجامعات (ARU)', 'تقرير', '/#aru'],
       ...(RANKS || []).map(r => [r[0], 'تصنيف', '/#ranking']),
+      ['Top Scholar · أفضل الباحثين', 'قسم', '/#scholars'], ...(SCHOLARS || []).map(r => [r[0], 'باحث · Top Scholar', '/#scholars']),
       ...FAC.map(f => [`كلية ${f[1]}`, 'كلية', `/#faculty-${f[0]}`]),
       ...FAC.flatMap(f => f[6].map(p => [`${p} · كلية ${f[1]}`, 'برنامج', `/#faculty-${f[0]}`])),
       ...CAFES.map(c => [c, 'كافيه', '/#cafes']),
