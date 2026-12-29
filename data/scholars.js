@@ -1,7 +1,7 @@
 /* Top Scholar · باحثو الجامعة في Scholarly Index (44 باحثًا، مرتبين بعدد الأبحاث)
  * المصدر: «ERU Top 1,000 Scholars 2026.pdf» · كل القيم منقولة كما هي.
- * Mohamed H. Behiry مضاف من شهادته (SI2026-V-BBF8A566-091B5098، صادرة 2026-12-25): انتسابه في الفهرس جامعة المنوفية، والترتيب في المجال مش مكتوب فيها (null).
- * [الاسم، معرّف الباحث SI، ORCID أو ''، فئة التميز، المجال الرئيسي، الترتيب في المجال، الأبحاث، الاستشهادات، Global H، نسبة الاستشهاد الذاتي %، جهة الانتساب في الفهرس لو غير الجامعة] */
+ * صف Mohamed H. Behiry من شهادته على Scholarly Index (SI2026-V-BBF8A566-091B5098)، والترتيب في المجال غير مذكور فيها (null).
+ * [الاسم، معرّف الباحث SI، ORCID أو ''، فئة التميز، المجال الرئيسي، الترتيب في المجال، الأبحاث، الاستشهادات، Global H، نسبة الاستشهاد الذاتي %] */
 const SCHOLARS = [
   ["Wael Maged Badawy", "SI-ebdb7a58b51b8c7c", "0000-0003-0251-9124", "Top 2%", "Engineering, Technology and Energy", 151944, 250, 2293, 19, 14.8],
   ["Hesham F. A. Hamed", "SI-256a2a78a31a3be9", "0000-0002-4208-1190", "Top 2%", "Computer Science and Information Technology", 41418, 174, 2362, 22, 11.0],
@@ -43,7 +43,7 @@ const SCHOLARS = [
   ["Amr Eissa", "SI-fb09b0447733f978", "0000-0002-0095-7625", "Topic Top 1,000", "Chemistry", 445549, 6, 33, 3, 15.2],
   ["Mona Mussa", "SI-7b02281887e29658", "", "Top 10%", "Social Sciences, Law and Public Affairs", 785471, 6, 15, 3, 0.0],
   ["Ahmed Zakaria Elbassoussy", "SI-1e89e213df767e68", "", "Top 5%", "Social Sciences, Law and Public Affairs", 729349, 5, 43, 3, 2.3],
-  ["Mohamed H. Behiry", "SI-bbf8a56672b1be2a", "0000-0001-5467-3305", "Top 20%", "Computer Science and Information Technology", null, 4, 95, 4, 9.5, "Menoufia University"],
+  ["Mohamed H. Behiry", "SI-bbf8a56672b1be2a", "0000-0001-5467-3305", "Top 20%", "Computer Science and Information Technology", null, 4, 95, 4, 9.5],
   ["Ibrahim Fawzy Eldemary", "SI-c2e999a8afab93a6", "0000-0002-1756-2355", "Topic Top 1,000", "Engineering, Technology and Energy", 2481628, 2, 3, 1, 0.0],
   ["Saad Samir Saad", "SI-77964027e8bf577c", "", "Top 20%", "Computer Science and Information Technology", 923111, 1, 3, 1, 0.0],
   ["Amal Shafiaa", "SI-37eb70797cb6377b", "", "Topic Top 1,000", "Medical and Health Sciences", 4328593, 1, 1, 1, 0.0]
