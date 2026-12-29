@@ -1,0 +1,24 @@
+# نشر البيانات وسكربتات الواجهة المحمية على Supabase بعد كل دمج في main (نفس «npm run sync»).
+# محتاج سر واحد في إعدادات الريبو: ERU_DEPLOY_TOKEN (Settings ← Secrets and variables ← Actions).
+name: Sync content to Supabase
+on:
+  push:
+    branches: [main]
+    paths: ['data/**', 'assets/js/**', 'tools/**', 'package.json', '.github/workflows/sync.yml']
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: supabase-sync, cancel-in-progress: false }
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm run check
+      - run: npm run sync
+        env:
+          SUPABASE_URL: https://ihgndsldsdsksbrhddzl.supabase.co
+          ERU_DEPLOY_TOKEN: ${{ secrets.ERU_DEPLOY_TOKEN }}

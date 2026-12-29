@@ -17,10 +17,13 @@ const readline = require('readline');
 const ROOT = path.join(__dirname, '..');
 const PROTECTED = require('./protected.json');
 
-const env = Object.fromEntries(fs.readFileSync(path.join(ROOT, '.env'), 'utf8').split('\n')
+// على GitHub Actions القيم بتيجي من متغيرات البيئة، وعلى الجهاز من ملف .env
+const envFile = path.join(ROOT, '.env');
+const env = Object.fromEntries((fs.existsSync(envFile) ? fs.readFileSync(envFile, 'utf8') : '').split('\n')
   .map(l => l.trim()).filter(l => l && !l.startsWith('#') && l.includes('='))
   .map(l => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
-if (!env.SUPABASE_URL || !env.ERU_DEPLOY_TOKEN) { console.error('ملف .env ناقص: SUPABASE_URL و ERU_DEPLOY_TOKEN'); process.exit(1); }
+for (const k of ['SUPABASE_URL', 'ERU_DEPLOY_TOKEN']) if (!env[k] && process.env[k]) env[k] = process.env[k].trim();
+if (!env.SUPABASE_URL || !env.ERU_DEPLOY_TOKEN) { console.error('ناقص SUPABASE_URL أو ERU_DEPLOY_TOKEN: في ملف .env على الجهاز، أو في GitHub Secrets'); process.exit(1); }
 const call = (fn, body) => fetch(`${env.SUPABASE_URL}/functions/v1/${fn}`, {
   method: 'POST', headers: { 'Content-Type': 'application/json', 'x-deploy-token': env.ERU_DEPLOY_TOKEN }, body: JSON.stringify(body)
 }).then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || r.status); return j; });
