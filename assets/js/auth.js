@@ -88,7 +88,7 @@ ${full ? '<g class="b-legs"><ellipse cx="39.5" cy="92.5" rx="7.5" ry="4.2" fill=
   window.ERU_EERU = { svg: eeru, hop, wave, adopt: () => { const was = staged || flying || !!document.querySelector('.hr-dock'); if (!flying) dropDock(); return was; } };
 
   // صور خلفية الدخول (مباني ولقطة عامة من فوق، من غير وشوش): [الملف، التعليق]
-  const PHOTOS = [['campus', 'حرم الجامعة بمدينة بدر'], ['pharmacy', 'كلية الصيدلة'], ['dentistry', 'كلية طب الفم والأسنان'], ['graduation', 'حفل التخرج 2026']];
+  const PHOTOS = [['campus', 'حرم الجامعة بمدينة بدر'], ['pharmacy', 'كلية الصيدلة'], ['finearts', 'كلية الفنون الجميلة'], ['graduation', 'حفل التخرج 2026']];
   const photos = () => `<div class="hero-sl">${PHOTOS.map((p, i) => `<img ${i ? 'data-src' : 'src'}="assets/img/hero/${p[0]}.jpg" alt="" class="${i ? '' : 'on'}">`).join('')}</div>
  <div class="hero-ct"><span class="cap">${PHOTOS[0][1]}</span><button type="button" class="pp" aria-label="إيقاف تبديل الصور"></button></div>`;
   // تبديل الصور بـ fade كل 5 ثواني (نفس شكل الهيرو في الرئيسية)

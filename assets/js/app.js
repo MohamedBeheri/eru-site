@@ -72,7 +72,7 @@ const stat=s=>`<div class="card stat"><span class="tile">${I(s[0])}</span><span>
 /* ---------- pages ---------- */
 const PG={};
 /* صور الهيرو: صور حقيقية من ملفات الجامعة وفيديوهات حفل التخرج · [الملف، التعليق] */
-const HERO=[['campus','حرم الجامعة بمدينة بدر'],['pharmacy','كلية الصيدلة'],['graduation','حفل التخرج 2026'],['dentistry','كلية طب الفم والأسنان'],['courtyard','ساحة الخدمات الطلابية'],['ceremony','حفل التخرج 2026'],['padel','ملاعب البادل']];
+const HERO=[['campus','حرم الجامعة بمدينة بدر'],['pharmacy','كلية الصيدلة'],['graduation','حفل التخرج 2026'],['finearts','كلية الفنون الجميلة'],['dentistry','كلية طب الفم والأسنان'],['courtyard','ساحة الخدمات الطلابية'],['ceremony','حفل التخرج 2026'],['padel','ملاعب البادل']];
 const heroSlides=()=>`<div class="hero-sl" role="group" aria-label="صور من الجامعة">${HERO.map((h,i)=>`<img ${i?`data-src`:'src'}="assets/img/hero/${h[0]}.jpg" alt="${h[1]}" class="${i?'':'on'}"${i?' aria-hidden="true"':''}>`).join('')}</div>
 <div class="hero-ct"><span class="cap">${HERO[0][1]}</span><span class="dots">${HERO.map((h,i)=>`<button type="button" class="${i?'':'on'}" aria-label="الصورة ${i+1}: ${h[1]}"${i?'':' aria-current="true"'}></button>`).join('')}</span><button type="button" class="pp" aria-label="إيقاف تبديل الصور"></button></div>`;
 PG.home=()=>`
@@ -241,8 +241,8 @@ PG.infra=()=>pageHead(['تقارير الجامعة','البنية التحتي�
 </div>`;
 
 /* ---------- قبل وبعد 2026 · تبويب داخل البنية التحتية · البيانات في data/before-after.js ---------- */
-const inTabs=on=>`<nav class="in-tabs" aria-label="أقسام البنية التحتية">${[['infra','الوضع الحالي','المنشآت والتكلفة والخدمات والزراعة',`<span class="tile">${I('building','lg')}</span>`],['before-after','قبل وبعد 2026',`فيديو و${nf(BA_PAIRS.length)} مقارنات بالصور ولوحة أرقام`,`<span class="in-ph"><img src="assets/img/ba/fine1-b.jpg" alt=""><img src="assets/img/ba/fine1-a.jpg" alt=""></span>`]].map(t=>`<a href="#${t[0]}" class="${t[0]===on?'on':''}${t[0]==='infra'?'':' hot'}"${t[0]===on?' aria-current="page"':''}>${t[3]}<span><b>${t[1]}</b><small>${t[2]}</small></span>${I('chev','lg')}</a>`).join('')}</nav>`;
-const baImg=(f,alt)=>`<img src="assets/img/ba/${f}.jpg" alt="${esc(alt)}" width="820" height="634" loading="lazy" draggable="false">`;
+const inTabs=on=>`<nav class="in-tabs" aria-label="أقسام البنية التحتية">${[['infra','الوضع الحالي','المنشآت والتكلفة والخدمات والزراعة',`<span class="tile">${I('building','lg')}</span>`],['before-after','قبل وبعد 2026',`فيديو و${nf(BA_PAIRS.length)} مقارنات بالصور ولوحة أرقام`,`<span class="in-ph"><img src="assets/img/ba/tab-b.jpg" alt=""><img src="assets/img/ba/tab-a.jpg" alt=""></span>`]].map(t=>`<a href="#${t[0]}" class="${t[0]===on?'on':''}${t[0]==='infra'?'':' hot'}"${t[0]===on?' aria-current="page"':''}>${t[3]}<span><b>${t[1]}</b><small>${t[2]}</small></span>${I('chev','lg')}</a>`).join('')}</nav>`;
+const baImg=(f,alt)=>`<img src="assets/img/ba/${f}.jpg" alt="${esc(alt)}" width="1380" height="1067" loading="lazy" draggable="false">`;
 const baCard=p=>`<article class="card ba" data-item data-cat="${p[1]}"><div class="ba-s" data-ba><div class="ba-i a">${baImg(p[0]+'-a',`${p[2]} بعد التطوير: ${p[4]}`)}<span class="ba-l">بعد</span></div><div class="ba-i b">${baImg(p[0]+'-b',`${p[2]} قبل التطوير: ${p[3]}`)}<span class="ba-l">قبل</span></div><input type="range" min="0" max="100" value="50" dir="ltr" aria-label="حدّ المقارنة بين صورتي قبل وبعد: ${esc(p[2])}"><span class="ba-h" aria-hidden="true"></span></div>
  <div class="ba-t"><h3>${p[2]}</h3><dl><div><dt>قبل</dt><dd>${p[3]}</dd></div><div class="a"><dt>بعد</dt><dd>${p[4]}</dd></div></dl>${p[5]?`<p>${I('info')}<span>${p[5]}</span></p>`:''}</div></article>`;
 const baSet=(el,v)=>{v=Math.max(0,Math.min(100,v));el.style.setProperty('--p',v+'%');el.classList.toggle('no-a',v<12);el.classList.toggle('no-b',v>88);const i=el.querySelector('input');if(i)i.value=v};
