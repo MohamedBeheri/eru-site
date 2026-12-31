@@ -31,7 +31,7 @@ npm start
 
 ## تسجيل الدخول والمستخدمين (Supabase)
 محتوى الموقع متاح للمستخدمين المسجلين فقط.
-- **المنشور على GitHub Pages** هو الواجهة العامة بس: `index.html` وملفات CSS والصور (`assets/img`) و`assets/js/auth.js` (صفحة الدخول) و`assets/js/intro3d.js` و`assets/audio` (الافتتاحية). ده بيتم من `.github/workflows/pages.yml`.
+- **المنشور على GitHub Pages** هو الواجهة العامة بس: `index.html` وملفات CSS والصور (`assets/img`) والفيديو (`assets/video`) و`assets/js/auth.js` (صفحة الدخول) و`assets/js/intro3d.js` و`assets/audio` (الافتتاحية). ده بيتم من `.github/workflows/pages.yml`.
 - **البيانات وسكربتات الواجهة** (`data/*.js` و`motion.js` و`api-client.js` و`dashboard.js` و`app.js`) متخزنة في Supabase في جدول `site_files`، ومحمية بـ RLS: محدش يقدر يقرأها غير مستخدم له حساب نشط. بعد الدخول، `auth.js` بيحمّلها بالترتيب اللي في `tools/protected.json`.
 - **مشروع Supabase:** `eru-site` (المعرّف `ihgndsldsdsksbrhddzl`). الجداول: `profiles` (المستخدمين وصلاحياتهم) و`site_files` و`deploy_tokens`. الدوال: `admin-users` (إدارة المستخدمين للمديرين) و`sync-files` (رفع الملفات بمفتاح النشر). الكود في فولدر `supabase/`.
 - **بعد أي تعديل في البيانات أو في app.js:** شغّلي `npm run sync` علشان يترفع على Supabase. الأمر ده محتاج ملف `.env` فيه `SUPABASE_URL` و`ERU_DEPLOY_TOKEN` (الملف ده مش بيترفع على git، وما تبعتيهوش لحد).
@@ -56,6 +56,7 @@ npm start
 | `#annual` | التقرير السنوي لكلية طب الفم والأسنان |
 | `#digital` | التحول الرقمي وميكنة الجامعة |
 | `#infra` | الوضع الحالي للبنية التحتية، وموقف الزراعة وتنسيق الموقع ومكافحة الآفات (`data/green.js`، والصور في `assets/img/green`) |
+| `#before-after` | تبويب «قبل وبعد 2026» داخل البنية التحتية: فيديو، ولوحة أرقام، و9 مقارنات بالصور (`data/before-after.js`، والصور في `assets/img/ba`، والفيديو في `assets/video`) |
 | `#future` | المشروعات المستقبلية |
 | `#admission` | التنسيق والقبول وشئون الطلاب 2026/2027 |
 | `#grants` | المنح الدراسية والدعم الطلابي |

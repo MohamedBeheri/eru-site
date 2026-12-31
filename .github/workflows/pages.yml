@@ -17,7 +17,7 @@ jobs:
         run: |
           mkdir -p _site/assets/js
           cp index.html _site/
-          cp -r assets/css assets/img assets/audio _site/assets/
+          cp -r assets/css assets/img assets/audio assets/video _site/assets/
           [ -d assets/fonts ] && cp -r assets/fonts _site/assets/ || true
           cp assets/js/auth.js assets/js/intro3d.js _site/assets/js/
           touch _site/.nojekyll
