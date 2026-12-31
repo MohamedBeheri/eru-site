@@ -18,6 +18,11 @@ window.ERU_BOT = (() => {
     return [...e.children].flatMap(cellsOf);
   };
   const SPLIT = 'tr,li,h2,h3,h4,.r,.stat,.card,.kv,summary';
+  // عناوين الأعمدة، وفيها الجداول اللي عناوينها على صفين (colspan/rowspan): «المتقدمون · ثانوية عامة»
+  const heads = e => {
+    const g = []; e.querySelectorAll('thead tr').forEach((tr, y) => { let x = 0; [...tr.children].forEach(c => { while ((g[y] || [])[x] != null) x++; for (let i = 0; i < c.rowSpan; i++) for (let j = 0; j < c.colSpan; j++) (g[y + i] = g[y + i] || [])[x + j] = i ? '' : tx(c); x += c.colSpan; }); });
+    return g.length ? Array.from({ length: Math.max(...g.map(r => r.length)) }, (_, i) => g.map(r => r[i]).filter(Boolean).join(' · ')) : null;
+  };
   const extract = () => {
     const out = [];
     window.ERU_PAGES.routes().forEach(r => {
@@ -28,7 +33,7 @@ window.ERU_BOT = (() => {
       const open = (t, s = '') => { cur = { r, t, s, rows: [] }; out.push(cur); };
       const walk = e => {
         if (e.matches('table')) {
-          const hr = e.querySelectorAll('thead tr'), h = hr.length === 1 ? [...hr[0].children].map(tx) : null;
+          const h = heads(e);
           e.querySelectorAll('tbody tr,tfoot tr').forEach(tr => { const c = [...tr.children].map(tx); if (c.some(Boolean)) cur.rows.push(c.map((v, i) => h && h.length === c.length && i && h[i] && /^[−+\d.,%–-]+$/.test(v) ? `${h[i]}: ${v}` : v).filter(v => v && v !== '–')); });
           return;
         }
@@ -91,8 +96,8 @@ window.ERU_BOT = (() => {
   const route = () => decodeURIComponent((location.hash || '#home').slice(1)).split('+')[0] || 'home';
   const starters = () => {
     const r = route(), n = r.startsWith('faculty-') && K.pageName(r);
-    const P = { admission: ['كم عدد المتقدمين والمقبولين؟', 'أي كلية لها أعلى نسبة قبول؟', 'ما مواعيد التنسيق؟'], grants: ['ما أنواع المنح؟', 'أي كلية حصلت على أعلى قيمة منح؟'], research: ['كم بحثًا على Scopus في 2026؟', 'ما أعلى الأبحاث استشهادًا؟'], hr: ['كم عدد أعضاء هيئة التدريس؟', 'أي كلية بها أكبر عدد من المعيدين؟', 'كم عدد الموظفين الإداريين؟'], ranking: ['ما ترتيب الجامعة في THE؟', 'ما موقع الجامعة عربيًا؟'], aru: ['ما الترتيب المصري للجامعة؟', 'ما محاور التصنيف العربي؟'], partners: ['ما الاتفاقيات الدولية؟', 'ما أحدث الاتفاقيات؟'], activities: ['ما أبرز جوائز الطلاب؟', 'أي شهر كان الأكثر نشاطًا؟'], marketing: ['كم عدد متابعي فيسبوك؟', 'ما أعلى المنشورات في الإعجابات؟'], cafes: ['كم منفذًا داخل الحرم؟'] };
-    return n ? [`كم عدد طلاب ${n}؟`, `ما تخصصات ${n}؟`, `كم عدد أعضاء هيئة التدريس في ${n}؟`, `ما جوائز ${n}؟`] : [...(P[r] || []), ...K.start].slice(0, 5);
+    const P = { admission: ['كم عدد المتقدمين والمقبولين؟', 'أي كلية لها أعلى نسبة قبول؟', 'ما مواعيد التنسيق؟'], grants: ['ما أنواع المنح؟', 'أي كلية حصلت على أعلى قيمة منح؟'], research: ['كم بحثًا على Scopus في 2026؟', 'ما أعلى الأبحاث استشهادًا؟'], hr: ['كم عدد أعضاء هيئة التدريس؟', 'أي كلية بها أكبر عدد من المعيدين؟', 'كم عدد الموظفين الإداريين؟'], ranking: ['ما ترتيب الجامعة في THE؟', 'ما موقع الجامعة عربيًا؟'], aru: ['ما الترتيب المصري للجامعة؟', 'ما محاور التصنيف العربي؟'], partners: ['ما الاتفاقيات الدولية؟', 'ما أحدث الاتفاقيات؟'], activities: ['ما أبرز جوائز الطلاب؟', 'أي شهر كان الأكثر نشاطًا؟'], marketing: ['كم عدد متابعي فيسبوك؟', 'ما أعلى المنشورات في الإعجابات؟'], cafes: ['كم منفذًا داخل الحرم؟'], infra: ['كم تكلفة تطوير مبنى طب الأسنان؟', 'ما الذي تغيّر قبل وبعد 2026؟'], 'before-after': ['ما الذي تغيّر قبل وبعد 2026؟', 'كم تكلفة تطوير مبنى طب الأسنان؟'], sice: ['كم براءة اختراع للمركز؟', 'كم بحثًا لباحثي مركز التميز؟'], qa: ['ما الخطة الاستراتيجية؟'], digital: ['ما قواعد البيانات في الجامعة؟'], scholars: ['ما أعلى الأبحاث استشهادًا؟'] };
+    return n ? ['ما أهم الأرقام في هذه الصفحة؟', `كم عدد طلاب ${n}؟`, `ما تخصصات ${n}؟`, `كم عدد أعضاء هيئة التدريس في ${n}؟`, `ما جوائز ${n}؟`] : [...(K.has(r) ? ['ما أهم الأرقام في هذه الصفحة؟'] : []), ...(P[r] || []), ...K.start].slice(0, 5);
   };
   const hello = () => { log.innerHTML = ''; ctx = null; push('bot', `<p>أهلًا بك، أنا <b><bdi>Eeru</bdi></b>. اسألني عن أي رقم أو معلومة في التقرير: الطلاب، والقبول، والمنح، والأبحاث، والتصنيفات، والموارد البشرية، وغيرها.</p>${acts([['page', 'اشرح لي هذه الصفحة'], ['hub', 'عرّفني على الموقع']])}${chips(starters())}`); };
   const send = q => {

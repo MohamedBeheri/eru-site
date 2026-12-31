@@ -138,6 +138,7 @@ window.ERU_ASK = (() => {
     yr.forEach(t => { const a = t.split('/').map(v => +v % 100).sort(); if (a[0] === 25 && a[1] === 26) s.yrs.push('prev'); else if (a[0] === 26 && a[1] === 27) s.yrs.push('cur'); else s.yrs.push('x' + t); });
     s.y1 = y1.map(v => +v.trim().slice(-4));
     for (const k in OP) s.op[k] = OP[k].test(s.q);
+    s.op.cmp = OP.cmp.test(s.q.replace(/(^| )كام(?= |$)/g, '$1')); // «كام» مش «ك + أم»
     for (const k in GR) s[k] = GR[k].test(s.q);
     if (!s.yrs.length) { if (s.op.prev) s.yrs.push('prev'); if (s.op.cur) s.yrs.push('cur'); }
     s.y = s.yrs.find(v => v === 'prev' || v === 'cur') || null;
@@ -218,9 +219,9 @@ window.ERU_ASK = (() => {
 
   /* ---------- مطابقة اسم من قائمة (إدارة، قسم، جهة، تصنيف...) ---------- */
   const STOP = new Set(norm('في من على عن الى ما هو هي هل كم كام عدد ايه اية مين فين اين متى امتى ازاي كيف لماذا ليه اي انهي انهو اللي التي الذي هذا هذه ده دي دول لي انا عايز عاوز عايزه اعرف اعرفك ممكن لو سمحت سمحتي قول قولي قولى اديني هات اريد ارغب معرفة اخبرني يا بتاع بتاعت بتوع عندنا عندكم عندك فيه فيها بها به منها لها له كان كانت كانوا يكون تكون تم بين مع كل بعد قبل او ام ثم قد لقد ان كده جدا بس طيب طب و ف ب ل حوالي تقريبا الجامعه جامعه كليه الكليه كليات الكليات عام سنه العام السنه خلال حسب لدى توجد يوجد موجود موجوده بالضبط بالظبط يعني برضه كمان ايضا هناك هنا الخاصه الخاص بيها بيه عليها عليه حول دلوقتي التقرير تقرير معلومات معلومه بيانات تفاصيل اجمالي the of in is how many what and to a').split(' '));
-  const stem = t => { let x = bare(t); if (x === t) x = t.replace(/^[وف](?=.{4,})/, ''); if (x === t && x.length > 4) x = x.replace(/^[بل](?=.{4,})/, ''); if (/^[a-z]/.test(x)) return x.replace(/s$/, ''); if (x.length > 4) x = x.replace(/(?:يات|ات|ين|ون|يه|هم|ها|ان|تين)$/, ''); if (x.length > 3) x = x.replace(/[هي]$/, ''); return x; };
+  const stem = t => { let x = bare(t); if (x === t) x = t.replace(/^[وف](?=.{4,})/, ''); if (x === t && x.length > 4) x = x.replace(/^[بل](?=.{4,})/, ''); if (/^[a-z]/.test(x)) return x.replace(/s$/, ''); if (x.length > 4) x = x.replace(/(?:يات|ات|ين|ون|يه|هم|ها|ان|تين)$/, ''); if (x.length > 3) x = x.replace(/[هيا]$/, ''); return x; };
   /* أسماء مكتوبة بالعربي في مكان وبالإنجليزي في مكان */
-  const SYN = { هواو: 'huawei', هواوي: 'huawei', ناسا: 'nasa', هاكاتوم: 'hackatom', نيوترين: 'neutrino', نيوترينو: 'neutrino', اناكتس: 'enactus' };
+  const SYN = { هواو: 'huawei', هواوي: 'huawei', ناسا: 'nasa', هاكاتوم: 'hackatom', نيوترين: 'neutrino', نيوترينو: 'neutrino', اناكتس: 'enactus', ملاعب: 'ملعب', معامل: 'معمل', منافذ: 'منفذ', اجهز: 'جهاز', انشط: 'نشاط', طلاب: 'طالب', مشتل: 'شتل' };
   const toks = s => norm(s).split(' ').filter(t => t && !STOP.has(t) && !STOP.has(bare(t))).map(stem).map(t => SYN[t] || t).filter(t => t.length > 1);
   const best = (s, list, name, min = .6, drop = []) => {
     const Q = new Set(toks(s.rest || s.q)); drop.forEach(d => Q.delete(stem(norm(d)))); let w = null;
@@ -504,6 +505,7 @@ window.ERU_ASK = (() => {
   const load = docs => {
     let last; DOCS = docs.map(d => ({ ...d, H: last !== (last = d.r), T: new Set([...toks(d.t), ...toks(d.s || '')]), P: new Set(toks(pageName(d.r))), R: d.rows.map(r => ({ c: r, k: new Set(toks(r.join(' '))) })) }));
     DF = new Map(); DOCS.forEach(d => { const a = new Set([...d.T, ...d.R.flatMap(r => [...r.k])]); d.A = a; a.forEach(t => DF.set(t, (DF.get(t) || 0) + 1)); });
+    FACTS = DOCS.flatMap(factsOf);
     docs.forEach(d => addVoc([d.t, d.s || '', ...d.rows.slice(0, 40).map(r => r.join(' '))].join(' ')));
   };
   const idf = t => Math.log(1 + DOCS.length / (1 + (DF.get(t) || 0)));
@@ -535,11 +537,67 @@ window.ERU_ASK = (() => {
   /* موضوع كله نصوص: أقرب جزء للسؤال جوه صفحته، ولو السؤال عام نعرض الجزء الافتراضي */
   const inPage = (r, t, lead) => s => { const x = search(s, { routes: [r], min: .5 }); if (x && (x.score > .8 || !t)) { x.topic = r; return x; } return section(r, t, lead) || x; };
 
+  /* ---------- 6) دليل الأرقام: كل رقم في الصفحات باسم صفه وعنوان عموده ----------
+   * الموضوعات بترد الأول؛ الدليل بيتدخل لما السؤال يسمّي صفًا بعينه والرد مافيهوش رقمه */
+  let FACTS = [];
+  const NV = '[−+]?\\d[\\d,]*(?:\\.\\d+)?%?(?: (?:مليون|ألف))?', NUM = new RegExp(`^${NV}$`), HEADED = new RegExp(`^(.{1,60}?): (${NV})(?= |$)`), TAIL = new RegExp(`^(.{2,60}?) (${NV})$`), PACK = /^(\d[\d,]*) ([ء-ي].{1,40})$/, TOTAL = T('اجمالي|مجموع');
+  const facKeys = q => { let z = ' ' + q + ' '; return ['dent', 'ai', 'arts', 'fine', 'mgmt', 'pharmacy', 'alsun', 'eng'].filter(k => { const m = z.match(FRX[k]); if (!m || (k === 'eng' && /هندسيه/.test(m[0]))) return false; z = z.replace(m[0], ' · '); return true; }); };
+  /* كلمات النص، واسم الكلية بيتحول لعلامة واحدة علشان «طب الأسنان» و«طب الفم والأسنان» يتساووا */
+  const keysOf = (t, ks = facKeys(norm(t))) => { const drop = new Set(ks.flatMap(k => toks(F[k]))); return new Set([...toks(t).filter(x => !drop.has(x) && !/^2026(?:\/2027)?$/.test(x)), ...ks.map(k => '#' + k)]); };
+  const factsOf = d => {
+    const C = new Set([...keysOf(d.t), ...keysOf(d.s || ''), ...keysOf(pageName(d.r))]), out = [];
+    const add = (l, h, v, row) => { l = l.replace(/\s*\(\d+\)$/, ''); if (/[ء-يA-Za-z]{2}/.test(l) && l.length < 110 && !/^عن 20/.test(l)) out.push({ d, l, h, v, row, L: keysOf(l), H: keysOf(h), C, tot: TOTAL.test(norm(l)) }); };
+    d.rows.forEach((c, i) => {
+      if (c.length === 1) { const m = c[0].match(TAIL); if (m) add(m[1], '', m[2], i); return; }
+      const hd = c.slice(1).map(x => x.match(HEADED)).filter(Boolean);
+      const each = c.map(x => x.match(PACK)); if (each.every(Boolean)) return each.forEach(m => add(m[2], '', m[1], i)); // «27 معمل 104»
+      if (NUM.test(c[0])) { for (let j = 0; j + 1 < c.length && NUM.test(c[j]) && !NUM.test(c[j + 1]); j += 2) add(c[j + 1], '', c[j], i); }
+      else if (hd.length) hd.forEach(m => add(c[0], m[1], m[2], i));
+      else for (let j = 0; j + 1 < c.length && !NUM.test(c[j]) && NUM.test(c[j + 1]); j += 2) add(c[j], '', c[j + 1], i);
+    });
+    return out;
+  };
+  const wt = t => t[0] === '#' ? 4 : idf(t), part = (A, B) => { let h = 0, w = 0; A.forEach(t => { w += wt(t); if (B.has(t)) h += wt(t); }); return w ? h / w : 0; };
+  const fact = (s, page) => {
+    const Q = keysOf(s.q, s.fac), tq = TOTAL.test(s.q); if (!FACTS.length || !(tq || [...Q].some(t => t[0] !== '#'))) return null;
+    const cost = T('تكلف\\S*|تكاليف|بكام|سعر|جنيه|مليون').test(s.q), W = sum([...Q], wt) || 1, wantPrev = s.yrs.includes('prev') || s.y1.includes(2025), rows = new Map();
+    for (const f of FACTS) {
+      const here = f.d.r === page, fk = f.d.r.startsWith('faculty-') && f.d.r.slice(8);
+      if (fk && !here && !s.fac.includes(fk)) continue; if (here && fk && s.fac.length && !s.fac.includes(fk)) continue;
+      const lab = f.L.size ? part(f.L, Q) : f.tot && tq ? 1 : 0; const own = Q.size > 1 && [...Q].every(t => f.L.has(t)); if (lab < (own ? .4 : here ? .8 : .99)) continue; if ((f.tot && !tq) || (!cost && /تكلف/.test(f.d.t))) continue;
+      const cov = Q.size ? sum([...Q], t => f.L.has(t) || f.H.has(t) || f.C.has(t) ? wt(t) : 0) / W : 1; if (cov < (here ? (lab > .99 && f.L.size ? .65 : .8) : .95)) continue;
+      const y5 = /2025(?!\/2026.*2026\/2027)/.test(f.h); if (wantPrev && !/2025/.test(f.h + f.l + f.d.t)) continue;
+      const v = cov + lab * .5 + (here ? .4 : 0) + part(Q, f.L) * .5 - (/^(?:home|reports)$/.test(f.d.r) ? .1 : 0) + part(Q, f.C) * .1;
+      const hv = [...f.H].reduce((n, t) => n + (Q.has(t) ? 1 : -1), 0) + (/الإجمالي/.test(f.h) ? .5 : 0) + (y5 ? (wantPrev ? 1 : -.4) : 0) + (+(f.h.match(/20\d\d/) || [2020])[0] - 2020) * .05, k = f.d.r + '|' + f.d.t + '|' + f.l, old = rows.get(k);
+      if (!old || hv > old.hv) rows.set(k, { f, v, hv, here, n: [...f.L].filter(t => Q.has(t)).length + [...f.H].filter(t => Q.has(t)).length });
+    }
+    const r = [...rows.values()].sort((a, z) => z.v - a.v || z.hv - a.hv); if (!r.length) return null;
+    return { ...r[0], ties: r.filter(x => r[0].v - x.v < .02 && x.f.v !== r[0].f.v) };
+  };
+  const factOut = ({ f, ties }) => {
+    const where = x => `من صفحة ${b(pageName(x.d.r))}${x.d.t && x.d.t !== pageName(x.d.r) ? `، قسم «${esc(x.d.t)}»` : ''}`, row = f.d.rows[f.row];
+    if (ties.length) { const all = [{ f }, ...ties].slice(0, 5); return { topic: 'fact', text: ['ورد هذا البند في أكثر من موضع:'], list: all.map(x => `${b(L(x.f.v))} ${ltr(x.f.l)}${x.f.h ? ` · ${esc(x.f.h)}` : ''}<br><small>${where(x.f)}</small>`), src: all.map(x => x.f.d.r) }; }
+    return { topic: 'fact', big: [f.v, f.l + (f.h ? ' · ' + f.h : '')], text: [where(f) + '.', ...(f.d.s && f.d.s.length < 140 && f.d.t !== pageName(f.d.r) ? [esc(f.d.s.replace(/\.$/, '')) + '.'] : [])], list: row.length > 2 && f.h ? [cells(row)] : [], src: [f.d.r] };
+  };
+  /* «أهم الأرقام»: كروت الأرقام اللي أعلى الصفحة */
+  const keyNums = r => { const seen = new Set(), A = FACTS.filter(f => f.d.r === r && !f.h && !f.tot), top = A.filter(f => NUM.test(f.d.rows[f.row][0])); return (top.length > 2 ? top : A).filter(f => { const k = f.v.replace(/\D/g, '').length > 2 ? f.v : f.v + f.l; return !seen.has(k) && seen.add(k); }).slice(0, 8); };
+  const has = r => !FACTS.length || keyNums(r).length > 1;
+  const NUMQ = /(?:^| )(?:(?:ال)?ارقام|ارقامها|لخص\S*|ملخص|(?:ال)?موشرات)(?= |$)/;
+  const numbers = (s, page) => {
+    if (!NUMQ.test(s.q) || /تواصل|تليفون|موبايل|هاتف/.test(s.q)) return null;
+    const rest = [...keysOf(s.q, s.fac)].filter(t => t[0] !== '#' && !toks('أهم أبرز الأرقام أرقامها لخص لخصلي ملخص المؤشرات الرئيسية صفحة الصفحة أعطني اعرض').includes(t));
+    const named = rest.length && Object.keys(PAGE).map(r => [r, part(new Set(rest), new Set(toks(PAGE[r])))]).sort((a, z) => z[1] - a[1])[0];
+    if (rest.length && !(named[1] > .8)) return null;
+    const r = s.fac.length === 1 ? 'faculty-' + s.fac[0] : named ? named[0] : T('جامعه').test(s.q) || !page || !PAGE[page] && !page.startsWith('faculty-') ? 'home' : page, K = keyNums(r);
+    if (!K.length) return null;
+    return { topic: 'numbers', text: [`أهم الأرقام في صفحة ${b(pageName(r))}:`], list: K.map(f => `${b(L(f.v))} ${ltr(f.l)}`), src: [r], next: r.startsWith('faculty-') ? NEXT.students(r.slice(8)) : START.slice(0, 3) };
+  };
+
   /* ---------- الموضوعات: [المفتاح، [تعبير، وزن]...، الدالة] ---------- */
   const TOP = [
-    ['students', [['طالب|طلاب|طلبه|اناث|ذكور|بنات|مقيد\\S*|students?|enrollment|دارسين', 3], ['مستوي|فرقه|بنات|طالبات|وافدين|دراسات (?:ال)?عليا|ماجستير', 2]], students, s => !/(?:^| )الطالب(?= |$)/.test(s.q) || T('كم|كام|عدد').test(s.q)],
+    ['students', [['طالب|طالبه|طلاب|طلبه|اناث|ذكور|بنات|مقيد\\S*|students?|enrollment|دارسين', 3], ['مستوي|فرقه|بنات|طالبات|وافدين|دراسات (?:ال)?عليا|ماجستير', 2]], students, s => !/(?:^| )الطالب(?= |$)/.test(s.q) || T('كم|كام|عدد').test(s.q)],
     ['programs', [['تخصص\\S*|برنامج|برامج|شعب', 3.2], ['قسم|اقسام', 3], ['ادرس|يدرس|بتدرس|يدرسوا|دراسيه', 1]], programs],
-    ['faculties', [['كليات|كليه', .6], ['كام كليه|كم كليه|عدد (?:ال)?كليات|كليات (?:ال)?جامعه|ما هي (?:ال)?كليات|كليات اللي|الكليات (?:ال)?موجوده', 4]], facList],
+    ['faculties', [['كليات|كليه', .6], ['كام كلي(?:ه|ات)|كم كلي(?:ه|ات)|عدد (?:ال)?كليات|كليات (?:ال)?جامعه|ما هي (?:ال)?كليات|كليات اللي|الكليات (?:ال)?موجوده', 4]], facList],
     ['ratio', [['طالب لكل|طلاب لكل|لكل عضو|لكل دكتور|لكل استاذ|نسبه (?:ال)?طلاب (?:ال)?ي', 9]], s => metric('ratio', s)],
     ['admission', [['متقدم\\S*|مقبول\\S*|مستجد\\S*|اتقبل\\S*|انقبل|قبلت\\S*', 5], ['قبول|تنسيق|تقديم|تقدموا|تقدم ل\\S+|اتقدم\\S*|قدم|قدموا', 3.4], ['مسموح\\S*|مقاعد|طاقه|كوته|quota|admission|applied|accepted', 4]], admission],
     ['dates', [['مواعيد|ميعاد|موعد|امتي|متي|تاريخ|يبدا|يبدء|بينتهي', 3], ['تقديم|تنسيق|قبول|منح|تحويلات', 2.2]], dates, s => T('تقديم|تنسيق|قبول|منح\\S*|تحويل\\S*|نتيجه').test(s.q)],
@@ -557,7 +615,7 @@ window.ERU_ASK = (() => {
     ['marketing', [['تسويق|تفاعل\\S*|حسابات (?:ال)?جامعه|سوشيال\\S*|متابع\\S*|فولو\\S*|منشورات|بوست\\S*|لايك\\S*|اعجاب\\S*|social|marketing|followers?', 4.6], ['انستجرام|انستا|انستغرام|instagram|تيك ?توك|tiktok|فيس ?بوك|فيس|facebook', 5], ['مشاهد\\S*|تعليقات|reels?|ريل|ريلز', 2.5]], marketing],
     ['cafes', [['كافيه\\S*|كافتريا\\S*|كافيتريا\\S*|كافتيريا\\S*|كافي|مطعم|مطاعم|ناكل|اكل|قهوه|cafes?|مشروبات|ماكولات|منافذ|منفذ', 5], ['مكتبه|مكتبات|يوتوبيا|infinity|مستلزمات|ادوات|اشتري\\S*', 5]], cafes],
     ['labs', [['معمل|معامل|labs?', 4]], labs],
-    ['infra', [['بنيه (?:ال)?تحتيه|تكييف\\S*|مبني|مباني|مصاعد|بادل|ملاعب|باركينج|طريق (?:ال)?خلفي|كاميرات|انشاءات|اضافات|صيانه', 4], ['تكلف\\S*|اتكلف\\S*|تكاليف', 3], ['تطوير', 1.2]], s => { const R = DOCS.filter(d => d.r === 'infra' && /تكلفتها/.test(d.t)).flatMap(d => d.rows), Q = toks(s.q).filter(t => !['مبني', 'اتكلف', 'تكلف', 'تطوير', 'كلي'].includes(t)), h = R.map(r => { const k = new Set(toks(r[0])); return [r, Q.filter(t => k.has(t)).length]; }).filter(x => x[1]).sort((a, z) => z[1] - a[1]); if (h.length && h.length < 3 && T('تكلف\\S*|اتكلف\\S*|بكام|سعر|مبني|تكييف\\S*').test(s.q)) return { topic: 'infra', text: ['من أهم إضافات 2026 وتكلفتها بالجنيه:'], list: h.filter(x => x[1] === h[0][1]).map(x => cells(x[0])), src: ['infra'] }; return inPage('infra', /أهم إضافات/, 'أهم إضافات 2026 وتكلفتها بالجنيه، كما وردت في التقرير:')(s); }],
+    ['infra', [['بنيه (?:ال)?تحتيه|تكييف\\S*|مبني|مباني|مصاعد|بادل|ملاعب|باركينج|طريق (?:ال)?خلفي|كاميرات|انشاءات|اضافات|صيانه', 4], ['تكلف\\S*|اتكلف\\S*|تكاليف', 3], ['تطوير', 1.2]], s => { if (TOTAL.test(s.q) && T('تكلف\\S*|تكاليف|اضافات|بكام').test(s.q)) { const mn = v => nf(+(v / 1e6).toFixed(1)), n = sum(INFRA_COST, r => r[1]), q = INFRA_COST.find(r => r[5]); return { topic: 'infra', big: [`${mn(n)} مليون جنيه`, 'إجمالي التكاليف المعلنة لإضافات 2026'], text: ['مجموع بنود إضافات 2026 التي ذكر التقرير تكلفتها:'], bars: INFRA_COST.map(r => [r[4], r[1], mn(r[1])]), cap: 'التكلفة بالمليون جنيه', note: q && `رقم ${q[4].replace(/ ?\*$/, '')} (${q[2]}) ورد في التقرير بصيغة غير واضحة ويحتاج إلى تأكيد. الإجمالي من دونه ${mn(n - q[1])} مليون.`, src: ['before-after', 'infra'] }; } const R = DOCS.filter(d => d.r === 'infra' && /تكلفتها/.test(d.t)).flatMap(d => d.rows), Q = toks(s.q).filter(t => !['مبني', 'اتكلف', 'تكلف', 'تطوير', 'كلي'].includes(t)), h = R.map(r => { const k = new Set(toks(r[0])); return [r, Q.filter(t => k.has(t)).length]; }).filter(x => x[1]).sort((a, z) => z[1] - a[1]); if (h.length && h.length < 3 && T('تكلف\\S*|اتكلف\\S*|بكام|سعر|مبني|تكييف\\S*').test(s.q)) return { topic: 'infra', text: ['من أهم إضافات 2026 وتكلفتها بالجنيه:'], list: h.filter(x => x[1] === h[0][1]).map(x => cells(x[0])), src: ['infra'] }; return inPage('infra', /أهم إضافات/, 'أهم إضافات 2026 وتكلفتها بالجنيه، كما وردت في التقرير:')(s); }],
     ['before-after', [['قبل و ?بعد|قبل (?:ال)?تطوير|بعد (?:ال)?تطوير|فيديو (?:ال)?(?:انجازات|تطوير|بنيه)|انجازات 2026', 12]], () => ({ topic: 'before-after', big: [nf(BA_PAIRS.length), 'مقارنات بالصور قبل وبعد 2026'], text: ['توثق الصفحة أعمال التطوير في الحرم بالفيديو والصور:'], list: BA_PAIRS.map(p => `${b(esc(p[2]))}<br><small>قبل: ${esc(p[3])} · بعد: ${esc(p[4])}</small>`), src: ['before-after', 'infra'] })],
     ['future', [['مستقبل\\S*|توسعات|مبني 21|مبني رقم 21|مشروعات (?:ال)?جديده|مشاريع (?:ال)?جديده|امتداد|بوابه (?:ال)?رييسيه|monument|سور|نصب|تذكاري', 5.5], ['مشروعات|مشاريع|مشروع', 3.2]], s => { const D = DOCS.filter(x => x.r === 'future' && !/المستقبلية/.test(x.t)), w = best(s, D, d => d.t, .5); if (w) return { topic: 'future', lead: w.t, text: [`${b(esc(w.t))}:`], list: w.rows.map(cells), src: ['future'] }; const x = toks(s.q).length > 2 && search(s, { routes: ['future'], min: .5 }); if (x && x.score > .7 && !/المستقبلية/.test(x.lead)) { x.topic = 'future'; return x; } return D.length ? { topic: 'future', text: [`يتضمن التقرير ${b(D.length)} مشروعات مستقبلية، من دون ذكر تكاليف لها:`], list: D.map(d => `${b(esc(d.t))}<br><small>${esc(d.rows[0].join(' · '))}</small>`), src: ['future'] } : null; }],
     ['digital', [['بوابه (?:ال)?(?:طالب|طلاب|طلبه|الكترونيه)|تحول (?:ال)?رقمي|رقمنه|ميكنه|lms|sis|بوابه (?:ال)?طالب|قواعد (?:ال)?بيانات|انفورماتيك|بورتال|portal', 6]], s => { const d = DOCS.find(x => x.r === 'digital' && /قواعد البيانات/.test(x.t)); if (d && T('قواعد (?:ال)?بيانات|قاعده (?:ال)?بيانات').test(s.q)) return { topic: 'digital', text: [`تضم المنظومة ${b(d.rows.length)} قواعد بيانات${d.s ? ` (${esc(d.s)})` : ''}:`], list: d.rows.map(cells), src: ['digital'] }; return inPage('digital', /المسار/, 'مسارا التحول الرقمي وميكنة الجامعة:')(s); }],
@@ -631,11 +689,33 @@ window.ERU_ASK = (() => {
     if (m) { const x = ask1(m[1], ctx, page), y = !x.none && x.id && ask1(m[2], { topic: x.id, s: x.s, keep: x.keep }, page); if (y && !y.none && y.id) { x.also = y; x.next = y.next; x.src = [...new Set([...(x.src || []), ...(y.src || [])])]; y.src = null; return x; } }
     return ask1(raw, ctx, page);
   };
+  const plainOf = o => [...(o.big || []), ...o.text, ...(o.bars || []).map(r => r[2]), ...(o.table ? o.table.r.map(r => r.join(' ')) : []), ...(o.list || [])].join(' ').replace(/<[^>]+>/g, ' ');
+  const says = (o, v) => plainOf(o).split(/[^\d.,%−+]+/).some(x => x.replace(/[−+,]|\.$/g, '') === v.replace(/[−+,]| .*/g, ''));
   const ask1 = (raw, ctx, page) => {
+    const o = core(raw, ctx, page); if (/^(?:how|hi|numbers|place)$/.test(o.topic) || !o.s) return o;
+    const s = parse(String(raw).slice(0, 300)), uni = T('جامعه').test(s.q); if (s.fac.length > 1 || WHO.test(s.q) || T('متي|امتي|تاريخ|موعد|مواعيد').test(s.q)) return o;
+    const x = fact(s, uni && page && page.startsWith('faculty-') ? null : page); if (!x) return o;
+    const lt = norm(x.f.l + ' ' + x.f.h + ' ' + x.f.d.t); if (['max', 'min', 'cmp', 'grow', 'list'].some(k => s.op[k] && !OP[k].test(lt))) return o;
+    const same = (o.src || []).includes(x.f.d.r), small = +x.f.v.replace(/[^\d.]/g, '') < 32;
+    if (says(o, x.f.v) && (!small || same || (o.big && String(o.big[0]) === x.f.v))) return o;
+    if (o.topic === 'search' && !x.here && x.n < 2) return o;
+    if (!o.none && o.topic !== 'search') { /* الرد الأصلي بيفضل، إلا لو السؤال مسمّي بندًا أو عمودًا مش مذكور فيه */
+      if (!x.here && (x.ties.length || x.n < 2)) return o;
+      const said = keysOf(plainOf(o) + ' ' + (o.bars || []).map(r => r[0]).join(' ') + ' ' + (o.table ? o.table.h.join(' ') : ''));
+      const news = [...keysOf(s.q, s.fac)].filter(t => !said.has(t)), textOnly = !o.big && !o.bars && !o.table;
+      if (o.topic === 'transfers' ? !news.some(t => x.f.H.has(t)) : !news.some(t => x.f.L.has(t) || x.f.H.has(t)) && !(textOnly && x.n > 1 && T('كم|كام|عدد').test(s.q) && !T('تكلف\\S*|بكام|سعر').test(s.q))) return o;
+    }
+    return { ...factOut(x), s, id: 'fact', keep: '', next: [`ما أهم الأرقام في صفحة ${pageName(x.f.d.r)}؟`, ...START.slice(0, 2)] };
+  };
+  /* جوه صفحة كلية، السؤال اللي مايسميش كلية ولا الجامعة كلها يبقى عن الكلية دي */
+  const LOCAL = /^(?:students|programs|admission|transfers|grants|research|staff|ratio|moves|pass)$/;
+  const core = (raw, ctx, page) => {
     const s = parse(String(raw).slice(0, 300)); if (!s.q) return none(s);
     if (!s.fac.length && page && page.startsWith('faculty-') && /كليه (?:دي|هذه)|هذه (?:ال)?كليه|(?:^| )هنا(?= |$)/.test(s.q)) s.fac = [page.slice(8)];
     const hi = small(s); if (hi) return { ...hi, s };
     let sc = TOP.map(t => [t, sum(t[1], ([rx, w]) => rx.test(s.q) ? w : 0)]).filter(x => x[1] > 0 && (!x[0][3] || x[0][3](s))).sort((a, z) => z[1] - a[1]);
+    const nums = numbers(s, page); if (nums) return { ...nums, s };
+    if (page === 'sice' && T('مركز').test(s.q) && !T('ترتيب|جامعه').test(s.q)) sc.unshift([TOP.find(t => t[0] === 'sice'), 12]);
     const words = s.q.split(' ').length, link = T('طيب|طب|كمان|بالنسبه|يعني').test(s.q) || /^و\S/.test(s.q), pron = /(?:^| )(?:عددهم|فيها|بها|منهم|عندهم|عندها|بتاعتها|طلابها|تخصصاتها|ابحاثها)(?= |$)/.test(s.q);
     if (ctx && ctx.s) {
       const strong = sc.length && sc[0][1] >= 2;
@@ -643,6 +723,7 @@ window.ERU_ASK = (() => {
         const t = TOP.find(t => t[0] === ctx.topic); if (t) { sc = [[t, 9]]; if (!s.fac.length && !s.prog && !s.op.max && !s.op.min) { s.fac = ctx.s.fac; s.prog = ctx.s.prog; if (s.lv == null) s.lv = ctx.s.lv; ['girls', 'boys', 'intl', 'pg'].forEach(k => { s[k] = s[k] || ctx.s[k]; }); s.q = (s.q + ' ' + ctx.s.q.replace(/20\d\d/g, ' ')).trim(); } else s.q = (s.q + ' ' + ctx.keep).trim(); }
       } else if (strong && !s.fac.length && !s.prog && !s.op.max && !s.op.min && !T('جامعه|كلها|كليه|كليات').test(s.q) && (pron || (words <= 5 && link && sc.some(x => x[0][0] === ctx.topic)))) { s.fac = ctx.s.fac; s.prog = ctx.s.prog; }
     }
+    if (page && page.startsWith('faculty-') && F[page.slice(8)] && !s.fac.length && !s.prog && !['max', 'min', 'cmp'].some(k => s.op[k]) && !T('جامعه|كليات|كلها').test(s.q) && sc.length && (LOCAL.test(sc[0][0][0]) || /(?:^| )\S{0,2}كليه(?= |$)/.test(s.q))) s.fac = [page.slice(8)];
     const gap = GAPS.find(g => g[0].test(s.q) && !(s.prog && /رسوم/.test(s.q))), real = sc.length && sc[0][1] >= 4.4;
     const free = /التكلفة/.test(gap && gap[1]) ? sc[0] && /^(?:grants|infra|labs)$/.test(sc[0][0][0]) : real && gap && !/المصروفات|الحد الأدنى|الاتصال|المرتبات|الميزانية|توظيف|روابط|مكاتب/.test(gap[1]);
     if (gap && !free) { const n = none(s, gap[1]); if (gap[2]) { n.src = [gap[2][0]]; n.next = [gap[2][1], ...START.slice(0, 2)]; } return { ...n, s }; }
@@ -669,5 +750,5 @@ window.ERU_ASK = (() => {
     return { ...none(s), s };
   };
   const STEMV = new Set(); const known2 = t => { if (!STEMV.size) VOC.forEach((w, v) => { if (w > 2) STEMV.add(stem(v)); }); return STEMV.has(t) || /^\d/.test(t); };
-  return { ask, load, start: START, pageName, norm };
+  return { ask, load, start: START, pageName, norm, has };
 })();
